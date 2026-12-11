@@ -90,7 +90,7 @@ before handing over the fixes. Only `animals` and `fixes` must have rows.
 
 | Need | Helper |
 |---|---|
-| read a CSV as text | `load_csv_text` in `importers.parsing` |
+| read a CSV as text | `load_csv_text` in `fencelens.parsing` |
 | times with an offset or `Z` | `parse_utc_times` |
 | times without an offset | `parse_local_times` with `LocalTimes(time_zone, time_format)` |
 | decimal numbers | `parse_numbers` |

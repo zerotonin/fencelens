@@ -26,7 +26,9 @@ import pandas as pd
 
 from fencelens.importers.assemble import build_animals, build_empty_fences
 from fencelens.importers.files import FileRoles, assign_files, score_files
-from fencelens.importers.parsing import (
+from fencelens.model.bundle import ImportBundle, SourceFile
+from fencelens.model.vocabulary import CueKind
+from fencelens.parsing import (
     LocalTimes,
     load_csv_text,
     map_words,
@@ -34,8 +36,6 @@ from fencelens.importers.parsing import (
     parse_numbers,
     require_values,
 )
-from fencelens.model.bundle import ImportBundle, SourceFile
-from fencelens.model.vocabulary import CueKind
 
 POSITION_COLUMNS = {
     "animal": "Cow",

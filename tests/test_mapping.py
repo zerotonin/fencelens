@@ -14,7 +14,7 @@ import pytest
 
 from fencelens.errors import ImportFormatError
 from fencelens.importers.mapping import load_mapping, parse_mapping
-from fencelens.importers.parsing import LocalTimes
+from fencelens.parsing import LocalTimes
 
 FIXES = {"columns": {"animal": "id", "time": "t", "lat": "y", "lon": "x"}}
 

@@ -31,7 +31,10 @@ import pandas as pd
 from fencelens.errors import ImportFormatError
 from fencelens.importers.assemble import build_animals, build_rings
 from fencelens.importers.files import FileRoles, assign_files, score_files
-from fencelens.importers.parsing import (
+from fencelens.model.bundle import ImportBundle, SourceFile
+from fencelens.model.report import Finding
+from fencelens.model.vocabulary import CueKind, FenceKind
+from fencelens.parsing import (
     fail_at_first,
     load_csv_text,
     map_words,
@@ -39,9 +42,6 @@ from fencelens.importers.parsing import (
     parse_utc_times,
     require_values,
 )
-from fencelens.model.bundle import ImportBundle, SourceFile
-from fencelens.model.report import Finding
-from fencelens.model.vocabulary import CueKind, FenceKind
 
 GNSS = {
     "time": "time",

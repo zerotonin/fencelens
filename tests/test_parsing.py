@@ -12,7 +12,7 @@ import pandas as pd
 import pytest
 
 from fencelens.errors import ImportFormatError
-from fencelens.importers.parsing import (
+from fencelens.parsing import (
     LocalTimes,
     load_csv_text,
     load_header,
@@ -241,7 +241,7 @@ def test_parse_counts_can_require_at_least_one():
 
 def test_repeated_autumn_time_without_a_step_back_is_refused():
     values = column("t", ["25.10.2026 01:59", "25.10.2026 02:30", "25.10.2026 03:30"])
-    with pytest.raises(ImportFormatError, match="row 3: .*happens twice .* do not show which"):
+    with pytest.raises(ImportFormatError, match="row 3: .*happens twice .* does not show which"):
         parse_local_times(values, BERLIN, "a.csv")
 
 

@@ -1,10 +1,10 @@
 # ╔══════════════════════════════════════════════════════════════════╗
-# ║  fencelens — importers.parsing                                   ║
+# ║  fencelens — parsing                                             ║
 # ║  « errors with file and row »                                    ║
 # ╠══════════════════════════════════════════════════════════════════╣
 # ║  Headers, times, numbers and vendor words.                       ║
 # ╚══════════════════════════════════════════════════════════════════╝
-"""Helpers for importers: load headers and text tables, parse times, numbers and words.
+"""Load headers and text tables, parse times, numbers and words: for importers and weather files.
 
 Errors name the file, the row as a spreadsheet shows it (header = row 1),
 the column as it is written in the file, and the value, so the user can
@@ -19,6 +19,7 @@ import csv
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import pandas as pd
 
@@ -65,9 +66,15 @@ def load_csv_text(path: Path, columns: list[str]) -> pd.DataFrame:
     Raises:
         ImportFormatError: If a column is missing or the file cannot be read.
     """
-    missing = set(columns) - set(load_header(path))
+    header = load_header(path)
+    missing = set(columns) - set(header)
     if missing:
-        raise ImportFormatError(path.name, f"missing columns {sorted(missing)}")
+        hint = (
+            " (the file seems to separate columns with ';', not ',')"
+            if is_semicolon_header(header)
+            else ""
+        )
+        raise ImportFormatError(path.name, f"missing columns {sorted(missing)}{hint}")
     wanted = set(columns)
     try:
         frame = pd.read_csv(
@@ -84,6 +91,11 @@ def load_csv_text(path: Path, columns: list[str]) -> pd.DataFrame:
         raise ImportFormatError(path.name, f"cannot be read as CSV ({error})") from None
     frame = frame.rename(columns=str.strip).fillna("")
     return frame[(frame != "").any(axis=1)]
+
+
+def is_semicolon_header(header: list[str]) -> bool:
+    """True if a comma-read header looks like one column of ';'-separated names."""
+    return len(header) == 1 and ";" in header[0]
 
 
 def fail_at_first(bad_values: pd.Series, source: str, problem: str) -> None:
@@ -148,6 +160,28 @@ class LocalTimes:
     time_format: str | None = None
 
 
+def validate_time_settings(time_zone: str | None, time_format: str | None) -> None:
+    """Check preset time settings: a format has ``%z`` exactly when there is no zone.
+
+    Raises:
+        ValueError: Naming the setting that is wrong.
+    """
+    has_offset = time_format is not None and "%z" in time_format
+    if time_zone is None:
+        if time_format is not None and not has_offset:
+            raise ValueError(
+                "'time_format' without %z needs a 'time_zone' "
+                "(times without an offset are local times)"
+            )
+        return
+    if has_offset:
+        raise ValueError("a 'time_format' with %z needs no 'time_zone'")
+    try:
+        ZoneInfo(time_zone)
+    except (ZoneInfoNotFoundError, ValueError):
+        raise ValueError(f"unknown time zone {time_zone!r}") from None
+
+
 def parse_local_times(values: pd.Series, local: LocalTimes, source: str) -> pd.Series:
     """Local wall-clock times of one sequence (one animal, or rows in time order) → UTC.
 
@@ -185,7 +219,7 @@ def parse_local_times_per_animal(frame: pd.DataFrame, local: LocalTimes, source:
         is_summer = infer_summer_time(naive[is_twice], animals[is_twice])
         problem = (
             f"time {{value}} in {{column}} happens twice in {zone} (autumn clock change) "
-            "and the rows of this animal do not show which"
+            "and the order of the rows (per animal) does not show which"
         )
         fail_at_first(text[is_twice][is_summer.isna()], source, problem)
         zoned[is_twice] = naive[is_twice].dt.tz_localize(
@@ -217,11 +251,13 @@ def parse_naive_times(text: pd.Series, local: LocalTimes, source: str) -> pd.Ser
 def infer_summer_time(naive: pd.Series, animals: pd.Series) -> pd.Series:
     """True (summer) or False (winter) per repeated-hour time; missing where unclear.
 
-    Per animal, in file order, the repeated hour must step back exactly once.
+    Per animal and clock-change night, in file order, the repeated hour must
+    step back exactly once; a file may span several autumns.
     """
-    steps_back = naive.groupby(animals).diff() < pd.Timedelta(0)
-    passes = steps_back.groupby(animals).cumsum()
-    is_clear = steps_back.groupby(animals).transform("sum") == 1
+    groups = [animals, naive.dt.date]
+    steps_back = naive.groupby(groups).diff() < pd.Timedelta(0)
+    passes = steps_back.groupby(groups).cumsum()
+    is_clear = steps_back.groupby(groups).transform("sum") == 1
     return (passes == 0).where(is_clear).astype("boolean")
 
 

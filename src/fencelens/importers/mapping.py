@@ -33,11 +33,10 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fencelens.errors import ImportFormatError
-from fencelens.importers.parsing import LocalTimes
 from fencelens.model.vocabulary import CueKind
+from fencelens.parsing import LocalTimes, validate_time_settings
 
 REQUIRED_COLUMNS = {
     "fixes": ("animal", "time", "lat", "lon"),
@@ -171,18 +170,7 @@ def validate_words(words: dict[str, str], table: str) -> None:
 
 
 def validate_times(time_zone: str | None, time_format: str | None, table: str) -> None:
-    """A format needs ``%z`` exactly when times carry an offset (no ``time_zone``)."""
-    has_offset = time_format is not None and "%z" in time_format
-    if time_zone is None:
-        if time_format is not None and not has_offset:
-            raise ValueError(
-                f"section {table!r}: 'time_format' without %z needs a 'time_zone' "
-                "(times without an offset are local times)"
-            )
-        return
-    if has_offset:
-        raise ValueError(f"section {table!r}: a 'time_format' with %z needs no 'time_zone'")
     try:
-        ZoneInfo(time_zone)
-    except (ZoneInfoNotFoundError, ValueError):
-        raise ValueError(f"section {table!r}: unknown time zone {time_zone!r}") from None
+        validate_time_settings(time_zone, time_format)
+    except ValueError as error:
+        raise ValueError(f"section {table!r}: {error}") from None

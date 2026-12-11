@@ -24,7 +24,7 @@ from pathlib import Path
 
 from fencelens.constants import MIN_COLUMN_SHARE
 from fencelens.errors import ImportFormatError
-from fencelens.importers.parsing import load_header
+from fencelens.parsing import load_header
 
 
 @dataclass(frozen=True)

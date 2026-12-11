@@ -25,7 +25,8 @@ import pandas as pd
 from fencelens.importers.assemble import build_animals, build_empty_events, build_empty_fences
 from fencelens.importers.files import FileRoles, assign_files, score_files
 from fencelens.importers.mapping import ColumnMapping, TableMapping
-from fencelens.importers.parsing import (
+from fencelens.model.bundle import ImportBundle, SourceFile
+from fencelens.parsing import (
     load_csv_text,
     map_words,
     parse_counts,
@@ -34,7 +35,6 @@ from fencelens.importers.parsing import (
     parse_utc_times,
     require_values,
 )
-from fencelens.model.bundle import ImportBundle, SourceFile
 
 
 class GenericCsvImporter:

@@ -31,16 +31,16 @@ import pandas as pd
 
 from fencelens.importers.assemble import build_animals, build_counted_events, build_empty_fences
 from fencelens.importers.files import FileRoles, assign_files, score_files
-from fencelens.importers.parsing import (
+from fencelens.model.bundle import ImportBundle, SourceFile
+from fencelens.model.report import Finding
+from fencelens.model.vocabulary import CueKind
+from fencelens.parsing import (
     load_csv_text,
     parse_counts,
     parse_numbers,
     parse_utc_times,
     require_values,
 )
-from fencelens.model.bundle import ImportBundle, SourceFile
-from fencelens.model.report import Finding
-from fencelens.model.vocabulary import CueKind
 
 COLUMNS = {
     "time": "Unix_Timestamp",
