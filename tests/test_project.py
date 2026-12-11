@@ -14,29 +14,10 @@ import sqlite3
 import pandas as pd
 import pytest
 
-from bundles import build_bundle
 from fencelens.constants import SCHEMA_VERSION
 from fencelens.errors import ProjectFileError
-from fencelens.importers.cleanup import clean_bundle
 from fencelens.model.project import ImportResult, ProjectFile
-from fencelens.model.report import ImportReport
-from fencelens.model.site import SiteInfo
 from fencelens.model.writer import format_timestamps, ring_to_json
-
-
-@pytest.fixture
-def imported():
-    cleaned = clean_bundle(build_bundle())
-    report = ImportReport("fake", "2026-06-01T10:00:00.000+00:00", {"fixes": 7}, cleaned.findings)
-    return ImportResult(SiteInfo("Demo", "Europe/Berlin", cleaned.centre), cleaned.bundle, report)
-
-
-@pytest.fixture
-def project_path(tmp_path, imported):
-    path = tmp_path / "study.fencelens"
-    with ProjectFile.open(path) as project:
-        project.add_site(imported)
-    return path
 
 
 def test_site_is_stored_with_its_centre(project_path):

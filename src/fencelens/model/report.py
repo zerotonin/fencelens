@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict, dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
 from fencelens.constants import ReportValues
@@ -63,6 +63,11 @@ class ImportReport:
             Finding(**{**item, "examples": tuple(item["examples"])}) for item in data["findings"]
         )
         return cls(data["importer"], data["created_at"], data["row_counts"], findings)
+
+
+def utc_now() -> str:
+    """Current time as a stored timestamp."""
+    return datetime.now(UTC).isoformat(timespec="milliseconds")
 
 
 def render_report(report: ImportReport, texts: TextCatalog, site: SiteInfo) -> list[str]:
@@ -118,6 +123,8 @@ class ValueFormatter:
             return self._format_local(str(value), "report.date_format")
         if name == "kind":
             return self._texts.text(f"report.kind.{value}")
+        if name == "variable":
+            return self._texts.text(f"report.variable.{value}")
         if isinstance(value, float):
             text = f"{value:g}" if value.is_integer() else f"{value:.1f}"
             return text.replace(".", self._texts.text("report.decimal_separator"))

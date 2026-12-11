@@ -32,6 +32,13 @@ SAME_IN_EVERY_LANGUAGE = {
     "report.example.conflicting_fixes",
     "report.example.conflicting_events",
     "report.example.high_cue_counts",
+    "report.example.impossible_values",
+    "report.example.station_lacks_variables",
+    "report.example.empty_variables",
+    "report.example.conflicting_times",
+    "report.variable.hp30",
+    "report.variable.ap30",
+    "report.variable.kp",
 }
 
 

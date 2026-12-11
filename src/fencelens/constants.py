@@ -47,7 +47,7 @@ HELP_HOME_URL: Final = f"{HELP_SCHEME}://{HELP_HOME_PAGE}"
 # └────────────────────────────────────────────────────────────┘
 
 PROJECT_SUFFIX: Final = ".fencelens"
-SCHEMA_VERSION: Final = 2
+SCHEMA_VERSION: Final = 3
 DEFAULT_TIME_ZONE: Final = "Europe/Berlin"
 # Stored timestamps: ISO 8601, UTC, milliseconds, e.g. 2026-08-12T11:10:28.027+00:00
 TIMESTAMP_UNIT: Final = "ms"
@@ -91,3 +91,45 @@ ReportValues: TypeAlias = dict[str, str | int | float]
 # └────────────────────────────────────────────────────────────┘
 
 EARTH_RADIUS_KM: Final = 6371.0088
+
+
+# ┌────────────────────────────────────────────────────────────┐
+# │ Weather and space weather  « fixed names and units »       │
+# └────────────────────────────────────────────────────────────┘
+
+# Shared weather variables and their units; every provider converts to these.
+WEATHER_UNITS: Final = {
+    "air_temp": "°C",
+    "rel_humidity": "%",
+    "wind_speed": "m/s",
+    "shortwave_radiation": "W/m²",
+    "precipitation": "mm",
+    "pressure": "hPa",
+    "sunshine": "min",
+}
+# Values outside these ranges cannot be true; they are cleared and reported.
+# Pressure is at station height (about 540 hPa at 5000 m), not sea level. The
+# precipitation bound catches gross errors only; sunshine is bounded by the
+# interval itself (series_checks).
+WEATHER_LIMITS: Final = {
+    "air_temp": (-50.0, 60.0),
+    "rel_humidity": (0.0, 100.5),
+    "wind_speed": (0.0, 75.0),
+    "shortwave_radiation": (-10.0, 1400.0),
+    "precipitation": (0.0, 500.0),
+    "pressure": (500.0, 1100.0),
+}
+SPACE_WEATHER_LIMITS: Final = {"hp30": (0.0, 20.0), "ap30": (0.0, 1000.0), "kp": (0.0, 9.0)}
+SECONDS_PER_MINUTE: Final = 60
+CC_BY_4: Final = "CC BY 4.0"
+UNKNOWN_LICENCE: Final = "unknown (see the data provider)"
+# A time step longer than this many intervals is a gap.
+SERIES_GAP_FACTOR: Final = 2
+# A station covering this share of the study period counts as covering it;
+# the nearest such station is chosen.
+MIN_STATION_COVERAGE: Final = 0.95
+# A weather station further away than this is reported.
+FAR_STATION_KM: Final = 30.0
+# Coordinates sent to an online weather service are rounded to this many degrees.
+SENT_COORDINATE_STEP_DEG: Final = 0.1
+NET_TIMEOUT_S: Final = 60.0

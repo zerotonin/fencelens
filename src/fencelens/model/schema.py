@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 
+from fencelens.constants import WEATHER_UNITS
 from fencelens.model.vocabulary import CueKind, FenceKind
 
 
@@ -22,7 +23,18 @@ def check_in(column: str, vocabulary: type[StrEnum]) -> str:
     return f"CHECK ({column} IN ({words}))"
 
 
-SCHEMA_SQL = f"""
+# Shared by weather and space-weather sources: provenance and the import report.
+SOURCE_COLUMNS = """provider         TEXT NOT NULL,
+    label            TEXT NOT NULL,
+    interval_minutes INTEGER NOT NULL CHECK (interval_minutes > 0),
+    licence          TEXT NOT NULL,
+    attribution      TEXT NOT NULL,
+    request          TEXT NOT NULL,
+    fetched_at       TEXT NOT NULL,
+    report           TEXT NOT NULL"""
+WEATHER_VALUE_COLUMNS = ",\n    ".join(f"{name} REAL" for name in WEATHER_UNITS)
+
+CORE_SQL = f"""
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -93,6 +105,45 @@ CREATE TABLE import_reports (
 );
 """
 
+# Added in format 3; also the upgrade from format 2.
+SERIES_SQL = f"""
+CREATE TABLE weather_sources (
+    source_id INTEGER PRIMARY KEY,
+    site_id   INTEGER NOT NULL REFERENCES sites,
+    {SOURCE_COLUMNS},
+    station_id  TEXT,
+    lat         REAL,
+    lon         REAL,
+    distance_km REAL,
+    is_primary  INTEGER NOT NULL DEFAULT 0 CHECK (is_primary IN (0, 1)),
+    UNIQUE (site_id, label)
+);
+CREATE UNIQUE INDEX one_primary_weather_source ON weather_sources (site_id)
+    WHERE is_primary = 1;
+CREATE TABLE weather (
+    source_id INTEGER NOT NULL REFERENCES weather_sources,
+    time      TEXT NOT NULL,
+    {WEATHER_VALUE_COLUMNS},
+    PRIMARY KEY (source_id, time)
+) WITHOUT ROWID;
+CREATE TABLE space_weather_sources (
+    source_id INTEGER PRIMARY KEY,
+    {SOURCE_COLUMNS},
+    UNIQUE (label)
+);
+CREATE TABLE space_weather (
+    source_id INTEGER NOT NULL REFERENCES space_weather_sources,
+    time      TEXT NOT NULL,
+    hp30      REAL,
+    ap30      REAL,
+    kp        REAL,
+    PRIMARY KEY (source_id, time)
+) WITHOUT ROWID;
+"""
+SCHEMA_SQL = CORE_SQL + SERIES_SQL
+# Format → SQL that brings it to the next format; each step only adds tables.
+UPGRADES: dict[int, str] = {2: SERIES_SQL}
+
 TABLES: tuple[str, ...] = (
     "source_files",
     "sites",
@@ -102,4 +153,8 @@ TABLES: tuple[str, ...] = (
     "fences",
     "fence_rings",
     "import_reports",
+    "weather_sources",
+    "weather",
+    "space_weather_sources",
+    "space_weather",
 )

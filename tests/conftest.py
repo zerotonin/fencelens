@@ -2,10 +2,11 @@
 # ║  fencelens — conftest                                            ║
 # ║  « Qt without a screen »                                         ║
 # ╠══════════════════════════════════════════════════════════════════╣
-# ║  Offscreen QApplication, temporary help trees                    ║
-# ║  and a main window per test.                                     ║
+# ║  Offscreen QApplication, temporary help trees,                   ║
+# ║  a main window per test and a project                            ║
+# ║  with one imported site.                                         ║
 # ╚══════════════════════════════════════════════════════════════════╝
-"""Shared fixtures; Qt runs without a display."""
+"""Shared fixtures: Qt without a display, and a project with one imported site."""
 
 from __future__ import annotations
 
@@ -13,6 +14,12 @@ import os
 from pathlib import Path
 
 import pytest
+
+from bundles import build_bundle
+from fencelens.importers.cleanup import clean_bundle
+from fencelens.model.project import ImportResult, ProjectFile
+from fencelens.model.report import ImportReport
+from fencelens.model.site import SiteInfo
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
@@ -67,3 +74,20 @@ def window(qapp):
     qapp.removeEventFilter(main_window)
     main_window.close()
     main_window.deleteLater()
+
+
+@pytest.fixture
+def imported():
+    """The synthetic neutral bundle, cleaned, as site 'Demo'."""
+    cleaned = clean_bundle(build_bundle())
+    report = ImportReport("fake", "2026-06-01T10:00:00.000+00:00", {"fixes": 7}, cleaned.findings)
+    return ImportResult(SiteInfo("Demo", "Europe/Berlin", cleaned.centre), cleaned.bundle, report)
+
+
+@pytest.fixture
+def project_path(tmp_path, imported):
+    """A project file holding the site 'Demo'."""
+    path = tmp_path / "study.fencelens"
+    with ProjectFile.open(path) as project:
+        project.add_site(imported)
+    return path

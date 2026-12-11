@@ -17,8 +17,8 @@ from fencelens.importers import detect_importer, validate_paths
 from fencelens.importers.base import Importer
 from fencelens.importers.cleanup import CleanResult, clean_bundle
 from fencelens.model.bundle import BUNDLE_COLUMNS, validate_bundle
-from fencelens.model.project import ImportResult, utc_now
-from fencelens.model.report import ImportReport
+from fencelens.model.project import ImportResult
+from fencelens.model.report import ImportReport, utc_now
 from fencelens.model.site import SiteInfo
 from fencelens.model.vocabulary import CueKind
 
