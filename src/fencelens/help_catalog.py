@@ -10,7 +10,9 @@
 Pages are Markdown files in ``resources/help/<language>/``, with ATX
 headings (``## Title``) only. A heading can carry a language-independent
 anchor, ``## Time zone {#time-zone}``, so the English and German page share
-the same links.
+the same links. A line ``<!-- pages: vendors -->`` is replaced by a list of
+links to every page in that folder, titled by their first heading, so adding
+a page never means editing the index.
 """
 
 from __future__ import annotations
@@ -25,6 +27,7 @@ ATX_HEADING = re.compile(r"^#{1,6}\s")
 HEADING_ANCHOR = re.compile(r"^(#{1,6}\s+.*?)\s*\{#([a-z0-9-]+)\}\s*$")
 CODE_FENCE = re.compile(r"^(```|~~~)")
 PAGE_NAME = re.compile(r"^[a-z0-9_-]+(/[a-z0-9_-]+)*$")
+PAGE_LIST = re.compile(r"^<!-- pages: ([a-z0-9_-]+) -->\s*$")
 
 
 @dataclass(frozen=True)
@@ -88,6 +91,19 @@ def parse_help_page(text: str) -> HelpPage:
     return HelpPage("\n".join(lines), anchors)
 
 
+def find_title(text: str) -> str:
+    """Text of the first heading outside code blocks, without its anchor; empty if none."""
+    is_in_code = False
+    for line in text.splitlines():
+        if CODE_FENCE.match(line):
+            is_in_code = not is_in_code
+        elif not is_in_code and ATX_HEADING.match(line):
+            match = HEADING_ANCHOR.match(line)
+            heading = match.group(1) if match else line
+            return heading.lstrip("#").strip()
+    return ""
+
+
 class HelpCatalog:
     """Help pages of all languages below one folder."""
 
@@ -107,7 +123,27 @@ class HelpCatalog:
         path = self._help_dir / language / f"{page}.md"
         if not path.is_file():
             raise FileNotFoundError(f"no {language!r} help page {page!r}")
-        return parse_help_page(path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8-sig")
+        return parse_help_page(self._expand_page_lists(language, text))
+
+    def _expand_page_lists(self, language: str, text: str) -> str:
+        """Replace ``<!-- pages: folder -->`` lines outside code blocks by link lists."""
+        lines = []
+        is_in_code = False
+        for line in text.splitlines():
+            if CODE_FENCE.match(line):
+                is_in_code = not is_in_code
+            match = None if is_in_code else PAGE_LIST.match(line)
+            lines.append(self._list_pages(language, match.group(1)) if match else line)
+        return "\n".join(lines)
+
+    def _list_pages(self, language: str, folder: str) -> str:
+        """Markdown links to the pages in ``folder``, titled by their first heading."""
+        titles = {}
+        for path in (self._help_dir / language / folder).glob("*.md"):
+            titles[f"{folder}/{path.stem}"] = find_title(path.read_text(encoding="utf-8-sig"))
+        ordered = sorted(titles.items(), key=lambda item: item[1] or item[0])
+        return "\n".join(f"- [{title or page}]({HELP_SCHEME}://{page})" for page, title in ordered)
 
     def resolve(self, language: str, link: HelpLink) -> HelpPage:
         """Load the page of ``link`` and check that its section exists.

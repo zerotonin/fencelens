@@ -10,10 +10,26 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+VENDOR_FIXTURES = Path(__file__).parent / "fixtures" / "vendors"
+
+
+def vendor_files(vendor: str) -> list[Path]:
+    """The fixture files of one vendor."""
+    return sorted((VENDOR_FIXTURES / vendor).glob("*.csv"))
+
+
+@pytest.fixture
+def fake_importer(monkeypatch):
+    """Register only :class:`bundles.FakeImporter`, for vendor-neutral pipeline tests."""
+    from bundles import FakeImporter
+
+    monkeypatch.setattr("fencelens.importers.IMPORTERS", (FakeImporter(),))
 
 
 @pytest.fixture(scope="session")

@@ -141,3 +141,34 @@ def test_link_history_refuses_to_move_past_the_ends():
         history.back()
     with pytest.raises(IndexError):
         history.forward()
+
+
+def test_a_page_list_links_every_page_of_a_folder_by_title(make_help_catalog):
+    catalog = make_help_catalog(
+        {
+            "en": {
+                "index": "# Help\n\n<!-- pages: vendors -->\n",
+                "vendors/zeta": "# Acme exports\n",
+                "vendors/alpha": "# Zebra exports\n",
+            }
+        }
+    )
+    markdown = catalog.load_page("en", "index").markdown
+    assert (
+        "- [Acme exports](help://vendors/zeta)\n- [Zebra exports](help://vendors/alpha)" in markdown
+    )
+
+
+def test_page_list_titles_skip_byte_order_marks_and_anchors(make_help_catalog, tmp_path):
+    catalog = make_help_catalog(
+        {"en": {"index": "<!-- pages: vendors -->\n", "vendors/acme": "\n# Acme {#top}\n"}}
+    )
+    page = tmp_path / "help" / "en" / "vendors" / "acme.md"
+    page.write_text("\ufeff" + page.read_text(encoding="utf-8"), encoding="utf-8")
+    assert catalog.load_page("en", "index").markdown == "- [Acme](help://vendors/acme)"
+
+
+def test_page_list_markers_in_code_blocks_stay_as_they_are(make_help_catalog):
+    text = "```\n<!-- pages: vendors -->\n```\n"
+    catalog = make_help_catalog({"en": {"index": text, "vendors/acme": "# Acme\n"}})
+    assert "<!-- pages: vendors -->" in catalog.load_page("en", "index").markdown

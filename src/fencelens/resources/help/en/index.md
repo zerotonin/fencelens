@@ -2,7 +2,8 @@
 
 fencelens imports virtual-fencing collar data, checks it and shows it in a
 dashboard. This version contains the program frame: menus, the language
-switch and this help. Importing data follows in the next versions.
+switch and this help. Data can already be imported on the command line
+(`fencelens-import`); the import wizard and the dashboard follow.
 
 ## Using the help {#using-help}
 
@@ -11,6 +12,12 @@ switch and this help. Importing data follows in the next versions.
   see a longer explanation with a link into this help.
 - Press **F1** (**Cmd+?** on macOS) to open this panel. **Back**, **Forward** and **Home** at
   the top of the panel move between pages; blue links are clickable.
+
+## Importing data {#importing}
+
+fencelens reads the exports of these virtual-fencing systems:
+
+<!-- pages: vendors -->
 
 ## Languages {#languages}
 

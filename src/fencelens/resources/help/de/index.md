@@ -2,8 +2,9 @@
 
 fencelens liest Daten von Halsbändern für virtuelle Zäune ein, prüft sie
 und zeigt sie in einem Dashboard. Diese Version enthält das
-Programmgerüst: Menüs, die Sprachwahl und diese Hilfe. Das Einlesen von
-Daten folgt in den nächsten Versionen.
+Programmgerüst: Menüs, die Sprachwahl und diese Hilfe. Daten lassen sich
+schon über die Kommandozeile einlesen (`fencelens-import`); der
+Import-Assistent und das Dashboard folgen.
 
 ## Die Hilfe benutzen {#using-help}
 
@@ -14,6 +15,12 @@ Daten folgt in den nächsten Versionen.
   sehen.
 - **F1** (**Cmd+?** unter macOS) öffnet diese Hilfe. Mit **Zurück**, **Vor** und **Start** oben in
   der Hilfe wechselst Du zwischen den Seiten; blaue Links sind anklickbar.
+
+## Daten einlesen {#importing}
+
+fencelens liest die Exporte dieser Systeme für virtuelle Zäune:
+
+<!-- pages: vendors -->
 
 ## Sprachen {#languages}
 
