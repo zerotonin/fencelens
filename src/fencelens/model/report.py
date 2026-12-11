@@ -20,10 +20,9 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from fencelens.constants import ReportValues
 from fencelens.i18n import TextCatalog
 from fencelens.model.site import SiteInfo
-
-Values = dict[str, str | int | float]
 
 
 @dataclass(frozen=True)
@@ -40,8 +39,8 @@ class Finding:
 
     code: str
     count: int
-    examples: tuple[Values, ...] = ()
-    params: Values = field(default_factory=dict)
+    examples: tuple[ReportValues, ...] = ()
+    params: ReportValues = field(default_factory=dict)
     is_removal: bool = False
 
 
@@ -109,7 +108,7 @@ class ValueFormatter:
         self._texts = texts
         self._zone = ZoneInfo(time_zone)
 
-    def format(self, values: Values) -> dict[str, str]:
+    def format(self, values: ReportValues) -> dict[str, str]:
         return {name: self._format_value(name, value) for name, value in values.items()}
 
     def _format_value(self, name: str, value: str | int | float) -> str:

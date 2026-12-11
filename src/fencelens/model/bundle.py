@@ -35,7 +35,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from fencelens.constants import MIN_RING_POINTS
+from fencelens.constants import MAX_LATITUDE, MAX_LONGITUDE, MIN_RING_POINTS
 from fencelens.model.report import Finding
 from fencelens.model.vocabulary import CueKind, FenceKind
 
@@ -123,7 +123,8 @@ def validate_columns(bundle: ImportBundle) -> None:
 def validate_types(bundle: ImportBundle) -> None:
     """Times in UTC, floats, text ids and the shared vocabulary."""
     for name, column in TIME_COLUMNS.items():
-        if str(getattr(bundle.table(name)[column].dt, "tz", None)) != "UTC":
+        dtype = bundle.table(name)[column].dtype
+        if not isinstance(dtype, pd.DatetimeTZDtype) or str(dtype.tz) != "UTC":
             raise ValueError(f"bundle table {name!r}: {column!r} is not in UTC")
     checks = (
         (FLOAT_COLUMNS, pd.api.types.is_float_dtype, "a float"),
@@ -164,12 +165,18 @@ def validate_references(bundle: ImportBundle) -> None:
 
 
 def validate_rings(rings: pd.DataFrame) -> None:
-    """Rings are closed, have at least ``MIN_RING_POINTS`` points and no missing values."""
+    """Rings are closed, have at least ``MIN_RING_POINTS`` points and real coordinates."""
     for fence, kind, coordinates in rings[["fence", "kind", "coordinates"]].itertuples(index=False):
         where = f"ring {kind!r} of fence {fence!r}"
         if len(coordinates) < MIN_RING_POINTS:
             raise ValueError(f"{where} has {len(coordinates)} points")
-        if any(math.isnan(value) for point in coordinates for value in point):
-            raise ValueError(f"{where} has missing coordinates")
+        if not all(is_coordinate(lon, lat) for lon, lat in coordinates):
+            raise ValueError(f"{where} has missing or impossible coordinates")
         if coordinates[0] != coordinates[-1]:
             raise ValueError(f"{where} is not closed")
+
+
+def is_coordinate(lon: float, lat: float) -> bool:
+    """True for finite values within ±180° longitude and ±90° latitude."""
+    is_finite = math.isfinite(lon) and math.isfinite(lat)
+    return is_finite and abs(lon) <= MAX_LONGITUDE and abs(lat) <= MAX_LATITUDE

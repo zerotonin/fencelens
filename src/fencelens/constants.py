@@ -67,6 +67,9 @@ MIN_FIXES_PER_ANIMAL: Final = 100
 FAR_FROM_SITE_KM: Final = 5.0
 # Examples listed per finding in the import report.
 N_REPORT_EXAMPLES: Final = 5
+# Valid coordinate ranges in degrees.
+MAX_LATITUDE: Final = 90.0
+MAX_LONGITUDE: Final = 180.0
 # Smallest closed ring: a triangle plus the repeated first corner.
 MIN_RING_POINTS: Final = 4
 # Rows written to the project file per batch (bounds memory, paces progress).
@@ -74,6 +77,8 @@ WRITE_CHUNK_ROWS: Final = 200_000
 
 # Progress of a long step: stage key and fraction done (0..1).
 ProgressCallback: TypeAlias = Callable[[str, float], None]
+# Values of one import-report finding or example, by name (see model.report).
+ReportValues: TypeAlias = dict[str, str | int | float]
 
 # ┌────────────────────────────────────────────────────────────┐
 # │ Geodesy  « mean Earth radius (IUGG) »                      │

@@ -102,10 +102,18 @@ def ring(coordinates):
         (((10.0, 50.0), (10.1, 50.0), (10.0, 50.0)), "has 3 points"),
         (
             ((10.0, 50.0), (10.1, float("nan")), (10.1, 50.1), (10.0, 50.0)),
-            "has missing coordinates",
+            "has missing or impossible coordinates",
         ),
+        (((10.0, 50.0), (float("inf"), 50.0), (10.1, 50.1), (10.0, 50.0)), "has missing or"),
+        (((10.0, 50.0), (190.0, 50.0), (10.1, 50.1), (10.0, 50.0)), "has missing or"),
     ],
 )
 def test_broken_rings_are_named(coordinates, message):
     with pytest.raises(ValueError, match=f"ring 'border' of fence 'f1' {message}"):
         validate_rings(ring(coordinates))
+
+
+def test_times_as_text_are_refused_with_a_value_error(bundle):
+    text = bundle.fences.assign(version_time=bundle.fences["version_time"].astype(str))
+    with pytest.raises(ValueError, match="'version_time' is not in UTC"):
+        validate_bundle(bundle.replace(fences=text))
