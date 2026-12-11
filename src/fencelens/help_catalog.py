@@ -142,7 +142,7 @@ class HelpCatalog:
         titles = {}
         for path in (self._help_dir / language / folder).glob("*.md"):
             titles[f"{folder}/{path.stem}"] = find_title(path.read_text(encoding="utf-8-sig"))
-        ordered = sorted(titles.items(), key=lambda item: item[1] or item[0])
+        ordered = sorted(titles.items(), key=lambda item: (item[1] or item[0]).casefold())
         return "\n".join(f"- [{title or page}]({HELP_SCHEME}://{page})" for page, title in ordered)
 
     def resolve(self, language: str, link: HelpLink) -> HelpPage:
