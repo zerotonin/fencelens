@@ -1,0 +1,102 @@
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║  fencelens — test_window                                         ║
+# ║  « nothing on screen without help »                              ║
+# ╠══════════════════════════════════════════════════════════════════╣
+# ║  Text coverage, language switch, What's-this                     ║
+# ║  links and the About dialog.                                     ║
+# ╚══════════════════════════════════════════════════════════════════╝
+"""Main window: text coverage, language switch, What's-this links, About."""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QUrl
+from PySide6.QtGui import QAction, QWhatsThisClickedEvent
+from PySide6.QtWidgets import QApplication, QDockWidget, QTextBrowser
+
+from fencelens import __version__
+from fencelens.help_catalog import HelpLink
+from fencelens.i18n import TextCatalog
+
+
+class RecordingDesktop:
+    """Stands in for QDesktopServices so no browser opens."""
+
+    def __init__(self):
+        self.urls = []
+
+    def openUrl(self, url):  # noqa: N802
+        self.urls.append(QUrl(url).toString())
+        return True
+
+
+def visible_actions(window):
+    """Actions placed in a menu or toolbar, without separators and submenu entries."""
+    return [
+        action
+        for action in window.findChildren(QAction)
+        if action.associatedObjects() and not action.isSeparator() and action.menu() is None
+    ]
+
+
+def test_every_visible_action_has_its_tip_and_a_help_link(window):
+    actions = visible_actions(window)
+    assert len(actions) >= 8
+    for action in actions:
+        assert action.statusTip(), action.text()
+        assert action.toolTip() == action.statusTip(), action.text()
+        assert 'href="help://' in action.whatsThis(), action.text()
+
+
+def test_every_panel_has_a_tip_and_a_help_link(window):
+    panels = [
+        window.centralWidget(),
+        *window.findChildren(QDockWidget),
+        *window.findChildren(QTextBrowser),
+    ]
+    assert len(panels) >= 3
+    for panel in panels:
+        assert panel.toolTip(), panel
+        assert 'href="help://' in panel.whatsThis(), panel
+
+
+def test_language_switch_changes_menus_and_checks_the_language(window):
+    window.set_texts(TextCatalog.load("de"))
+    titles = [action.text() for action in window.menuBar().actions()]
+    assert titles == ["&Datei", "&Einstellungen", "&Hilfe"]
+    checked = [action.data() for action in window.findChildren(QAction) if action.isChecked()]
+    assert checked == ["de"]
+
+
+def test_choosing_a_language_requests_it(window):
+    requested = []
+    window.language_requested.connect(requested.append)
+    german = next(action for action in window.findChildren(QAction) if action.data() == "de")
+    german.trigger()
+    assert requested == ["de"]
+
+
+def test_open_help_shows_the_panel_at_the_section(window):
+    window.open_help("help://index#languages")
+    assert not window.help_panel.isHidden()
+    assert window.help_panel.current_link == HelpLink("index", "languages")
+    assert "Languages" in window.help_panel.page_text()
+
+
+def test_whats_this_help_link_opens_the_help_and_lets_the_bubble_close(window):
+    handled = QApplication.sendEvent(window, QWhatsThisClickedEvent("help://index#keyboard"))
+    assert window.help_panel.current_link == HelpLink("index", "keyboard")
+    assert not handled
+
+
+def test_whats_this_web_link_goes_to_the_desktop(window, monkeypatch):
+    desktop = RecordingDesktop()
+    monkeypatch.setattr("fencelens.gui.window.QDesktopServices", desktop)
+    QApplication.sendEvent(window, QWhatsThisClickedEvent("https://example.org"))
+    assert desktop.urls == ["https://example.org"]
+    assert window.help_panel.current_link is None
+
+
+def test_about_shows_the_version_and_a_title_without_mnemonic(window):
+    assert __version__ in window.about_text()
+    for language in ("en", "de"):
+        assert "&" not in TextCatalog.load(language).text("about.title")
