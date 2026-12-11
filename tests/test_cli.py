@@ -13,6 +13,7 @@ import sqlite3
 import pytest
 
 from bundles import write_fake_files
+from conftest import VENDOR_FIXTURES
 from fencelens.cli import EXIT_FAILURE, main_import, main_report
 
 
@@ -106,3 +107,21 @@ def test_report_of_a_missing_or_foreign_file_fails_with_a_message(tmp_path, caps
     foreign.write_bytes(b"not a database at all, just bytes" * 10)
     assert main_report([str(foreign)]) == EXIT_FAILURE
     assert "foreign.fencelens" in capsys.readouterr().out
+
+
+def test_a_mapping_selects_the_generic_importer(project, capsys):
+    folder = VENDOR_FIXTURES / "generic_csv"
+    files = [folder / "positionen.csv", folder / "signale.csv"]
+    assert (
+        import_demo(project, files, "--mapping", str(folder / "mapping.json"), "--language", "en")
+        == 0
+    )
+    assert "(generic_csv," in capsys.readouterr().out
+
+
+def test_a_broken_mapping_fails_with_a_message(project, tmp_path, capsys):
+    mapping = tmp_path / "bad.json"
+    mapping.write_text("{}", encoding="utf-8")
+    assert import_demo(project, [mapping], "--mapping", str(mapping)) == EXIT_FAILURE
+    assert "bad.json: a column mapping needs a 'fixes' section" in capsys.readouterr().out
+    assert not project.exists()

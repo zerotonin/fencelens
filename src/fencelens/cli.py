@@ -8,6 +8,7 @@
 
 Usage:
     fencelens-import --project study.fencelens --site Bollewick b26_*.csv
+    fencelens-import --project study.fencelens --site Farm --mapping logger.json *.csv
     fencelens-report study.fencelens --language de
 """
 
@@ -24,7 +25,8 @@ from rich.progress import BarColumn, Progress, SpinnerColumn, TextColumn, TimeEl
 from fencelens.constants import DEFAULT_TIME_ZONE, LANGUAGES, PROJECT_SUFFIX
 from fencelens.errors import FencelensError
 from fencelens.i18n import TextCatalog, pick_language
-from fencelens.importers.pipeline import run_import
+from fencelens.importers import build_mapped_importer
+from fencelens.importers.pipeline import ImportRequest, run_import
 from fencelens.model.project import ImportResult, ProjectFile
 from fencelens.model.report import render_report
 from fencelens.model.site import SiteInfo
@@ -63,7 +65,8 @@ def main_import(argv: list[str] | None = None) -> int:
 def import_with_progress(console: Console, args: argparse.Namespace) -> ImportResult:
     """Import ``args.files`` as ``args.site`` into ``args.project``, one bar per stage."""
     site = SiteInfo(args.site, validate_time_zone(args.time_zone))
-    files = expand_patterns(args.files)
+    importer = build_mapped_importer(args.mapping) if args.mapping else None
+    request = ImportRequest(expand_patterns(args.files), site, importer)
     columns = (SpinnerColumn(), TextColumn("{task.description}"), BarColumn(), TimeElapsedColumn())
     with Progress(*columns, console=console, transient=True) as bar:
         task = bar.add_task(STAGES["read"], total=PROGRESS_STEPS)
@@ -71,7 +74,7 @@ def import_with_progress(console: Console, args: argparse.Namespace) -> ImportRe
         def show(stage: str, fraction: float) -> None:
             bar.update(task, description=STAGES[stage], completed=fraction * PROGRESS_STEPS)
 
-        result = run_import(files, site, show)
+        result = run_import(request, show)
         with ProjectFile.open(args.project) as project:
             project.add_site(result, show)
     return result
@@ -119,6 +122,9 @@ def build_import_parser() -> argparse.ArgumentParser:
         "--project", required=True, type=project_path, help=f"project file ({PROJECT_SUFFIX})"
     )
     parser.add_argument("--site", required=True, help="site name, unique within the project")
+    parser.add_argument(
+        "--mapping", type=Path, help="column mapping (JSON) for CSV files of any other layout"
+    )
     parser.add_argument(
         "--time-zone",
         default=DEFAULT_TIME_ZONE,

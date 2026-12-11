@@ -1,0 +1,14 @@
+{
+  "name": "Example logger",
+  "fixes": {
+    "columns": {"animal": "Tier", "time": "Zeit", "lat": "Breite", "lon": "Laenge", "collar_id": "Halsband"},
+    "time_zone": "Europe/Berlin",
+    "time_format": "%d.%m.%Y %H:%M:%S"
+  },
+  "cue_events": {
+    "columns": {"animal": "Tier", "time": "Zeit", "kind": "Signal", "n_cues": "Anzahl", "fence_name": "Zaun"},
+    "time_zone": "Europe/Berlin",
+    "time_format": "%d.%m.%Y %H:%M:%S",
+    "words": {"Ton": "sound", "Strom": "pulse"}
+  }
+}

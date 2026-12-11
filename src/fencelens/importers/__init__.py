@@ -6,7 +6,7 @@
 # ╚══════════════════════════════════════════════════════════════════╝
 """Vendor importers and the choice between them.
 
-To add a vendor: write ``importers/<vendor>.py``, add it to ``IMPORTERS``,
+To add a vendor: write ``importers/vendors/<vendor>.py``, add it to ``IMPORTERS``,
 add fixtures under ``tests/fixtures/vendors/<vendor>/``, a quirks test and
 the help pages ``vendors/<vendor>.md`` (see the developer guide).
 """
@@ -18,9 +18,14 @@ from pathlib import Path
 from fencelens.constants import MIN_DETECT_CONFIDENCE
 from fencelens.errors import ImportFormatError
 from fencelens.importers.base import Importer
-from fencelens.importers.monil import MonilImporter
+from fencelens.importers.mapping import load_mapping
+from fencelens.importers.vendors.eshepherd_atb import EShepherdAtbImporter
+from fencelens.importers.vendors.generic_csv import GenericCsvImporter
+from fencelens.importers.vendors.monil import MonilImporter
 
-IMPORTERS: tuple[Importer, ...] = (MonilImporter(),)
+# Picked by detection. The generic CSV importer is chosen with a column
+# mapping instead (fencelens-import --mapping).
+IMPORTERS: tuple[Importer, ...] = (MonilImporter(), EShepherdAtbImporter())
 
 
 def detect_importer(paths: list[Path]) -> Importer:
@@ -33,9 +38,7 @@ def detect_importer(paths: list[Path]) -> Importer:
     Raises:
         ImportFormatError: If no importer is confident enough.
     """
-    for path in paths:
-        if not path.is_file():
-            raise ImportFormatError(path.name, "file does not exist")
+    validate_paths(paths)
     score, best = max(
         ((importer.detect(paths), importer) for importer in IMPORTERS), key=lambda pair: pair[0]
     )
@@ -45,3 +48,23 @@ def detect_importer(paths: list[Path]) -> Importer:
         best.read(paths)
     names = ", ".join(path.name for path in paths)
     raise ImportFormatError(names, "no importer recognises these files")
+
+
+def build_mapped_importer(mapping_path: Path) -> Importer:
+    """The generic CSV importer for a saved column mapping.
+
+    Raises:
+        ImportFormatError: If the mapping cannot be read or is wrong.
+    """
+    return GenericCsvImporter(load_mapping(mapping_path))
+
+
+def validate_paths(paths: list[Path]) -> None:
+    """Raise for the first path that is not an existing file.
+
+    Raises:
+        ImportFormatError: Naming the missing file.
+    """
+    for path in paths:
+        if not path.is_file():
+            raise ImportFormatError(path.name, "file does not exist")
