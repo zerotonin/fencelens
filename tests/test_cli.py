@@ -14,7 +14,8 @@ import pytest
 
 from bundles import write_fake_files
 from conftest import VENDOR_FIXTURES
-from fencelens.cli import EXIT_FAILURE, main_import, main_report
+from fencelens.cli.common import EXIT_FAILURE
+from fencelens.cli.data import main_import, main_report
 
 
 @pytest.fixture

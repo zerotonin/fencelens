@@ -1,5 +1,5 @@
 # ╔══════════════════════════════════════════════════════════════════╗
-# ║  fencelens — cli                                                 ║
+# ║  fencelens — cli.data                                            ║
 # ║  « import and report without the GUI »                           ║
 # ╠══════════════════════════════════════════════════════════════════╣
 # ║  fencelens-import and fencelens-report.                          ║
@@ -7,7 +7,7 @@
 """Command-line import and report, for batch work and testing without the GUI.
 
 Usage:
-    fencelens-import --project study.fencelens --site Bollewick b26_*.csv
+    fencelens-import --project study.fencelens --site Hilltop hilltop_*.csv
     fencelens-import --project study.fencelens --site Farm --mapping logger.json *.csv
     fencelens-report study.fencelens --language de
 """
@@ -15,23 +15,28 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import locale
 from pathlib import Path
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from rich.console import Console
 from rich.progress import BarColumn, Progress, SpinnerColumn, TextColumn, TimeElapsedColumn
 
-from fencelens.constants import DEFAULT_TIME_ZONE, LANGUAGES, PROJECT_SUFFIX
+from fencelens.cli.common import (
+    EXIT_FAILURE,
+    add_language_option,
+    expand_patterns,
+    print_plain,
+    project_path,
+    validate_time_zone,
+)
+from fencelens.constants import DEFAULT_TIME_ZONE, PROJECT_SUFFIX
 from fencelens.errors import FencelensError
-from fencelens.i18n import TextCatalog, pick_language
+from fencelens.i18n import TextCatalog
 from fencelens.importers import build_mapped_importer
 from fencelens.importers.pipeline import ImportRequest, run_import
 from fencelens.model.project import ImportResult, ProjectFile
 from fencelens.model.report import render_report
 from fencelens.model.site import SiteInfo
 
-EXIT_FAILURE = 2
 STAGES = {
     "read": "Reading files",
     "check": "Checking",
@@ -81,7 +86,7 @@ def import_with_progress(console: Console, args: argparse.Namespace) -> ImportRe
 
 
 def main_report(argv: list[str] | None = None) -> int:
-    """Print the import reports stored in a project file."""
+    """Print the import reports stored in a project file, weather included."""
     args = build_report_parser().parse_args(argv)
     console = Console()
     if not args.project.is_file():
@@ -89,7 +94,7 @@ def main_report(argv: list[str] | None = None) -> int:
         return EXIT_FAILURE
     try:
         with ProjectFile.open(args.project) as project:
-            reports = project.load_reports()
+            reports = project.load_reports() + project.load_series_reports()
     except FencelensError as error:
         print_plain(console, f"Error: {error}")
         return EXIT_FAILURE
@@ -97,22 +102,6 @@ def main_report(argv: list[str] | None = None) -> int:
     for site, report in reports:
         print_plain(console, "\n".join(render_report(report, texts, site)) + "\n")
     return 0
-
-
-def expand_patterns(paths: list[Path]) -> list[Path]:
-    """Expand ``*`` and ``?`` patterns, which the Windows shells pass on unexpanded."""
-    expanded = []
-    for path in paths:
-        if any(character in path.name for character in "*?"):
-            expanded.extend(sorted(path.parent.glob(path.name)) or [path])
-        else:
-            expanded.append(path)
-    return expanded
-
-
-def print_plain(console: Console, text: str) -> None:
-    """Print without rich markup, so names like ``notes [b].csv`` stay intact."""
-    console.print(text, markup=False, highlight=False, soft_wrap=True)
 
 
 def build_import_parser() -> argparse.ArgumentParser:
@@ -139,32 +128,3 @@ def build_report_parser() -> argparse.ArgumentParser:
     parser.add_argument("project", type=Path, help=f"project file ({PROJECT_SUFFIX})")
     add_language_option(parser)
     return parser
-
-
-def add_language_option(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument(
-        "--language",
-        choices=LANGUAGES,
-        default=pick_language(locale.getlocale()[0] or ""),
-        help="language of the report (default: system language)",
-    )
-
-
-def project_path(text: str) -> Path:
-    path = Path(text)
-    if path.suffix != PROJECT_SUFFIX:
-        raise argparse.ArgumentTypeError(f"project files end in {PROJECT_SUFFIX}")
-    return path
-
-
-def validate_time_zone(name: str) -> str:
-    """Return ``name`` if it is an IANA time zone such as Europe/Berlin.
-
-    Raises:
-        FencelensError: Otherwise.
-    """
-    try:
-        ZoneInfo(name)
-    except (ZoneInfoNotFoundError, ValueError):
-        raise FencelensError(f"unknown time zone {name!r} (expected e.g. Europe/Berlin)") from None
-    return name

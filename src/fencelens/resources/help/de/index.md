@@ -3,7 +3,8 @@
 fencelens liest Daten von Halsbändern für virtuelle Zäune ein, prüft sie
 und zeigt sie in einem Dashboard. Diese Version enthält das
 Programmgerüst: Menüs, die Sprachwahl und diese Hilfe. Daten lassen sich
-schon über die Kommandozeile einlesen (`fencelens-import`); der
+schon über die Kommandozeile einlesen (`fencelens-import`), Wetter und
+Weltraumwetter ebenso (`fencelens-weather`, `fencelens-spaceweather`); der
 Import-Assistent und das Dashboard folgen.
 
 ## Die Hilfe benutzen {#using-help}
@@ -21,6 +22,16 @@ Import-Assistent und das Dashboard folgen.
 fencelens liest die Exporte dieser Systeme für virtuelle Zäune:
 
 <!-- pages: vendors -->
+
+## Wetter und Weltraumwetter {#weather}
+
+Jeder Standort bekommt Wetter aus einer oder mehreren Quellen; eine davon
+ist die *Hauptquelle*, die in Auswertungen verwendet wird.
+Weltraumwetter (geomagnetische Aktivität) ist eine Zeitreihe für das ganze
+Projekt. Aus dem Internet wird nur geladen, wenn Du es verlangst
+(`--online`); ohne diese Angabe sagt fencelens, was es senden würde.
+
+<!-- pages: weather -->
 
 ## Sprachen {#languages}
 

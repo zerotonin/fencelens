@@ -47,8 +47,10 @@ dev = [
 fencelens = "fencelens.gui.app:main"
 
 [project.scripts]
-fencelens-import = "fencelens.cli:main_import"
-fencelens-report = "fencelens.cli:main_report"
+fencelens-import = "fencelens.cli.data:main_import"
+fencelens-report = "fencelens.cli.data:main_report"
+fencelens-weather = "fencelens.cli.weather:main_weather"
+fencelens-spaceweather = "fencelens.cli.weather:main_space_weather"
 
 [project.urls]
 Homepage = "https://zerotonin.github.io/fencelens/"
@@ -120,11 +122,11 @@ protected_modules = ["fencelens.gui", "PySide6"]
 allowed_importers = ["fencelens.gui"]
 
 [[tool.importlinter.contracts]]
-name = "Front ends use importers, importers use the model, never upwards"
+name = "Front ends use importers and weather, they use the model, never upwards"
 type = "layers"
 layers = [
     "fencelens.gui | fencelens.cli",
-    "fencelens.importers",
+    "fencelens.importers | fencelens.weather | fencelens.spaceweather",
     "fencelens.model",
 ]
 
@@ -132,6 +134,17 @@ layers = [
 name = "Vendor importers are independent of each other"
 type = "independence"
 modules = ["fencelens.importers.vendors.*"]
+
+[[tool.importlinter.contracts]]
+name = "Weather providers are independent of each other"
+type = "independence"
+modules = [
+    "fencelens.weather.dwd",
+    "fencelens.weather.open_meteo",
+    "fencelens.weather.files",
+    "fencelens.spaceweather.gfz",
+    "fencelens.spaceweather.files",
+]
 
 [[tool.importlinter.contracts]]
 name = "Vendor importers use shared helpers and the model, not the pipeline"

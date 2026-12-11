@@ -3,7 +3,8 @@
 fencelens imports virtual-fencing collar data, checks it and shows it in a
 dashboard. This version contains the program frame: menus, the language
 switch and this help. Data can already be imported on the command line
-(`fencelens-import`); the import wizard and the dashboard follow.
+(`fencelens-import`), weather and space weather too (`fencelens-weather`,
+`fencelens-spaceweather`); the import wizard and the dashboard follow.
 
 ## Using the help {#using-help}
 
@@ -18,6 +19,16 @@ switch and this help. Data can already be imported on the command line
 fencelens reads the exports of these virtual-fencing systems:
 
 <!-- pages: vendors -->
+
+## Weather and space weather {#weather}
+
+Each site gets weather from one or more sources; one of them is the
+*primary* source used in analyses. Space weather (geomagnetic activity)
+is one series for the whole project. Nothing is fetched from the internet
+unless you ask for it (`--online`); without it fencelens says what it
+would send.
+
+<!-- pages: weather -->
 
 ## Languages {#languages}
 
