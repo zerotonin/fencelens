@@ -30,6 +30,8 @@ classifiers = [
 ]
 dependencies = [
     "PySide6 >= 6.6",
+    "pandas >= 2.2",
+    "rich >= 13",
 ]
 
 [project.optional-dependencies]
@@ -43,6 +45,10 @@ dev = [
 
 [project.gui-scripts]
 fencelens = "fencelens.gui.app:main"
+
+[project.scripts]
+fencelens-import = "fencelens.cli:main_import"
+fencelens-report = "fencelens.cli:main_report"
 
 [project.urls]
 Homepage = "https://zerotonin.github.io/fencelens/"
@@ -70,7 +76,8 @@ preview = true
 explicit-preview-rules = true
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["PLR2004", "ANN"]
+# Tests: fixtures arrive as parameters, by name; bundling them would hide them.
+"tests/**" = ["PLR2004", "ANN", "PLR0913", "PLR0917"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10
@@ -110,3 +117,12 @@ name = "Only fencelens.gui may use Qt or the GUI"
 type = "protected"
 protected_modules = ["fencelens.gui", "PySide6"]
 allowed_importers = ["fencelens.gui"]
+
+[[tool.importlinter.contracts]]
+name = "Front ends use importers, importers use the model, never upwards"
+type = "layers"
+layers = [
+    "fencelens.gui | fencelens.cli",
+    "fencelens.importers",
+    "fencelens.model",
+]
