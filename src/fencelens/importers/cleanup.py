@@ -7,8 +7,9 @@
 """Clean-up and checks that run after every importer, whatever the vendor.
 
 Only rows that cannot be true are removed: fixes with impossible
-coordinates, repeated fixes of one animal at one time, and repeated
-identical cue events. Cue events with impossible coordinates are kept
+coordinates, repeated fixes of one animal at one time, and repeated cue
+events of one animal, time and kind (a repeat with another count is
+reported as a conflict). Cue events with impossible coordinates are kept
 without coordinates. Everything else that looks odd is reported and
 kept: the user decides, with the report in hand.
 """
@@ -22,6 +23,7 @@ import pandas as pd
 
 from fencelens.constants import (
     FAR_FROM_SITE_KM,
+    MAX_CUES_PER_ROW,
     MAX_FIX_GAP_MINUTES,
     MAX_LATITUDE,
     MAX_LONGITUDE,
@@ -54,6 +56,7 @@ def clean_bundle(bundle: ImportBundle) -> CleanResult:
         *fix_removals,
         *event_removals,
         *bundle.findings,
+        *find_high_cue_counts(events),
         *find_fix_gaps(fixes),
         *find_sparse_animals(fixes, bundle.animals),
         *find_fixes_far_from_site(fixes, centre),
@@ -96,17 +99,53 @@ def drop_impossible_fixes(fixes: pd.DataFrame) -> tuple[pd.DataFrame, list[Findi
 
 
 def clean_cue_events(events: pd.DataFrame) -> tuple[pd.DataFrame, list[Finding]]:
-    """Remove identical repeats; clear impossible coordinates but keep the event."""
-    is_repeat = events.duplicated()
-    events = events[~is_repeat].reset_index(drop=True)
-    has_position = events["lat"].notna() | events["lon"].notna()
-    is_invalid = has_position & ~is_plausible_position(events["lat"], events["lon"])
-    events.loc[is_invalid, ["lat", "lon"]] = np.nan
+    """Keep one row per (animal, time, kind); clear impossible coordinates.
+
+    A copy with a plausible position is preferred, so a 0°/0° copy of a
+    logged minute never replaces the real one. Repeats with another
+    ``n_cues`` than the kept row are counted as conflicts; the kept count stands.
+    """
+    key = ["animal", "time", "kind"]
+    events = events.assign(_plausible=is_plausible_position(events["lat"], events["lon"]))
+    events = events.sort_values(
+        [*key, "_plausible"], ascending=[True, True, True, False], kind="stable"
+    )
+    is_repeat = events.duplicated(key)
+    kept_count = events.groupby(key, sort=False)["n_cues"].transform("first")
+    is_conflict = is_repeat & (events["n_cues"] != kept_count)
+    kept = events[~is_repeat]
+    is_invalid = (kept["lat"].notna() | kept["lon"].notna()) & ~kept["_plausible"]
+    kept = kept.drop(columns="_plausible")
+    kept.loc[is_invalid, ["lat", "lon"]] = np.nan
     findings = [
-        Finding("duplicate_events", int(is_repeat.sum()), is_removal=True),
+        Finding("duplicate_events", int((is_repeat & ~is_conflict).sum()), is_removal=True),
+        Finding(
+            "conflicting_events",
+            int(is_conflict.sum()),
+            describe_events(events[is_conflict]),
+            is_removal=True,
+        ),
         Finding("invalid_event_positions", int(is_invalid.sum()), is_removal=True),
     ]
-    return events, findings
+    return sort_by_animal_time(kept), findings
+
+
+def find_high_cue_counts(events: pd.DataFrame) -> list[Finding]:
+    """Rows standing for more than ``MAX_CUES_PER_ROW`` cues; a counter may have jumped."""
+    high = events[events["n_cues"] > MAX_CUES_PER_ROW]
+    examples = describe_events(high.nlargest(N_REPORT_EXAMPLES, "n_cues"))
+    return [Finding("high_cue_counts", len(high), examples, {"max_cues": MAX_CUES_PER_ROW})]
+
+
+def describe_events(events: pd.DataFrame) -> tuple[dict[str, str | int], ...]:
+    """Report examples (animal, time, kind, cues) for the first rows of ``events``."""
+    first = events.head(N_REPORT_EXAMPLES)
+    return tuple(
+        {"animal": animal, "time_at": format_utc(time), "kind": kind, "cues": int(n_cues)}
+        for animal, time, kind, n_cues in zip(
+            first["animal"], first["time"], first["kind"], first["n_cues"], strict=True
+        )
+    )
 
 
 def is_plausible_position(lat: pd.Series, lon: pd.Series) -> pd.Series:
@@ -180,7 +219,12 @@ def find_fixes_far_from_site(
 
 
 def find_unknown_fence_names(events: pd.DataFrame, fences: pd.DataFrame) -> list[Finding]:
-    """Cue events that name a fence the fence file does not contain."""
+    """Cue events that name a fence the fence file does not contain.
+
+    Skipped when the import has no fences at all.
+    """
+    if fences.empty:
+        return []
     named = events["fence_name"].fillna("")
     unknown = named[(named != "") & ~named.isin(set(fences["name"]))]
     examples = tuple(

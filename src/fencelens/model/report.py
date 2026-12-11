@@ -116,6 +116,8 @@ class ValueFormatter:
             return self._format_local(str(value), "report.time_format")
         if name.endswith("_on"):
             return self._format_local(str(value), "report.date_format")
+        if name == "kind":
+            return self._texts.text(f"report.kind.{value}")
         if isinstance(value, float):
             text = f"{value:g}" if value.is_integer() else f"{value:.1f}"
             return text.replace(".", self._texts.text("report.decimal_separator"))

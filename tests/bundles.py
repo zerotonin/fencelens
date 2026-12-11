@@ -65,7 +65,7 @@ def build_bundle() -> ImportBundle:
             ("c", at(7), "escape", "Ghost", NAN, NAN),
         ],
         columns=["animal", "time", "kind", "fence_name", "lat", "lon"],
-    ).assign(source="events.csv")
+    ).assign(n_cues=1, source="events.csv")
     fences = pd.DataFrame(
         [("f1", "Weide 1", at(-1000)), ("f2", "Weide 1", at(-500)), ("f3", "Paddock", at(-500))],
         columns=["fence", "name", "version_time"],

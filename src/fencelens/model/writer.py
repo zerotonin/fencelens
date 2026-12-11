@@ -28,8 +28,8 @@ from fencelens.model.site import SiteInfo
 
 INSERT_SQL = {
     "write_fixes": "INSERT INTO fixes VALUES (?, ?, ?, ?, ?)",
-    "write_cue_events": "INSERT INTO cue_events (animal_id, time, kind, fence_name, lat, lon,"
-    " file_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    "write_cue_events": "INSERT INTO cue_events (animal_id, time, kind, n_cues, fence_name,"
+    " lat, lon, file_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
 }
 
 
@@ -131,6 +131,7 @@ class BundleWriter:
             events["animal"].map(self._animal_ids).tolist(),
             format_timestamps(events["time"]),
             events["kind"].tolist(),
+            events["n_cues"].tolist(),
             to_sql_values(events["fence_name"]),
             to_sql_values(events["lat"]),
             to_sql_values(events["lon"]),

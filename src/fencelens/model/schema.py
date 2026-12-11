@@ -63,6 +63,7 @@ CREATE TABLE cue_events (
     animal_id  INTEGER NOT NULL REFERENCES animals,
     time       TEXT NOT NULL,
     kind       TEXT NOT NULL {check_in("kind", CueKind)},
+    n_cues     INTEGER NOT NULL DEFAULT 1 CHECK (n_cues > 0),
     fence_name TEXT,
     lat        REAL,
     lon        REAL,

@@ -30,6 +30,8 @@ SAME_IN_EVERY_LANGUAGE = {
     "menu.settings.language.de.label",
     "report.row_count",
     "report.example.conflicting_fixes",
+    "report.example.conflicting_events",
+    "report.example.high_cue_counts",
 }
 
 

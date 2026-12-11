@@ -12,11 +12,14 @@ import pandas as pd
 import pytest
 
 from bundles import at, build_bundle
+from fencelens.constants import MAX_CUES_PER_ROW
 from fencelens.i18n import TextCatalog
 from fencelens.importers.cleanup import (
     clean_bundle,
+    clean_cue_events,
     compute_site_centre,
     drop_impossible_fixes,
+    find_high_cue_counts,
     is_plausible_position,
 )
 from fencelens.model.report import ValueFormatter, render_finding
@@ -154,3 +157,57 @@ def test_copies_at_different_places_are_reported_as_conflicts():
         "conflicting_fixes": 1,
     }
     assert findings[2].examples == ({"animal": "a", "time_at": "2026-06-01T08:00:00.000+00:00"},)
+
+
+def counted_events(*rows):
+    """Cue events of animal a at one time: (kind, n_cues, lat, lon, fence_name) each."""
+    columns = ["kind", "n_cues", "lat", "lon", "fence_name"]
+    frame = pd.DataFrame(rows, columns=columns).assign(animal="a", time=at(0), source="e.csv")
+    return frame.astype({"lat": float, "lon": float})
+
+
+def test_a_repeated_count_is_kept_once_with_its_real_position():
+    events = counted_events(
+        ("sound", 2, 0.0, 0.0, "A"), ("sound", 2, 50.0, 10.0, "A"), ("sound", 2, 50.0, 10.0, "B")
+    )
+    cleaned, findings = clean_cue_events(events)
+    assert cleaned[["n_cues", "lat"]].values.tolist() == [[2, 50.0]]
+    assert counts(findings) == {
+        "duplicate_events": 2,
+        "conflicting_events": 0,
+        "invalid_event_positions": 0,
+    }
+
+
+def test_repeats_with_other_counts_are_conflicts_and_kinds_stay_apart():
+    events = counted_events(
+        ("sound", 2, 50.0, 10.0, "A"), ("sound", 3, 50.0, 10.0, "A"), ("pulse", 1, 50.0, 10.0, "A")
+    )
+    cleaned, findings = clean_cue_events(events)
+    assert sorted(cleaned["kind"]) == ["pulse", "sound"]
+    assert counts(findings)["conflicting_events"] == 1
+    assert findings[1].examples[0]["kind"] == "sound"
+
+
+def test_high_cue_counts_are_reported_highest_first():
+    events = counted_events(
+        ("sound", MAX_CUES_PER_ROW + 1, 50.0, 10.0, "A"), ("pulse", 201, 50.0, 10.0, "A")
+    )
+    (finding,) = find_high_cue_counts(events)
+    assert finding.count == 2
+    assert [example["cues"] for example in finding.examples] == [201, MAX_CUES_PER_ROW + 1]
+    assert not finding.is_removal
+
+
+def test_cue_kinds_in_report_examples_are_translated():
+    values = ValueFormatter(TextCatalog.load("de"), "Europe/Berlin").format({"kind": "pulse"})
+    assert values == {"kind": "Stromimpuls"}
+
+
+def test_conflicts_are_counted_against_the_kept_copy():
+    events = counted_events(
+        ("sound", 1, 50.0, 10.0, "A"), ("sound", 2, 50.0, 10.0, "A"), ("sound", 2, 50.0, 10.0, "A")
+    )
+    cleaned, findings = clean_cue_events(events)
+    assert cleaned["n_cues"].tolist() == [1]
+    assert counts(findings)["conflicting_events"] == 2

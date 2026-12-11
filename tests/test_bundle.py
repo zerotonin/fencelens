@@ -117,3 +117,24 @@ def test_times_as_text_are_refused_with_a_value_error(bundle):
     text = bundle.fences.assign(version_time=bundle.fences["version_time"].astype(str))
     with pytest.raises(ValueError, match="'version_time' is not in UTC"):
         validate_bundle(bundle.replace(fences=text))
+
+
+@pytest.mark.parametrize("table", ["animals", "fixes"])
+def test_required_tables_must_have_rows(bundle, table):
+    with pytest.raises(ValueError, match=f"'{table}' is empty"):
+        validate_bundle(bundle.replace(**{table: bundle.table(table).iloc[0:0]}))
+
+
+@pytest.mark.parametrize("n_cues", [0, 1.5])
+def test_cue_counts_must_be_whole_numbers_of_at_least_one(bundle, n_cues):
+    with pytest.raises(ValueError, match="'n_cues' must hold whole numbers"):
+        validate_bundle(bundle.replace(cue_events=bundle.cue_events.assign(n_cues=n_cues)))
+
+
+def test_fences_and_events_may_be_empty(bundle):
+    empty = bundle.replace(
+        cue_events=bundle.cue_events.iloc[0:0],
+        fences=bundle.fences.iloc[0:0],
+        fence_rings=bundle.fence_rings.iloc[0:0],
+    )
+    validate_bundle(empty)

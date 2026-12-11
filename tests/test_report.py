@@ -50,7 +50,7 @@ def test_render_shows_local_times_and_names_the_zone():
 def test_render_lists_counts_per_table_and_cue_kind():
     lines = render_report(REPORT, TextCatalog.load("en"), SITE)
     assert "  Positions: 12" in lines
-    assert "      of which pulses: 1" in lines
+    assert "      pulses: 1" in lines
     assert any(line.startswith("  removed:") and line.endswith(": 1") for line in lines)
 
 

@@ -47,7 +47,7 @@ HELP_HOME_URL: Final = f"{HELP_SCHEME}://{HELP_HOME_PAGE}"
 # └────────────────────────────────────────────────────────────┘
 
 PROJECT_SUFFIX: Final = ".fencelens"
-SCHEMA_VERSION: Final = 1
+SCHEMA_VERSION: Final = 2
 DEFAULT_TIME_ZONE: Final = "Europe/Berlin"
 # Stored timestamps: ISO 8601, UTC, milliseconds, e.g. 2026-08-12T11:10:28.027+00:00
 TIMESTAMP_UNIT: Final = "ms"
@@ -70,6 +70,12 @@ N_REPORT_EXAMPLES: Final = 5
 # Valid coordinate ranges in degrees.
 MAX_LATITUDE: Final = 90.0
 MAX_LONGITUDE: Final = 180.0
+# A header with at least this share of a file role's columns counts as that role's
+# (detection only; reading needs every column), so a renamed column still points
+# to its vendor and gets a precise error.
+MIN_COLUMN_SHARE: Final = 0.5
+# Rows standing for more cues than this are reported (one cue a second for a minute).
+MAX_CUES_PER_ROW: Final = 60
 # Smallest closed ring: a triangle plus the repeated first corner.
 MIN_RING_POINTS: Final = 4
 # Rows written to the project file per batch (bounds memory, paces progress).

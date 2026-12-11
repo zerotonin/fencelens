@@ -14,15 +14,20 @@ Tables and columns (``source`` is the name of the file a row came from):
 
 - ``animals``:     animal, collar_id (may be missing)
 - ``fixes``:       animal, time, lat, lon, source
-- ``cue_events``:  animal, time, kind, fence_name, lat, lon, source
+- ``cue_events``:  animal, time, kind, n_cues, fence_name, lat, lon, source
 - ``fences``:      fence, name, version_time, source
 - ``fence_rings``: fence, kind, ring_no, coordinates
 
 ``animal`` and ``fence`` are text ids. ``time`` and ``version_time`` are
 timezone-aware UTC datetimes; ``lat`` and ``lon`` are floats (missing
 allowed in cue events). ``kind`` uses :mod:`fencelens.model.vocabulary`.
+``n_cues`` is how many cues of that kind the row stands for: 1 for vendors
+that log every cue, more for vendors that log counts per interval.
 ``coordinates`` is a tuple of (lon, lat) pairs forming a closed ring;
 ``ring_no`` is 0 for the border and counts exclusion zones from 1.
+
+``animals`` and ``fixes`` must not be empty. The other tables may be, for
+vendors whose exports lack them (no fence polygons, no events).
 """
 
 from __future__ import annotations
@@ -42,7 +47,7 @@ from fencelens.model.vocabulary import CueKind, FenceKind
 BUNDLE_COLUMNS: dict[str, tuple[str, ...]] = {
     "animals": ("animal", "collar_id"),
     "fixes": ("animal", "time", "lat", "lon", "source"),
-    "cue_events": ("animal", "time", "kind", "fence_name", "lat", "lon", "source"),
+    "cue_events": ("animal", "time", "kind", "n_cues", "fence_name", "lat", "lon", "source"),
     "fences": ("fence", "name", "version_time", "source"),
     "fence_rings": ("fence", "kind", "ring_no", "coordinates"),
 }
@@ -55,6 +60,8 @@ TEXT_COLUMNS: dict[str, tuple[str, ...]] = {
     "fences": ("fence", "name"),
     "fence_rings": ("fence",),
 }
+COUNT_COLUMNS: dict[str, tuple[str, ...]] = {"cue_events": ("n_cues",)}
+REQUIRED_TABLES: tuple[str, ...] = ("animals", "fixes")
 VOCABULARY_COLUMNS: dict[str, type] = {"cue_events": CueKind, "fence_rings": FenceKind}
 HASH_CHUNK_BYTES = 1 << 20
 
@@ -109,6 +116,7 @@ def validate_bundle(bundle: ImportBundle) -> None:
     """
     validate_columns(bundle)
     validate_types(bundle)
+    validate_counts(bundle)
     validate_references(bundle)
     validate_rings(bundle.fence_rings)
 
@@ -136,6 +144,18 @@ def validate_types(bundle: ImportBundle) -> None:
             if wrong:
                 raise ValueError(f"bundle table {name!r}: {wrong[0]!r} is not {kind} column")
     validate_vocabulary(bundle)
+
+
+def validate_counts(bundle: ImportBundle) -> None:
+    """Required tables have rows; count columns hold whole numbers of at least 1."""
+    for name in REQUIRED_TABLES:
+        if bundle.table(name).empty:
+            raise ValueError(f"bundle table {name!r} is empty")
+    for name, columns in COUNT_COLUMNS.items():
+        for column in columns:
+            values = bundle.table(name)[column]
+            if not pd.api.types.is_integer_dtype(values) or (values < 1).any():
+                raise ValueError(f"bundle table {name!r}: {column!r} must hold whole numbers ≥ 1")
 
 
 def validate_vocabulary(bundle: ImportBundle) -> None:
