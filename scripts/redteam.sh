@@ -5,6 +5,8 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
+# Check this checkout, not whichever fencelens is installed in the environment.
+export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
 if [[ "${1:-}" == "--no-tests" ]]; then RUN_TESTS=false; else RUN_TESTS=true; fi
 
 step() { printf '\n== %s\n' "$1"; }

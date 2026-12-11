@@ -1,5 +1,5 @@
 # ╔══════════════════════════════════════════════════════════════════╗
-# ║  fencelens — importers.monil                                     ║
+# ║  fencelens — importers.vendors.monil                             ║
 # ║  « three files per site »                                        ║
 # ╠══════════════════════════════════════════════════════════════════╣
 # ║  GNSS, events and fences of a Monil export.                      ║
@@ -25,14 +25,15 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from fencelens.errors import ImportFormatError
 from fencelens.importers.assemble import build_animals, build_rings
+from fencelens.importers.files import FileRoles, assign_files, score_files
 from fencelens.importers.parsing import (
     fail_at_first,
     load_csv_text,
-    load_header,
     map_words,
     parse_numbers,
     parse_utc_times,
@@ -72,20 +73,21 @@ BORDER_WORD = "border"
 EXCLUSION_WORD = re.compile(r"^exclusion_zone_(\d+)$")
 
 
+ROLES = FileRoles.from_maps("Monil", FILE_KINDS)
+
+
 class MonilImporter:
     """Reads the three CSV files of one Monil site export."""
 
     name = "monil"
 
     def detect(self, paths: list[Path]) -> float:
-        """Share of ``paths`` whose header is a Monil GNSS, events or fences header."""
-        if not paths:
-            return 0.0
-        return sum(classify_file(path) is not None for path in paths) / len(paths)
+        """How well the headers of ``paths`` fit Monil's GNSS, events and fences files."""
+        return score_files(paths, ROLES)
 
     def read(self, paths: list[Path]) -> ImportBundle:
         """Read one site's GNSS, events and fences files."""
-        files = assign_files(paths)
+        files = assign_files(paths, ROLES)
         fixes = load_gnss(files["gnss"])
         events = load_events(files["events"])
         fences, points = load_fences(files["fences"])
@@ -98,52 +100,6 @@ class MonilImporter:
             fence_rings=build_rings(points, files["fences"].name),
             findings=find_merged_fence_names(fences),
         )
-
-
-def classify_file(path: Path) -> str | None:
-    """``gnss``, ``events`` or ``fences`` if the header matches, else None."""
-    try:
-        header = set(load_header(path))
-    except ImportFormatError:
-        return None
-    return next(
-        (kind for kind, columns in FILE_KINDS.items() if set(columns.values()) <= header), None
-    )
-
-
-def assign_files(paths: list[Path]) -> dict[str, Path]:
-    """Exactly one file of each kind.
-
-    Raises:
-        ImportFormatError: If a file is not recognised, a kind is missing or appears twice.
-    """
-    files: dict[str, Path] = {}
-    for path in paths:
-        kind = classify_file(path)
-        if kind is None:
-            raise ImportFormatError(path.name, explain_unknown_file(path))
-        if kind in files:
-            raise ImportFormatError(path.name, f"second {kind} file next to {files[kind].name}")
-        files[kind] = path
-    missing = set(FILE_KINDS) - set(files)
-    if missing:
-        names = ", ".join(path.name for path in paths)
-        raise ImportFormatError(names, f"Monil export lacks the {', '.join(sorted(missing))} file")
-    return files
-
-
-def explain_unknown_file(path: Path) -> str:
-    """Name the Monil file kind ``path`` resembles most and the columns it lacks.
-
-    Raises:
-        ImportFormatError: If the file cannot be read at all.
-    """
-    header = set(load_header(path))
-    kind, columns = max(FILE_KINDS.items(), key=lambda item: len(header & set(item[1].values())))
-    if not header & set(columns.values()):
-        return "not a Monil GNSS, events or fences file"
-    missing = sorted(set(columns.values()) - header)
-    return f"not a Monil file; as a {kind} file it lacks the columns {missing}"
 
 
 def parse_positions(
@@ -180,7 +136,8 @@ def load_events(path: Path) -> pd.DataFrame:
             "animal": frame[EVENTS["animal"]].str.strip(),
             "time": positions["time"],
             "kind": map_words(frame[EVENTS["kind"]], CUE_WORDS, path.name),
-            "fence_name": frame[EVENTS["fence_name"]].str.strip(),
+            "n_cues": 1,
+            "fence_name": frame[EVENTS["fence_name"]].str.strip().replace("", np.nan),
             "lat": positions["lat"],
             "lon": positions["lon"],
             "source": path.name,

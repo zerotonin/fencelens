@@ -13,7 +13,7 @@ import pytest
 from conftest import vendor_files
 from fencelens.errors import ImportFormatError
 from fencelens.importers import detect_importer
-from fencelens.importers.monil import MonilImporter
+from fencelens.importers.vendors.monil import MonilImporter
 
 
 @pytest.fixture
@@ -107,7 +107,8 @@ def test_a_renamed_column_is_named_by_the_closest_file_kind(monil_copy):
         ImportFormatError,
         match="demo_gnss.csv: .*as a gnss file it lacks the columns \\['last_longitude_deg'\\]",
     ):
-        detect_importer(list(monil_copy.values()))
+        paths = list(monil_copy.values())
+        detect_importer(paths).read(paths)
 
 
 def test_spaces_around_header_names_are_tolerated(monil_copy):

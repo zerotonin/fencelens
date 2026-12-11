@@ -94,7 +94,8 @@ required-imports = ["from __future__ import annotations"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["scripts"]
+# src first, so the gate tests this checkout even if another one is installed.
+pythonpath = ["src", "scripts"]
 addopts = "-ra"
 
 [tool.coverage.run]
@@ -126,3 +127,14 @@ layers = [
     "fencelens.importers",
     "fencelens.model",
 ]
+
+[[tool.importlinter.contracts]]
+name = "Vendor importers are independent of each other"
+type = "independence"
+modules = ["fencelens.importers.vendors.*"]
+
+[[tool.importlinter.contracts]]
+name = "Vendor importers use shared helpers and the model, not the pipeline"
+type = "forbidden"
+source_modules = ["fencelens.importers.vendors"]
+forbidden_modules = ["fencelens.importers.cleanup", "fencelens.importers.pipeline"]
