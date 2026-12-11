@@ -9,8 +9,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Final
+from typing import Final, TypeAlias
 
 APP_NAME: Final = "fencelens"
 
@@ -40,3 +41,42 @@ HELP_DIR: Final = RESOURCE_DIR / "help"
 HELP_SCHEME: Final = "help"
 HELP_HOME_PAGE: Final = "index"
 HELP_HOME_URL: Final = f"{HELP_SCHEME}://{HELP_HOME_PAGE}"
+
+# ┌────────────────────────────────────────────────────────────┐
+# │ Project files  « one SQLite file per project »             │
+# └────────────────────────────────────────────────────────────┘
+
+PROJECT_SUFFIX: Final = ".fencelens"
+SCHEMA_VERSION: Final = 1
+DEFAULT_TIME_ZONE: Final = "Europe/Berlin"
+# Stored timestamps: ISO 8601, UTC, milliseconds, e.g. 2026-08-12T11:10:28.027+00:00
+TIMESTAMP_UNIT: Final = "ms"
+UTC_OFFSET_SUFFIX: Final = "+00:00"
+
+# ┌────────────────────────────────────────────────────────────┐
+# │ Import checks  « thresholds behind the import report »     │
+# └────────────────────────────────────────────────────────────┘
+
+# Smallest detect() confidence that picks an importer without asking.
+MIN_DETECT_CONFIDENCE: Final = 0.9
+# Fix gaps longer than this are reported (Monil logs every 1 to 20 min).
+MAX_FIX_GAP_MINUTES: Final = 60
+# Animals with fewer fixes are reported as possibly missing collars.
+MIN_FIXES_PER_ANIMAL: Final = 100
+# Fixes farther from the site centre are reported (transport, storage).
+FAR_FROM_SITE_KM: Final = 5.0
+# Examples listed per finding in the import report.
+N_REPORT_EXAMPLES: Final = 5
+# Smallest closed ring: a triangle plus the repeated first corner.
+MIN_RING_POINTS: Final = 4
+# Rows written to the project file per batch (bounds memory, paces progress).
+WRITE_CHUNK_ROWS: Final = 200_000
+
+# Progress of a long step: stage key and fraction done (0..1).
+ProgressCallback: TypeAlias = Callable[[str, float], None]
+
+# ┌────────────────────────────────────────────────────────────┐
+# │ Geodesy  « mean Earth radius (IUGG) »                      │
+# └────────────────────────────────────────────────────────────┘
+
+EARTH_RADIUS_KM: Final = 6371.0088

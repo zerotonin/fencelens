@@ -28,6 +28,8 @@ SAME_IN_EVERY_LANGUAGE = {
     "app.title",
     "menu.settings.language.en.label",
     "menu.settings.language.de.label",
+    "report.row_count",
+    "report.example.conflicting_fixes",
 }
 
 
