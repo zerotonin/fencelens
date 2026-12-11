@@ -1,0 +1,91 @@
+# English interface texts. Every key here must also exist in de.toml.
+# A control group has four texts: label, tip, more, help.
+
+[app]
+title = "fencelens"
+
+[about]
+title = "About fencelens"
+text = "<h3>fencelens {version}</h3><p>Import, check and explore virtual-fencing collar data.</p><p>MIT licence · Bart R. H. Geurten, University of Otago</p>"
+
+[help]
+more_link = "More in the help…"
+page_missing = "This help page is not available: {page}"
+
+[welcome]
+label = "No project is open. The Help menu explains how fencelens works."
+tip = "Start area; shows your project once one is open."
+more = "This area will show the dashboard of the open project. Until then, the Help menu and Shift+F1 explain every part of the window."
+help = "help://index"
+
+[help_panel]
+label = "Help"
+tip = "Help pages; links are clickable."
+more = "Shows the help pages in the language of the interface. Click links to move between pages; Back, Forward and Home are at the top."
+help = "help://index#using-help"
+
+[help_panel.back]
+label = "Back"
+tip = "Go back to the previous help page."
+more = "Returns to the help page you looked at before this one."
+help = "help://index#using-help"
+
+[help_panel.forward]
+label = "Forward"
+tip = "Go forward to the next help page."
+more = "After going back, returns to the page you came from."
+help = "help://index#using-help"
+
+[help_panel.home]
+label = "Home"
+tip = "Go to the start page of the help."
+more = "Opens the overview page of the help."
+help = "help://index#using-help"
+
+[menu.file]
+title = "&File"
+
+[menu.file.quit]
+label = "&Quit"
+tip = "Close fencelens."
+more = "Closes the window. fencelens never changes your data, so there is nothing to save."
+help = "help://index"
+
+[menu.settings]
+title = "&Settings"
+
+[menu.settings.language]
+title = "&Language"
+
+[menu.settings.language.en]
+label = "English"
+tip = "Show fencelens in English."
+more = "Switches all menus, tooltips and help pages to English. fencelens remembers the choice."
+help = "help://index#languages"
+
+[menu.settings.language.de]
+label = "Deutsch"
+tip = "Show fencelens in German."
+more = "Switches all menus, tooltips and help pages to German. fencelens remembers the choice."
+help = "help://index#languages"
+
+[menu.help]
+title = "&Help"
+
+[menu.help.contents]
+label = "Help &contents"
+tip = "Open the help next to the main window."
+more = "Opens the help panel. Links in the help are clickable; Back and Forward move between pages."
+help = "help://index#using-help"
+
+[menu.help.whats_this]
+label = "&What's this?"
+tip = "Click any element to see what it does."
+more = "Turns the pointer into a question mark. Click a button, menu entry or panel to see its explanation and a link into the help."
+help = "help://index#using-help"
+
+[menu.help.about]
+label = "&About fencelens"
+tip = "Version, licence and author."
+more = "Shows the version of fencelens, its licence and who made it."
+help = "help://index"
