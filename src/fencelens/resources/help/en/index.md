@@ -1,0 +1,27 @@
+# fencelens help
+
+fencelens imports virtual-fencing collar data, checks it and shows it in a
+dashboard. This version contains the program frame: menus, the language
+switch and this help. Importing data follows in the next versions.
+
+## Using the help {#using-help}
+
+- Hold the mouse over a button or menu entry to see a short tooltip.
+- Press **Shift+F1** (or *Help → What's this?*) and click an element to
+  see a longer explanation with a link into this help.
+- Press **F1** (**Cmd+?** on macOS) to open this panel. **Back**, **Forward** and **Home** at
+  the top of the panel move between pages; blue links are clickable.
+
+## Languages {#languages}
+
+fencelens runs in English and German. On first start it follows the
+language of your system. Change it under *Settings → Language*; fencelens
+remembers the choice.
+
+## Keyboard shortcuts {#keyboard}
+
+| Key | Action |
+|---|---|
+| F1 (Cmd+? on macOS) | Open the help |
+| Shift+F1 | What's this? |
+| Ctrl+Q (Cmd+Q on macOS) | Quit |
