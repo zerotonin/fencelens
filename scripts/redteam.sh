@@ -34,13 +34,33 @@ pattern_args=(-f scripts/path_audit_patterns.txt)
 if [[ -f scripts/path_audit_local.txt ]]; then
     pattern_args+=(-f scripts/path_audit_local.txt)
 fi
-if git grep --untracked -nE "${pattern_args[@]}" -- ':!scripts/path_audit_patterns.txt'; then
+# Outside a git checkout (a copied or unpacked tree) every file is audited.
+if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+    in_git=true
+else
+    in_git=false
+    echo "not a git checkout: auditing every file instead of the tracked ones"
+fi
+skip_dirs=(--exclude-dir=.git --exclude-dir=build --exclude-dir=dist --exclude-dir=_build
+    --exclude-dir=__pycache__ --exclude-dir=.pytest_cache --exclude-dir='*.egg-info')
+if $in_git; then
+    git grep --untracked -nE "${pattern_args[@]}" -- ':!scripts/path_audit_patterns.txt' && found=true || found=false
+else
+    grep -rnIE "${pattern_args[@]}" "${skip_dirs[@]}" --exclude=path_audit_patterns.txt \
+        --exclude=path_audit_local.txt --exclude=.coverage . && found=true || found=false
+fi
+if $found; then
     echo "machine-specific path or name found (see above)" >&2
     exit 1
 fi
 
 step "data files"
-data_files=$(git ls-files --cached --others --exclude-standard -- '*.csv' '*.db' '*.sqlite' '*.sqlite3' ':!tests/fixtures/**')
+if $in_git; then
+    data_files=$(git ls-files --cached --others --exclude-standard -- '*.csv' '*.db' '*.sqlite' '*.sqlite3' ':!tests/fixtures/**')
+else
+    data_files=$(find . \( -name '*.csv' -o -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) \
+        -not -path './tests/fixtures/*' -not -path './.git/*' -not -path './build/*')
+fi
 if [[ -n "$data_files" ]]; then
     echo "data files must not be tracked:" >&2
     echo "$data_files" >&2
