@@ -25,3 +25,7 @@ class ImportFormatError(FencelensError):
 
 class ProjectFileError(FencelensError):
     """A project file cannot be opened or written."""
+
+
+class FetchError(FencelensError):
+    """An online source could not be reached or answered with an error."""
