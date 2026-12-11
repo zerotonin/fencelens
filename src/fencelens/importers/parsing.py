@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import csv
 from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
 
 import pandas as pd
@@ -25,7 +26,15 @@ from fencelens.constants import TIMESTAMP_UNIT
 from fencelens.errors import ImportFormatError
 
 HEADER_ROWS = 1
-UTC_OFFSET = r"(?:Z|[+-]\d\d(?::?\d\d)?)$"
+# An offset counts only right after a clock time (HH:MM[:SS[.fff]], or compact
+# ISO after a T such as T1000 or T10), so local formats such as ``20260601-1000``
+# or ``10:00 01-06-2026`` are not mistaken for offsets and a bare date is not
+# taken as midnight UTC.
+UTC_OFFSET = (
+    r"(?:[0-9]:[0-9]{2}(?::[0-9]{2})?|T[0-9]{2,6})(?:[.,][0-9]+)?"
+    r"\s*(?:Z|[+-][0-9]{2}(?::?[0-9]{2})?)$"
+)
+ISO_FORMAT = "ISO8601"
 
 
 def load_header(path: Path) -> list[str]:
@@ -100,19 +109,133 @@ def require_values(values: pd.Series, source: str) -> None:
     fail_at_first(values[values.str.strip() == ""], source, "empty cell in {column}")
 
 
-def parse_utc_times(values: pd.Series, source: str) -> pd.Series:
-    """ISO 8601 times with an offset or ``Z`` → UTC datetimes, to the stored precision.
+def parse_utc_times(values: pd.Series, source: str, time_format: str | None = None) -> pd.Series:
+    """Times with an offset or ``Z`` → UTC datetimes, to the stored precision.
+
+    Args:
+        values:      Text cells.
+        source:      File name for messages.
+        time_format: ``strptime`` format that contains ``%z``; None for ISO 8601.
 
     Raises:
         ImportFormatError: At the first time without a time zone or that cannot be read.
     """
     require_values(values, source)
     text = values.str.strip()
-    has_offset = text.str.contains(UTC_OFFSET, regex=True, na=False)
-    fail_at_first(text[~has_offset], source, "time {value} in {column} has no time zone")
-    times = pd.to_datetime(text, format="ISO8601", utc=True, errors="coerce")
-    fail_at_first(text[times.isna()], source, "cannot read time {value} in {column}")
+    if time_format is None:
+        has_offset = text.str.contains(UTC_OFFSET, regex=True, na=False)
+        fail_at_first(text[~has_offset], source, "time {value} in {column} has no time zone")
+    times = pd.to_datetime(text, format=time_format or ISO_FORMAT, utc=True, errors="coerce")
+    fail_at_first(text[times.isna()], source, cannot_read_time(time_format))
     return times.dt.floor(TIMESTAMP_UNIT)
+
+
+def cannot_read_time(time_format: str | None) -> str:
+    expected = f"format {time_format!r}" if time_format else "ISO 8601"
+    return f"cannot read time {{value}} in {{column}} (expected {expected})"
+
+
+@dataclass(frozen=True)
+class LocalTimes:
+    """How to read times written without an offset.
+
+    Attributes:
+        time_zone:   IANA zone the times were written in, e.g. ``Europe/Berlin``.
+        time_format: ``strptime`` format such as ``%d.%m.%Y %H:%M``; None for ISO 8601.
+    """
+
+    time_zone: str
+    time_format: str | None = None
+
+
+def parse_local_times(values: pd.Series, local: LocalTimes, source: str) -> pd.Series:
+    """Local wall-clock times of one sequence (one animal, or rows in time order) → UTC.
+
+    See :func:`parse_local_times_per_animal`, which this calls with one animal.
+    """
+    frame = pd.DataFrame({"": "", values.name: values}, index=values.index)
+    return parse_local_times_per_animal(frame, local, source)
+
+
+def parse_local_times_per_animal(frame: pd.DataFrame, local: LocalTimes, source: str) -> pd.Series:
+    """Local wall-clock times → UTC datetimes, to the stored precision.
+
+    ``frame`` holds the animal column and the time column, in that order and
+    under their names in the file, with rows in file order. A time in the hour
+    that repeats at the autumn clock change is placed by the animal's own
+    sequence: before its one step back in time it is summer time, after it
+    winter time.
+
+    Raises:
+        ImportFormatError: At the first time that carries an offset, cannot be
+            read, does not exist (spring), or repeats where the sequence does
+            not show which pass it belongs to.
+    """
+    animals, values = frame.iloc[:, 0], frame.iloc[:, 1]
+    require_values(values, source)
+    text = values.str.strip()
+    naive = parse_naive_times(text, local, source)
+    zone = local.time_zone
+    is_missing = naive.dt.tz_localize(zone, ambiguous=True, nonexistent="NaT").isna()
+    problem = f"time {{value}} in {{column}} does not exist in {zone} (spring clock change)"
+    fail_at_first(text[is_missing], source, problem)
+    zoned = naive.dt.tz_localize(zone, ambiguous="NaT", nonexistent="NaT")
+    is_twice = zoned.isna()
+    if is_twice.any():
+        is_summer = infer_summer_time(naive[is_twice], animals[is_twice])
+        problem = (
+            f"time {{value}} in {{column}} happens twice in {zone} (autumn clock change) "
+            "and the rows of this animal do not show which"
+        )
+        fail_at_first(text[is_twice][is_summer.isna()], source, problem)
+        zoned[is_twice] = naive[is_twice].dt.tz_localize(
+            zone, ambiguous=is_summer.astype(bool).to_numpy()
+        )
+    return zoned.dt.tz_convert("UTC").dt.floor(TIMESTAMP_UNIT)
+
+
+def parse_naive_times(text: pd.Series, local: LocalTimes, source: str) -> pd.Series:
+    """Wall-clock times without a zone.
+
+    Raises:
+        ImportFormatError: At the first time that carries an offset or cannot be read.
+    """
+    if local.time_format is None:
+        has_offset = text.str.contains(UTC_OFFSET, regex=True, na=False)
+        problem = "time {value} in {column} has a time zone; expected local time"
+        fail_at_first(text[has_offset], source, problem)
+    try:
+        naive = pd.to_datetime(text, format=local.time_format or ISO_FORMAT, errors="coerce")
+    except ValueError:
+        naive = None
+    if naive is None or isinstance(naive.dtype, pd.DatetimeTZDtype):
+        raise ImportFormatError(source, "times have a time zone; expected local times")
+    fail_at_first(text[naive.isna()], source, cannot_read_time(local.time_format))
+    return naive
+
+
+def infer_summer_time(naive: pd.Series, animals: pd.Series) -> pd.Series:
+    """True (summer) or False (winter) per repeated-hour time; missing where unclear.
+
+    Per animal, in file order, the repeated hour must step back exactly once.
+    """
+    steps_back = naive.groupby(animals).diff() < pd.Timedelta(0)
+    passes = steps_back.groupby(animals).cumsum()
+    is_clear = steps_back.groupby(animals).transform("sum") == 1
+    return (passes == 0).where(is_clear).astype("boolean")
+
+
+def parse_counts(values: pd.Series, source: str, minimum: int = 0) -> pd.Series:
+    """Whole numbers ≥ ``minimum`` (``3`` or ``3.0``); empty cells count as 0.
+
+    Raises:
+        ImportFormatError: At the first value that is not a whole number ≥ ``minimum``.
+    """
+    numbers = parse_numbers(values, source).fillna(0)
+    is_bad = (numbers < minimum) | (numbers % 1 != 0)
+    problem = "{value} in {column} is not a count" + (f" of at least {minimum}" if minimum else "")
+    fail_at_first(values[is_bad], source, problem)
+    return numbers.astype(int)
 
 
 def parse_numbers(values: pd.Series, source: str) -> pd.Series:

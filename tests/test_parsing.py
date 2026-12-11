@@ -13,9 +13,13 @@ import pytest
 
 from fencelens.errors import ImportFormatError
 from fencelens.importers.parsing import (
+    LocalTimes,
     load_csv_text,
     load_header,
     map_words,
+    parse_counts,
+    parse_local_times,
+    parse_local_times_per_animal,
     parse_numbers,
     parse_utc_times,
     require_values,
@@ -105,7 +109,11 @@ def test_parse_utc_times_rounds_down_to_milliseconds():
     ("bad", "message"),
     [
         ("2026-06-01T10:00:00", "time '2026-06-01T10:00:00' in 't' has no time zone"),
-        ("not a timeZ", "cannot read time 'not a timeZ' in 't'"),
+        ("2026-06-01", "time '2026-06-01' in 't' has no time zone"),
+        (
+            "2026-06-01T10:61:00Z",
+            "cannot read time '2026-06-01T10:61:00Z' in 't' \\(expected ISO 8601\\)",
+        ),
         ("", "empty cell in 't'"),
     ],
 )
@@ -157,3 +165,110 @@ def test_rows_after_blank_lines_keep_their_spreadsheet_number(tmp_path):
 def test_parse_utc_times_accepts_spaces_and_hour_offsets(value):
     times = parse_utc_times(column("t", [value]), "a.csv")
     assert times.iloc[0] == pd.Timestamp("2026-06-01T10:00:00Z")
+
+
+BERLIN = LocalTimes("Europe/Berlin", "%d.%m.%Y %H:%M")
+
+
+def test_parse_local_times_converts_summer_and_winter_time():
+    times = parse_local_times(
+        column("t", ["01.06.2026 10:00", "01.12.2026 10:00"]), BERLIN, "a.csv"
+    )
+    assert [str(time) for time in times] == [
+        "2026-06-01 08:00:00+00:00",
+        "2026-12-01 09:00:00+00:00",
+    ]
+
+
+def test_parse_local_times_reads_iso_without_a_format():
+    times = parse_local_times(
+        column("t", ["2026-06-01T10:00:00"]), LocalTimes("Europe/Berlin"), "a.csv"
+    )
+    assert str(times.iloc[0]) == "2026-06-01 08:00:00+00:00"
+
+
+@pytest.mark.parametrize(
+    ("value", "message"),
+    [
+        ("25.10.2026 02:30", "happens twice in Europe/Berlin \\(autumn clock change\\)"),
+        ("29.03.2026 02:30", "does not exist in Europe/Berlin \\(spring clock change\\)"),
+        ("2026-06-01T10:00:00+02:00", "expected format '%d.%m.%Y %H:%M'"),
+        ("tomorrow", "cannot read time 'tomorrow'"),
+    ],
+)
+def test_parse_local_times_names_the_row_and_the_problem(value, message):
+    with pytest.raises(ImportFormatError, match=f"row 3: .*{message}"):
+        parse_local_times(column("t", ["01.06.2026 10:00", value]), BERLIN, "a.csv")
+
+
+def test_parse_counts_reads_whole_numbers_and_empty_cells_as_zero():
+    counts = parse_counts(column("n", ["3", "2.0", ""]), "a.csv")
+    assert counts.tolist() == [3, 2, 0]
+
+
+@pytest.mark.parametrize("bad", ["1.5", "-1"])
+def test_parse_counts_refuses_fractions_and_negatives(bad):
+    with pytest.raises(ImportFormatError, match=f"row 3: '{bad}' in 'n' is not a count"):
+        parse_counts(column("n", ["1", bad]), "a.csv")
+
+
+@pytest.mark.parametrize(
+    ("value", "time_format", "utc"),
+    [
+        ("20260601-1000", "%Y%m%d-%H%M", "2026-06-01 08:00:00+00:00"),
+        ("10:00 01-06-2026", "%H:%M %d-%m-%Y", "2026-06-01 08:00:00+00:00"),
+    ],
+)
+def test_local_formats_with_dashes_are_not_taken_for_offsets(value, time_format, utc):
+    local = LocalTimes("Europe/Berlin", time_format)
+    assert str(parse_local_times(column("t", [value]), local, "a.csv").iloc[0]) == utc
+
+
+def test_iso_local_times_with_an_offset_are_refused():
+    with pytest.raises(ImportFormatError, match="has a time zone; expected local time"):
+        parse_local_times(column("t", ["2026-06-01T10:00:00+02:00"]), LocalTimes("UTC"), "a.csv")
+
+
+def test_parse_utc_times_reads_a_format_with_an_offset():
+    times = parse_utc_times(column("t", ["01.06.2026 10:00 +0200"]), "a.csv", "%d.%m.%Y %H:%M %z")
+    assert str(times.iloc[0]) == "2026-06-01 08:00:00+00:00"
+
+
+def test_parse_counts_can_require_at_least_one():
+    with pytest.raises(ImportFormatError, match="'0' in 'n' is not a count of at least 1"):
+        parse_counts(column("n", ["1", "0"]), "a.csv", minimum=1)
+
+
+def test_repeated_autumn_time_without_a_step_back_is_refused():
+    values = column("t", ["25.10.2026 01:59", "25.10.2026 02:30", "25.10.2026 03:30"])
+    with pytest.raises(ImportFormatError, match="row 3: .*happens twice .* do not show which"):
+        parse_local_times(values, BERLIN, "a.csv")
+
+
+def test_repeated_autumn_hour_with_one_step_back_is_placed():
+    values = column("t", ["25.10.2026 02:30", "25.10.2026 02:10", "25.10.2026 02:40"])
+    times = parse_local_times(values, BERLIN, "a.csv").dt.strftime("%H:%M")
+    assert times.tolist() == ["00:30", "01:10", "01:40"]
+
+
+def test_times_per_animal_are_placed_per_animal():
+    frame = pd.DataFrame(
+        {
+            "id": ["a", "b", "a", "b"],
+            "t": ["25.10.2026 02:30", "25.10.2026 02:30", "25.10.2026 02:10", "25.10.2026 02:10"],
+        }
+    )
+    times = parse_local_times_per_animal(frame, BERLIN, "a.csv").dt.strftime("%H:%M")
+    assert times.tolist() == ["00:30", "00:30", "01:10", "01:10"]
+
+
+@pytest.mark.parametrize("value", ["20260601T100000+0200", "2026-06-01T10+02:00"])
+def test_compact_iso_offsets_are_recognised(value):
+    times = parse_utc_times(column("t", [value]), "a.csv")
+    assert str(times.iloc[0]) == "2026-06-01 08:00:00+00:00"
+
+
+def test_offsets_the_pattern_misses_still_stop_a_local_import():
+    values = column("t", ["2026-06-01T10:00:00+02:00", "2026-06-01 10+02:00"])
+    with pytest.raises(ImportFormatError, match="has a time zone|have a time zone"):
+        parse_local_times(values.iloc[1:], LocalTimes("Europe/Berlin"), "a.csv")

@@ -12,7 +12,13 @@ import pandas as pd
 import pytest
 
 from fencelens.errors import ImportFormatError
-from fencelens.importers.assemble import build_animals, build_rings
+from fencelens.importers.assemble import (
+    build_animals,
+    build_counted_events,
+    build_empty_events,
+    build_empty_fences,
+    build_rings,
+)
 
 FIXES = pd.DataFrame(
     {"animal": ["a", "a", "b"], "collar_id": ["c-1", "c-1", "c-2"], "source": "positions.csv"}
@@ -61,3 +67,31 @@ def test_broken_rings_name_the_file(seq, problem):
         ImportFormatError, match=f"fences.csv: ring 'border' of fence 'f1' {problem}"
     ):
         build_rings(corners(seq), "fences.csv")
+
+
+def test_counted_events_get_one_row_per_kind_and_interval_with_cues():
+    rows = pd.DataFrame(
+        {
+            "animal": ["a", "a"],
+            "time": pd.to_datetime(["2026-06-01T08:00Z", "2026-06-01T08:01Z"]),
+            "fence_name": "P",
+            "lat": 50.0,
+            "lon": 10.0,
+            "source": "m.csv",
+        }
+    )
+    counts = {"sound": pd.Series([2, 0]), "pulse": pd.Series([1, 1])}
+    events = build_counted_events(rows, counts)
+    assert list(zip(events["kind"], events["n_cues"], strict=True)) == [
+        ("sound", 2),
+        ("pulse", 1),
+        ("pulse", 1),
+    ]
+
+
+def test_empty_tables_have_the_bundle_types():
+    fences, rings = build_empty_fences()
+    events = build_empty_events()
+    assert str(fences["version_time"].dtype) == "datetime64[ms, UTC]"
+    assert fences.empty and rings.empty and events.empty
+    assert events["n_cues"].dtype == int
