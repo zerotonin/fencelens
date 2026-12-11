@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use fencelens, please cite it as below."
+title: "fencelens"
+abstract: "Desktop application to import, check and explore virtual-fencing collar data with weather and space weather, in English and German."
+type: software
+authors:
+  - family-names: "Geurten"
+    given-names: "Bart R. H."
+    orcid: "https://orcid.org/0000-0002-1816-3241"
+    affiliation: "University of Otago"
+license: MIT
+repository-code: "https://github.com/zerotonin/fencelens"
+url: "https://zerotonin.github.io/fencelens/"
+version: "0.0.0"
+keywords:
+  - virtual fencing
+  - livestock
+  - cattle
+  - grazing
+  - GNSS
+  - precision livestock farming
+  - animal behaviour

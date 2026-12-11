@@ -1,0 +1,112 @@
+[build-system]
+requires = ["setuptools >= 77.0", "setuptools-scm >= 8.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fencelens"
+dynamic = ["version"]
+description = "Import, check and explore virtual-fencing collar data with weather and space weather."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [
+    {name = "Bart R. H. Geurten", email = "bart.geurten@otago.ac.nz"},
+]
+keywords = [
+    "virtual-fencing", "livestock", "cattle", "grazing", "gnss",
+    "precision-livestock-farming", "animal-behaviour", "dashboard",
+]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: English",
+    "Natural Language :: German",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+    "PySide6 >= 6.6",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "ruff == 0.17.7",
+    "import-linter",
+    "vulture",
+]
+
+[project.gui-scripts]
+fencelens = "fencelens.gui.app:main"
+
+[project.urls]
+Homepage = "https://zerotonin.github.io/fencelens/"
+Source = "https://github.com/zerotonin/fencelens"
+Issues = "https://github.com/zerotonin/fencelens/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+fencelens = ["resources/**/*"]
+
+[tool.setuptools_scm]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "C90", "PLR", "ANN", "PLW1514"]
+# PLW1514 (text I/O without encoding) is a preview rule; only explicitly named
+# preview rules are switched on, and ruff is pinned in the dev extras.
+preview = true
+explicit-preview-rules = true
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004", "ANN"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 3  # ruff does not count self
+max-branches = 10
+max-statements = 30
+max-returns = 6
+
+[tool.ruff.lint.isort]
+known-first-party = ["fencelens"]
+required-imports = ["from __future__ import annotations"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["scripts"]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["fencelens"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+
+[tool.vulture]
+paths = ["src", "scripts"]
+min_confidence = 80
+
+[tool.importlinter]
+root_package = "fencelens"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Only fencelens.gui may use Qt or the GUI"
+type = "protected"
+protected_modules = ["fencelens.gui", "PySide6"]
+allowed_importers = ["fencelens.gui"]

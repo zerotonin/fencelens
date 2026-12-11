@@ -1,0 +1,9 @@
+name: fencelens
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pyside6
+  - pip:
+      - -e ".[dev]"
