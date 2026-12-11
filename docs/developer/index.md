@@ -5,5 +5,6 @@
 
 architecture
 adding_a_vendor
+adding_a_weather_provider
 checks
 ```

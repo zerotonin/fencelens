@@ -22,7 +22,7 @@
    :members:
 .. automodule:: fencelens.importers.files
    :members:
-.. automodule:: fencelens.importers.parsing
+.. automodule:: fencelens.parsing
    :members:
 .. automodule:: fencelens.importers.assemble
    :members:
@@ -31,6 +31,39 @@
 .. automodule:: fencelens.importers.cleanup
    :members:
 .. automodule:: fencelens.importers.pipeline
+   :members:
+```
+
+## Weather and space weather
+
+```{eval-rst}
+.. automodule:: fencelens.model.series
+   :members:
+.. automodule:: fencelens.model.series_checks
+   :members:
+.. automodule:: fencelens.net
+   :members:
+.. automodule:: fencelens.weather
+   :members:
+.. automodule:: fencelens.weather.base
+   :members:
+.. automodule:: fencelens.weather.dwd_stations
+   :members:
+.. automodule:: fencelens.weather.dwd
+   :members:
+.. automodule:: fencelens.weather.open_meteo
+   :members:
+.. automodule:: fencelens.weather.units
+   :members:
+.. automodule:: fencelens.weather.file_preset
+   :members:
+.. automodule:: fencelens.weather.files
+   :members:
+.. automodule:: fencelens.weather.thi
+   :members:
+.. automodule:: fencelens.spaceweather.gfz
+   :members:
+.. automodule:: fencelens.spaceweather.files
    :members:
 ```
 

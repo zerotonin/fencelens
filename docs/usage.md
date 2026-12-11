@@ -5,7 +5,7 @@ fencelens keeps a study in one *project file* (`*.fencelens`), with one
 stored with the site.
 
 ```bash
-fencelens-import --project study.fencelens --site Bollewick b26_*.csv
+fencelens-import --project study.fencelens --site Hilltop hilltop_*.csv
 fencelens-report study.fencelens --language de
 ```
 
@@ -31,3 +31,34 @@ The report lists what was removed (rows that cannot be true: impossible
 coordinates, repeated rows) and what should be checked but was kept (gaps,
 animals with few positions, positions far from the site, fence names used
 for several versions). Removing more is left to the user.
+
+# Weather and space weather
+
+Each site gets weather from one or more sources. The first source of a
+site is its *primary* source, used in analyses; choose another with
+`primary`. Space weather (Hp30, ap30, Kp) is one series for the whole
+project. Every source keeps its licence and attribution, and a report like
+the import report.
+
+```bash
+fencelens-weather dwd --project study.fencelens --site Hilltop            # says what it would send
+fencelens-weather dwd --project study.fencelens --site Hilltop --online   # fetches
+fencelens-weather dwd --project study.fencelens --site Hilltop --station 00433 --online
+fencelens-weather list --project study.fencelens
+fencelens-weather primary --project study.fencelens --site Hilltop --source "DWD 00433 Berlin-Tempelhof"
+fencelens-spaceweather gfz --project study.fencelens --online
+```
+
+Nothing is fetched without `--online`.
+
+| Source | Sends | Licence |
+|---|---|---|
+| `dwd`: German Weather Service, 10 min | station id only; the station is chosen on your computer | CC BY 4.0 |
+| `open-meteo`: ERA5 reanalysis, hourly | site centre rounded to 0.1° and the dates | CC BY 4.0 |
+| `file`: your own logger or any CSV, through a weather preset | nothing | as you state in the preset |
+| `gfz`: GFZ Potsdam geomagnetic indices | first and last day | CC BY 4.0 |
+
+The report lists values cleared as impossible, variables the station does
+not measure (with the nearest station that does), gaps, parts of the
+study period without data and stations more than 30 km away.
+

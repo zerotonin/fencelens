@@ -28,12 +28,25 @@ fencelens
 ## Import data
 
 ```bash
-fencelens-import --project study.fencelens --site Bollewick b26_*.csv
+fencelens-import --project study.fencelens --site Hilltop hilltop_*.csv
 fencelens-report study.fencelens --language de
 ```
 
 The format is detected from the column names. For CSV files of other
 systems, pass a column mapping with `--mapping preset.json`.
+
+## Weather and space weather
+
+```bash
+fencelens-weather dwd --project study.fencelens --site Hilltop --online
+fencelens-spaceweather gfz --project study.fencelens --online
+```
+
+Sources: German Weather Service stations (DWD), ERA5 via Open-Meteo, your
+own logger files through a weather preset, and GFZ Potsdam geomagnetic
+indices (Hp30, ap30, Kp). Without `--online` nothing is sent; the command
+says what it would send. DWD requests name only a station id, Open-Meteo
+gets the site centre rounded to 0.1°, and GFZ only the dates.
 
 ## Checks
 
