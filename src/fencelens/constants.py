@@ -47,7 +47,7 @@ HELP_HOME_URL: Final = f"{HELP_SCHEME}://{HELP_HOME_PAGE}"
 # └────────────────────────────────────────────────────────────┘
 
 PROJECT_SUFFIX: Final = ".fencelens"
-SCHEMA_VERSION: Final = 3
+SCHEMA_VERSION: Final = 4
 DEFAULT_TIME_ZONE: Final = "Europe/Berlin"
 # Stored timestamps: ISO 8601, UTC, milliseconds, e.g. 2026-08-12T11:10:28.027+00:00
 TIMESTAMP_UNIT: Final = "ms"
@@ -121,6 +121,9 @@ WEATHER_LIMITS: Final = {
 }
 SPACE_WEATHER_LIMITS: Final = {"hp30": (0.0, 20.0), "ap30": (0.0, 1000.0), "kp": (0.0, 9.0)}
 SECONDS_PER_MINUTE: Final = 60
+MINUTES_PER_HOUR: Final = 60
+SECONDS_PER_HOUR: Final = 3600
+HOURS_PER_DAY: Final = 24
 CC_BY_4: Final = "CC BY 4.0"
 UNKNOWN_LICENCE: Final = "unknown (see the data provider)"
 # A time step longer than this many intervals is a gap.
@@ -133,3 +136,41 @@ FAR_STATION_KM: Final = 30.0
 # Coordinates sent to an online weather service are rounded to this many degrees.
 SENT_COORDINATE_STEP_DEG: Final = 0.1
 NET_TIMEOUT_S: Final = 60.0
+
+# ┌────────────────────────────────────────────────────────────┐
+# │ Fences and daily measures  « derived, never imported »     │
+# └────────────────────────────────────────────────────────────┘
+
+# A collar picks up a new fence at its next sync, so for a while some collars
+# still report the old one. Events of the previous fence this soon after the
+# new fence's first event belong to the switch, not to a return.
+FENCE_SYNC_OVERLAP_HOURS: Final = 2.0
+# A switch window or a stretch without a known fence longer than this is
+# reported; herds are often quiet overnight, so shorter windows are expected.
+FENCE_AMBIGUOUS_HOURS: Final = 12.0
+# A fence without any event for longer than this is reported as assumed
+# unchanged (collars off, herd moved, or simply no contact with the line).
+FENCE_SILENT_DAYS: Final = 3.0
+# Positions beyond the fence line by more than this count as an escape
+# episode; closer ones are within the error of collar GNSS.
+ESCAPE_MIN_DEPTH_M: Final = 10.0
+# An escape episode needs this many positions in a row: collars fix every
+# 1 to 2 min, so a single position outside is a GNSS jump, not an escape.
+ESCAPE_MIN_FIXES: Final = 2
+# Steps faster than this (m/s) are GNSS jumps, left out of distance walked;
+# cattle walk at about 1 m/s and gallop only briefly.
+MAX_ANIMAL_SPEED_M_S: Final = 5.0
+# A clear fence period in which fewer than this share of the placed positions
+# lie inside is reported: wrong polygon, or the fence no longer in use.
+FENCE_CONTRADICTED_INSIDE_SHARE: Final = 0.5
+# ...but only periods with at least this many placed positions.
+FENCE_CONTRADICTED_MIN_FIXES: Final = 100
+# Daily temperature and THI need values in all but this many hours of the day.
+WEATHER_MAX_MISSING_HOURS: Final = 4
+# Daily coverage: share of the day's bins of this length with a position.
+COVERAGE_BIN_MINUTES: Final = 10
+# Hp30 at or above this marks a geomagnetic storm that degrades GNSS
+# (vendor-copied from DaVaSus gnss_quality).
+HP30_STORM_THRESHOLD: Final = 6.0
+# Weather variables summed, not averaged, when steps are combined to hours.
+WEATHER_SUMMED: Final = ("precipitation", "sunshine")

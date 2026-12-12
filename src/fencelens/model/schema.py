@@ -12,10 +12,12 @@ they sort as text and read without a time-zone guess.
 
 from __future__ import annotations
 
+import sqlite3
 from enum import StrEnum
 
 from fencelens.constants import WEATHER_UNITS
-from fencelens.model.vocabulary import CueKind, FenceKind
+from fencelens.model.derived import DAILY_COLUMNS
+from fencelens.model.vocabulary import CueKind, FenceKind, FenceStatus
 
 
 def check_in(column: str, vocabulary: type[StrEnum]) -> str:
@@ -140,9 +142,64 @@ CREATE TABLE space_weather (
     PRIMARY KEY (source_id, time)
 ) WITHOUT ROWID;
 """
-SCHEMA_SQL = CORE_SQL + SERIES_SQL
+DAILY_VALUE_COLUMNS = ",\n    ".join(f"{name} {kind}" for name, kind in DAILY_COLUMNS.items())
+
+# Added in format 4; also the upgrade from format 3. Derived tables are
+# replaced as a whole per site whenever measures are derived again.
+DERIVED_SQL = f"""
+CREATE TABLE fence_periods (
+    period_id  INTEGER PRIMARY KEY,
+    site_id    INTEGER NOT NULL REFERENCES sites,
+    start_time TEXT NOT NULL,
+    end_time   TEXT NOT NULL,
+    status     TEXT NOT NULL {check_in("status", FenceStatus)},
+    fence_name TEXT,
+    fence_id   INTEGER REFERENCES fences,
+    candidates TEXT NOT NULL,
+    n_events   INTEGER NOT NULL
+);
+CREATE TABLE escape_episodes (
+    animal_id   INTEGER NOT NULL REFERENCES animals,
+    start_time  TEXT NOT NULL,
+    end_time    TEXT NOT NULL,
+    n_fixes     INTEGER NOT NULL,
+    max_depth_m REAL NOT NULL,
+    fence_id    INTEGER NOT NULL REFERENCES fences,
+    PRIMARY KEY (animal_id, start_time)
+) WITHOUT ROWID;
+CREATE TABLE daily_measures (
+    animal_id INTEGER NOT NULL REFERENCES animals,
+    day       TEXT NOT NULL,
+    {DAILY_VALUE_COLUMNS},
+    PRIMARY KEY (animal_id, day)
+) WITHOUT ROWID;
+CREATE TABLE derive_reports (
+    site_id INTEGER PRIMARY KEY REFERENCES sites,
+    report  TEXT NOT NULL
+);
+"""
+SCHEMA_SQL = CORE_SQL + SERIES_SQL + DERIVED_SQL
 # Format → SQL that brings it to the next format; each step only adds tables.
-UPGRADES: dict[int, str] = {2: SERIES_SQL}
+# Derived tables need no format step when their columns change: they are
+# rebuilt empty on opening (model.derived_store.rebuild_stale_derived).
+UPGRADES: dict[int, str] = {2: SERIES_SQL, 3: DERIVED_SQL}
+DERIVED_TABLE_NAMES: tuple[str, ...] = (
+    "fence_periods",
+    "escape_episodes",
+    "daily_measures",
+    "derive_reports",
+)
+
+
+def run_script(connection: sqlite3.Connection, sql: str) -> None:
+    """Run the statements in ``sql`` as one transaction: all or nothing."""
+    try:
+        connection.executescript(f"BEGIN; {sql} COMMIT;")
+    except sqlite3.Error:
+        if connection.in_transaction:
+            connection.rollback()
+        raise
+
 
 TABLES: tuple[str, ...] = (
     "source_files",
@@ -157,4 +214,8 @@ TABLES: tuple[str, ...] = (
     "weather",
     "space_weather_sources",
     "space_weather",
+    "fence_periods",
+    "escape_episodes",
+    "daily_measures",
+    "derive_reports",
 )

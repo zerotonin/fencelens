@@ -24,3 +24,11 @@ class FenceKind(StrEnum):
 
     BORDER = "border"
     EXCLUSION = "exclusion"
+
+
+class FenceStatus(StrEnum):
+    """How sure the fence timeline is about the active fence."""
+
+    CLEAR = "clear"
+    SWITCHING = "switching"
+    UNKNOWN = "unknown"

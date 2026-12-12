@@ -153,6 +153,27 @@ def remove_space_weather(connection: sqlite3.Connection, label: str) -> None:
     connection.execute("DELETE FROM space_weather_sources WHERE source_id = ?", found)
 
 
+def load_space_weather(connection: sqlite3.Connection) -> pd.DataFrame:
+    """Space weather of all sources, one row per time.
+
+    Per value, the oldest source that has it wins, so a CSV with only Hp30
+    does not hide the ap30 and Kp of a later GFZ source.
+    """
+    ids = [
+        row[0]
+        for row in connection.execute(
+            "SELECT source_id FROM space_weather_sources ORDER BY source_id"
+        )
+    ]
+    frames = [load_series(connection, "space_weather", source_id) for source_id in ids]
+    if not frames:
+        return load_series(connection, "space_weather", -1)
+    merged = frames[0].set_index("time")
+    for frame in frames[1:]:
+        merged = merged.combine_first(frame.set_index("time"))
+    return merged.reset_index()
+
+
 def load_series(connection: sqlite3.Connection, table: str, source_id: int) -> pd.DataFrame:
     """One source's rows with UTC datetimes, sorted by time.
 

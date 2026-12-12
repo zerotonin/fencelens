@@ -46,12 +46,17 @@ class Finding:
 
 @dataclass(frozen=True)
 class ImportReport:
-    """Row counts and findings of one import; stored as JSON in the project file."""
+    """Row counts and findings of one import; stored as JSON in the project file.
+
+    ``kind`` picks the title: ``import`` for imports and weather, ``derived``
+    for the report of derived measures.
+    """
 
     importer: str
     created_at: str
     row_counts: dict[str, int]
     findings: tuple[Finding, ...]
+    kind: str = "import"
 
     def to_json(self) -> str:
         return json.dumps(asdict(self), ensure_ascii=False)
@@ -62,7 +67,13 @@ class ImportReport:
         findings = tuple(
             Finding(**{**item, "examples": tuple(item["examples"])}) for item in data["findings"]
         )
-        return cls(data["importer"], data["created_at"], data["row_counts"], findings)
+        return cls(
+            data["importer"],
+            data["created_at"],
+            data["row_counts"],
+            findings,
+            data.get("kind", "import"),
+        )
 
 
 def utc_now() -> str:
@@ -76,7 +87,7 @@ def render_report(report: ImportReport, texts: TextCatalog, site: SiteInfo) -> l
     created = values.format({"created_at": report.created_at})["created_at"]
     lines = [
         texts.text(
-            "report.title",
+            "report.title" if report.kind == "import" else f"report.title_{report.kind}",
             site=site.name,
             importer=report.importer,
             time=created,

@@ -153,11 +153,16 @@ def test_periods_come_from_the_fixes(project_path, tmp_path):
         project.project_period()
 
 
-def test_a_format_2_project_is_upgraded_in_place(project_path):
+DERIVED = ("fence_periods", "escape_episodes", "daily_measures", "derive_reports")
+SERIES = ("weather", "weather_sources", "space_weather", "space_weather_sources")
+
+
+@pytest.mark.parametrize(("version", "added"), [(2, SERIES + DERIVED), (3, DERIVED)])
+def test_an_older_project_is_upgraded_in_place(project_path, version, added):
     with sqlite3.connect(project_path) as connection:
-        for table in ("weather", "weather_sources", "space_weather", "space_weather_sources"):
+        for table in added:
             connection.execute(f"DROP TABLE {table}")
-        connection.execute("UPDATE meta SET value = '2' WHERE key = 'schema_version'")
+        connection.execute(f"UPDATE meta SET value = '{version}' WHERE key = 'schema_version'")
     connection.close()
     with ProjectFile.open(project_path) as project:
         project.add_weather("Demo", weather())
@@ -166,6 +171,22 @@ def test_a_format_2_project_is_upgraded_in_place(project_path):
             "SELECT value FROM meta WHERE key = 'schema_version'"
         ).fetchone()[0]
     assert version == str(SCHEMA_VERSION)
+
+
+def test_a_failed_upgrade_leaves_the_file_as_it_was(project_path):
+    # Format 2 still holding derived tables: the step to format 4 fails late.
+    with sqlite3.connect(project_path) as connection:
+        for table in SERIES:
+            connection.execute(f"DROP TABLE {table}")
+        connection.execute("UPDATE meta SET value = '2' WHERE key = 'schema_version'")
+    connection.close()
+    with pytest.raises(ProjectFileError):
+        ProjectFile.open(project_path)
+    with sqlite3.connect(project_path) as connection:
+        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master")}
+        version = connection.execute("SELECT value FROM meta").fetchone()[0]
+    connection.close()
+    assert "weather" not in tables and version == "2"
 
 
 def test_space_weather_sources_are_listed_and_removed(project_path):

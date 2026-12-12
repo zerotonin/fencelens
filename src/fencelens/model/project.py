@@ -18,13 +18,22 @@ from fencelens import __version__
 from fencelens.constants import SCHEMA_VERSION, ProgressCallback
 from fencelens.errors import ProjectFileError
 from fencelens.model.bundle import ImportBundle
+from fencelens.model.derived import DerivedSite, SiteInputs
+from fencelens.model.derived_store import (
+    load_derive_reports,
+    load_derived,
+    load_site_inputs,
+    rebuild_stale_derived,
+    store_derived,
+)
 from fencelens.model.report import ImportReport
-from fencelens.model.schema import SCHEMA_SQL, TABLES, UPGRADES
+from fencelens.model.schema import SCHEMA_SQL, TABLES, UPGRADES, run_script
 from fencelens.model.series import SeriesImport
 from fencelens.model.series_store import (
     insert_space_weather,
     insert_weather,
     load_series,
+    load_space_weather,
     remove_space_weather,
     remove_weather,
     set_primary_weather,
@@ -47,8 +56,10 @@ class ImportResult:
 class ProjectFile:
     """Open with :meth:`open`; use as a context manager to close it."""
 
-    def __init__(self, connection: sqlite3.Connection) -> None:
+    def __init__(self, connection: sqlite3.Connection, is_derived_cleared: bool = False) -> None:
         self._connection = connection
+        # True if this version changed the derived tables and emptied them on opening.
+        self.is_derived_cleared = is_derived_cleared
 
     @classmethod
     def open(cls, path: Path) -> ProjectFile:
@@ -71,13 +82,14 @@ class ProjectFile:
                 create_schema(connection)
             else:
                 upgrade_schema(connection, validate_schema_version(connection, path))
+            is_cleared = not is_new and rebuild_stale_derived(connection)
         except sqlite3.DatabaseError as error:
             connection.close()
-            raise ProjectFileError(f"{path.name} is not a fencelens project ({error})") from error
+            raise ProjectFileError(describe_database_error(path, error)) from error
         except ProjectFileError:
             connection.close()
             raise
-        return cls(connection)
+        return cls(connection, is_cleared)
 
     def __enter__(self) -> ProjectFile:
         return self
@@ -281,24 +293,26 @@ class ProjectFile:
         return load_series(self._connection, "weather", row[0] if row else -1)
 
     def load_space_weather(self) -> pd.DataFrame:
-        """Space weather of all sources, one row per time.
+        """Space weather of all sources, one row per time (see ``series_store``)."""
+        return load_space_weather(self._connection)
 
-        Per value, the oldest source that has it wins, so a CSV with only Hp30
-        does not hide the ap30 and Kp of a later GFZ source.
-        """
-        ids = [
-            row[0]
-            for row in self._connection.execute(
-                "SELECT source_id FROM space_weather_sources ORDER BY source_id"
-            )
+    def load_site_inputs(self, name: str) -> SiteInputs:
+        """Everything measures of the site ``name`` are derived from."""
+        return load_site_inputs(self._connection, self._site_id(name), self.site_info(name))
+
+    def store_derived(self, name: str, derived: DerivedSite) -> None:
+        """Replace the derived tables of the site ``name``."""
+        store_derived(self._connection, self._site_id(name), derived)
+
+    def load_derived(self, name: str, table: str) -> pd.DataFrame:
+        """A derived table of the site ``name`` (empty before the first derive run)."""
+        return load_derived(self._connection, self._site_id(name), table)
+
+    def load_derive_reports(self) -> list[tuple[SiteInfo, ImportReport]]:
+        """(site, report) of the last derive run of every site."""
+        return [
+            (self.site_info(name), report) for name, report in load_derive_reports(self._connection)
         ]
-        frames = [load_series(self._connection, "space_weather", source_id) for source_id in ids]
-        if not frames:
-            return load_series(self._connection, "space_weather", -1)
-        merged = frames[0].set_index("time")
-        for frame in frames[1:]:
-            merged = merged.combine_first(frame.set_index("time"))
-        return merged.reset_index()
 
     def load_series_reports(self) -> list[tuple[SiteInfo, ImportReport]]:
         """(site, report) of every weather and space-weather source, oldest first."""
@@ -330,15 +344,23 @@ def create_schema(connection: sqlite3.Connection) -> None:
 
 
 def upgrade_schema(connection: sqlite3.Connection, version: int) -> None:
-    """Bring an older project to ``SCHEMA_VERSION``; every step only adds tables."""
+    """Bring an older project to ``SCHEMA_VERSION`` in one transaction: all steps or none."""
     if version == SCHEMA_VERSION:
         return
-    with connection:
-        for step in range(version, SCHEMA_VERSION):
-            connection.executescript(f"BEGIN; {UPGRADES[step]} COMMIT;")
-        connection.execute(
-            "UPDATE meta SET value = ? WHERE key = 'schema_version'", (str(SCHEMA_VERSION),)
-        )
+    steps = " ".join(UPGRADES[step] for step in range(version, SCHEMA_VERSION))
+    run_script(
+        connection,
+        f"{steps} UPDATE meta SET value = '{SCHEMA_VERSION}' WHERE key = 'schema_version';",
+    )
+
+
+def describe_database_error(path: Path, error: sqlite3.DatabaseError) -> str:
+    """A message for an SQLite error on opening, telling a locked file from a foreign one."""
+    if "locked" in str(error) or "busy" in str(error):
+        return f"{path.name} is in use by another program; close it there and try again"
+    if "readonly" in str(error):
+        return f"{path.name} is read-only; it needs updating to this fencelens version"
+    return f"{path.name} is not a fencelens project ({error})"
 
 
 def validate_schema_version(connection: sqlite3.Connection, path: Path) -> int:
@@ -349,9 +371,13 @@ def validate_schema_version(connection: sqlite3.Connection, path: Path) -> int:
     """
     try:
         row = connection.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()
+    except sqlite3.OperationalError as error:
+        if "no such table" not in str(error):
+            raise
+        row = None
     except sqlite3.DatabaseError:
         row = None
-    if row is None:
+    if row is None or not str(row[0]).isdigit():
         raise ProjectFileError(f"{path.name} is not a fencelens project")
     version = int(row[0])
     if version != SCHEMA_VERSION and version not in UPGRADES:
