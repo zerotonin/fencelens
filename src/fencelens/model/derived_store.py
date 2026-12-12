@@ -109,7 +109,10 @@ def store_derived(connection: sqlite3.Connection, site_id: int, derived: Derived
                 "INSERT INTO derive_reports VALUES (?, ?)", (site_id, derived.report.to_json())
             )
     except sqlite3.Error as error:
-        raise ProjectFileError(f"cannot store the derived measures: {error}") from error
+        raise ProjectFileError(
+            f"cannot store the derived measures ({error}); check that the project file is"
+            " writable and not open in another program, or copy it to a folder you can write to"
+        ) from error
 
 
 def rebuild_stale_derived(connection: sqlite3.Connection) -> bool:

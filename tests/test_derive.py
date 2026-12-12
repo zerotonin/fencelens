@@ -79,7 +79,7 @@ def test_storing_into_a_read_only_project_ends_with_a_message(project_path):
     derived = run_derive(build_site_inputs())
     with ProjectFile.open(project_path) as project:
         project._connection.execute("PRAGMA query_only = ON")
-        with pytest.raises(ProjectFileError, match="cannot store"):
+        with pytest.raises(ProjectFileError, match="cannot store.*check that the project file is"):
             project.store_derived("Demo", derived)
 
 

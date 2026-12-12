@@ -99,3 +99,11 @@ def test_detect_importer_refuses_unknown_files(tmp_path):
 def test_detect_importer_names_a_missing_file(tmp_path):
     with pytest.raises(ImportFormatError, match="gone.csv: file does not exist"):
         detect_importer([tmp_path / "gone.csv"])
+
+
+@pytest.mark.parametrize("start", ["<!DOCTYPE html><html>", "﻿\n  <html lang='en'>"])
+def test_detect_importer_says_when_a_file_is_a_web_page(tmp_path, start):
+    page = tmp_path / "gnss.csv"
+    page.write_text(start + "<body>Login</body></html>", encoding="utf-8")
+    with pytest.raises(ImportFormatError, match="gnss.csv: this is a web page .* Download"):
+        detect_importer([page])
