@@ -3,17 +3,17 @@
 # ║  « six files, no surprises »                                     ║
 # ╠══════════════════════════════════════════════════════════════════╣
 # ║  PNG, SVG and CSV of map and timeline;                           ║
-# ║  dotted names and locked folders.                                ║
+# ║  dotted names and unwritable targets.                            ║
 # ╚══════════════════════════════════════════════════════════════════╝
-"""Export: six files, names with dots, a folder that cannot be written."""
+"""Export: six files, names with dots, targets that cannot be written."""
 
 from __future__ import annotations
 
-import stat
 from pathlib import Path
 
 import pytest
 
+from fencelens.gui.dashboard import export
 from fencelens.gui.dashboard.export import export_stem, export_view
 
 
@@ -36,12 +36,14 @@ def test_dotted_names_give_six_distinct_files(dashboard, tmp_path):
     assert len(set(files)) == 6 and all(path.is_file() for path in files)
 
 
-def test_a_read_only_folder_raises_an_os_error(dashboard, tmp_path):
-    folder = tmp_path / "locked"
-    folder.mkdir()
-    folder.chmod(stat.S_IRUSR | stat.S_IXUSR)
-    try:
-        with pytest.raises(OSError):
-            export_view(dashboard, folder / "view")
-    finally:
-        folder.chmod(stat.S_IRWXU)
+def test_a_folder_that_cannot_be_made_raises_an_os_error(dashboard, tmp_path):
+    taken = tmp_path / "taken"
+    taken.write_text("a file, not a folder", encoding="utf-8")
+    with pytest.raises(OSError):
+        export_view(dashboard, taken / "view")
+
+
+def test_a_picture_qt_did_not_write_raises_an_os_error(dashboard, tmp_path, monkeypatch):
+    monkeypatch.setattr(export, "save_png", lambda *_args: None)
+    with pytest.raises(OSError, match="view_map.png could not be written"):
+        export_view(dashboard, tmp_path / "view")

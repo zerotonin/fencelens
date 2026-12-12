@@ -10,7 +10,6 @@
 from __future__ import annotations
 
 import shutil
-import stat
 from dataclasses import replace
 
 import pytest
@@ -143,15 +142,11 @@ def test_a_refused_tile_download_is_reported(window, project_path, answers, monk
 def test_export_problems_are_shown_not_raised(window, project_path, answers, monkeypatch, tmp_path):
     window.open_project(project_path)
     wait_for_jobs()
-    folder = tmp_path / "locked"
-    folder.mkdir()
-    folder.chmod(stat.S_IRUSR | stat.S_IXUSR)
-    chosen = (str(folder / "view"), "")
+    taken = tmp_path / "taken"
+    taken.write_text("a file, not a folder", encoding="utf-8")
+    chosen = (str(taken / "view"), "")
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_args, **_kw: chosen)
-    try:
-        window._export()
-    finally:
-        folder.chmod(stat.S_IRWXU)
+    window._export()
     assert answers.warnings and "could not be exported" in answers.warnings[0]
 
 
