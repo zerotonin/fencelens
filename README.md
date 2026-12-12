@@ -35,9 +35,10 @@ fencelens
 
 *File → Import data…* imports the export files of one site into a project
 file and derives its measures; *File → Open project…* opens a project and
-plays its sites back. A map background from OpenStreetMap is opt-in
-(*View* menu): downloading tiles tells the tile server where the site is,
-so fencelens asks first. Every control has a tooltip, Shift+F1 explains
+plays its sites back. A map background from OpenStreetMap is on by
+default; downloading tiles tells the tile server where the site is, so
+the status bar says so each time, and *View* switches it off. Every
+control has a tooltip, Shift+F1 explains
 it, F1 opens the help.
 
 ## Import data

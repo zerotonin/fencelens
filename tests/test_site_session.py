@@ -3,9 +3,9 @@
 # ║  « the newest request wins »                                     ║
 # ╠══════════════════════════════════════════════════════════════════╣
 # ║  Reading and loading sites, queued loads,                        ║
-# ║  per-site tile consent and downloads.                            ║
+# ║  background default and tile downloads.                          ║
 # ╚══════════════════════════════════════════════════════════════════╝
-"""Site session: reading and loading sites, queued loads, map-tile consent."""
+"""Site session: reading and loading sites, queued loads, the map background."""
 
 from __future__ import annotations
 
@@ -19,7 +19,6 @@ from fencelens.gui.site_session import (
     SiteSession,
     load_site,
     read_sites,
-    site_key,
 )
 from fencelens.model.project import ProjectFile
 from fencelens.playback.load import ensure_derived
@@ -73,13 +72,11 @@ def test_a_request_made_while_loading_replaces_the_result(session, project_path)
     assert loaded == [second] and not session.is_busy
 
 
-def test_tile_consent_is_per_site_and_project(session, tmp_path):
-    a, b = tmp_path / "a.fencelens", tmp_path / "b.fencelens"
-    session.allow_site(a, "North")
-    assert session.is_site_allowed(a, "North")
-    assert not session.is_site_allowed(a, "South") and not session.is_site_allowed(b, "North")
-    stored = str(session.settings.value(site_session.SETTINGS_SITES_KEY))
-    assert "North" not in stored and site_key(a, "North") in stored
+def test_the_map_background_is_on_until_switched_off(session):
+    assert session.is_background_on and session._may_download
+    session.set_background(False)
+    assert not session.is_background_on and not session._may_download
+    assert str(session.settings.value(site_session.SETTINGS_BACKGROUND_KEY)) == "false"
 
 
 def test_downloads_stop_when_the_background_is_switched_off(session, view, monkeypatch, tmp_path):

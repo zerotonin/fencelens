@@ -3,7 +3,7 @@
 # ║  « one project, many sites »                                     ║
 # ╠══════════════════════════════════════════════════════════════════╣
 # ║  Loads sites in the background, newest request                   ║
-# ║  wins; map tiles only for allowed sites.                         ║
+# ║  wins; map tiles while the background is on.                     ║
 # ╚══════════════════════════════════════════════════════════════════╝
 """The open project: its sites, loading one for playback, the map background.
 
@@ -16,7 +16,6 @@ whose result is then dropped.
 
 from __future__ import annotations
 
-import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -31,7 +30,6 @@ from fencelens.playback.tiles import Tile, TileCache, find_covering_tiles
 from fencelens.playback.view import SiteView
 
 SETTINGS_BACKGROUND_KEY = "map/background"
-SETTINGS_SITES_KEY = "map/allowed_sites"
 TILE_CACHE_DIR = "tiles"
 
 
@@ -79,11 +77,6 @@ def load_site(request: SiteRequest, progress: ProgressCallback) -> tuple[SiteReq
         return request, load_site_view(project, request.site)
 
 
-def site_key(project: Path, site: str) -> str:
-    """A stable key for one site of one project, without its name or path in clear."""
-    return hashlib.sha256(f"{project.resolve()}\n{site}".encode()).hexdigest()[:16]
-
-
 class SiteSession(QObject):
     """Loads sites in the background; reports the view, an error or progress."""
 
@@ -112,19 +105,11 @@ class SiteSession(QObject):
 
     @property
     def is_background_on(self) -> bool:
-        return str(self.settings.value(SETTINGS_BACKGROUND_KEY, "false")) == "true"
+        return str(self.settings.value(SETTINGS_BACKGROUND_KEY, "true")) == "true"
 
     def set_background(self, is_on: bool) -> None:
         self.settings.setValue(SETTINGS_BACKGROUND_KEY, "true" if is_on else "false")
         self._may_download = is_on
-
-    def is_site_allowed(self, project: Path, site: str) -> bool:
-        return site_key(project, site) in self._allowed_sites()
-
-    def allow_site(self, project: Path, site: str) -> None:
-        self.settings.setValue(
-            SETTINGS_SITES_KEY, [*self._allowed_sites(), site_key(project, site)]
-        )
 
     def download_tiles(self, view: SiteView, missing: list[Tile]) -> None:
         """Fetch ``missing`` tiles; failures are counted, not fatal."""
@@ -151,10 +136,6 @@ class SiteSession(QObject):
         self.tiles_ready.emit(batch)
         if n_failed:
             self.tiles_failed.emit(n_failed, n_failed + len(batch.tiles), reason)
-
-    def _allowed_sites(self) -> list[str]:
-        value = self.settings.value(SETTINGS_SITES_KEY, [])
-        return [value] if isinstance(value, str) else list(value or [])
 
     def _on_loaded(self, result: tuple[SiteRequest, SiteView]) -> None:
         self.is_busy = False

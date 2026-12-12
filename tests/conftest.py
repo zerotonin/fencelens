@@ -62,9 +62,23 @@ def make_help_catalog(tmp_path):
     return make
 
 
+@pytest.fixture(autouse=True)
+def no_tile_server(monkeypatch):
+    """No test reaches the real tile server; tests that need tiles bring a fake one."""
+    from fencelens.errors import FetchError
+
+    def refuse(_url):
+        raise FetchError("no tile server in tests")
+
+    monkeypatch.setattr("fencelens.playback.tiles.fetch_bytes", refuse)
+
+
 @pytest.fixture
 def window(qapp, tmp_path):
-    """The main window with its settings in a temporary file, never the user's."""
+    """The main window with its settings in a temporary file, never the user's.
+
+    The map background starts off, so tests without tiles download nothing.
+    """
     from PySide6.QtCore import QSettings
 
     from fencelens.gui.window import MainWindow
@@ -72,6 +86,7 @@ def window(qapp, tmp_path):
     from fencelens.i18n import TextCatalog
 
     settings = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
+    settings.setValue("map/background", "false")
     main_window = MainWindow(TextCatalog.load("en"), HelpCatalog(), settings)
     main_window.resize(900, 600)
     yield main_window

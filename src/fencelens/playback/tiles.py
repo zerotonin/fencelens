@@ -1,16 +1,15 @@
 # ╔══════════════════════════════════════════════════════════════════╗
 # ║  fencelens — playback.tiles                                      ║
-# ║  « a map only when you say so »                                  ║
+# ║  « a map that says where it comes from »                         ║
 # ╠══════════════════════════════════════════════════════════════════╣
 # ║  OpenStreetMap tile maths and a disk cache;                      ║
-# ║  downloads only after the user agreed.                           ║
+# ║  nothing fetched while the background is off.                    ║
 # ╚══════════════════════════════════════════════════════════════════╝
 """OpenStreetMap tiles behind the map: which ones, where they lie, a disk cache.
 
 Vendor-copied from DaVaSus ``vf.dashboard.tiles``. Asking a tile server
-for the tiles around a site tells it where the site is, so a download only
-happens after the user agreed (the dashboard asks); cached tiles are used
-without asking.
+for the tiles around a site tells it where the site is; the window says so
+whenever it downloads, and nothing is fetched while the background is off.
 """
 
 from __future__ import annotations
