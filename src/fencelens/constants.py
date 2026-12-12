@@ -122,6 +122,7 @@ WEATHER_LIMITS: Final = {
 SPACE_WEATHER_LIMITS: Final = {"hp30": (0.0, 20.0), "ap30": (0.0, 1000.0), "kp": (0.0, 9.0)}
 SECONDS_PER_MINUTE: Final = 60
 MINUTES_PER_HOUR: Final = 60
+METRES_PER_KM: Final = 1000.0
 SECONDS_PER_HOUR: Final = 3600
 HOURS_PER_DAY: Final = 24
 CC_BY_4: Final = "CC BY 4.0"

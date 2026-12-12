@@ -28,6 +28,7 @@ from fencelens.constants import (
     COVERAGE_BIN_MINUTES,
     MAX_ANIMAL_SPEED_M_S,
     MAX_FIX_GAP_MINUTES,
+    METRES_PER_KM,
     MINUTES_PER_HOUR,
     SECONDS_PER_MINUTE,
 )
@@ -44,7 +45,6 @@ from fencelens.measures.calendar import (
 from fencelens.model.derived import DAILY_COLUMNS
 from fencelens.model.vocabulary import CueKind
 
-METRES_PER_KM = 1000.0
 EVENT_COLUMNS = {
     CueKind.SOUND: "sound_cues",
     CueKind.PULSE: "pulses",
@@ -119,18 +119,24 @@ def summarise_positions(placed: pd.DataFrame, zone: str) -> pd.DataFrame:
     """Positions, coverage, distance walked, share outside and fence state per animal and day."""
     keys = [placed["animal_id"], placed["day"]]
     grouped = placed.groupby(keys)
-    has_place = placed["place"] != Place.NO_FENCE
-    is_out = placed["place"].isin(FORBIDDEN).where(has_place)
+    is_out = find_outside(placed)
     return pd.DataFrame(
         {
             "n_fixes": grouped.size(),
             "fix_coverage": compute_coverage(placed, zone),
             "distance_km": compute_steps(placed).groupby(keys).sum(),
-            "share_outside": is_out.astype(float).groupby(keys).mean(),
+            "share_outside": is_out.groupby(keys).mean(),
             "share_fence_unknown": placed["fence_name"].isna().astype(float).groupby(keys).mean(),
             "fence_names": join_fence_names(placed),
         }
     )
+
+
+def find_outside(placed: pd.DataFrame) -> pd.Series:
+    """1.0 for a position outside its fence or in an exclusion zone, 0.0 inside,
+    NaN where no fence is known (it counts neither way)."""
+    has_place = placed["place"] != Place.NO_FENCE
+    return placed["place"].isin(FORBIDDEN).astype(float).where(has_place)
 
 
 def compute_coverage(placed: pd.DataFrame, zone: str) -> pd.Series:
