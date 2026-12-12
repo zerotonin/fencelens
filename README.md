@@ -1,6 +1,4 @@
-<img src="src/fencelens/resources/icons/fencelens.svg" alt="fencelens logo" width="120" align="right">
-
-# fencelens
+# <img src="src/fencelens/resources/icons/fencelens.svg" alt="fencelens logo" height="40"> fencelens
 
 [![tests](https://github.com/zerotonin/fencelens/actions/workflows/tests.yml/badge.svg)](https://github.com/zerotonin/fencelens/actions/workflows/tests.yml)
 [![lint](https://github.com/zerotonin/fencelens/actions/workflows/lint.yml/badge.svg)](https://github.com/zerotonin/fencelens/actions/workflows/lint.yml)
