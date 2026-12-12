@@ -66,8 +66,9 @@ def test_language_switch_changes_menus_and_checks_the_language(window):
     window.set_texts(TextCatalog.load("de"))
     titles = [action.text() for action in window.menuBar().actions()]
     assert titles == ["&Datei", "&Ansicht", "&Einstellungen", "&Hilfe"]
-    checked = [action.data() for action in window.findChildren(QAction) if action.isChecked()]
-    assert checked == ["de"]
+    languages = window._menus["menu.settings.language"].actions()
+    assert [action.data() for action in languages if action.isChecked()] == ["de"]
+    assert window._actions["menu.view.timeline.cues"].text() == "&Signale"
 
 
 def test_choosing_a_language_requests_it(window):

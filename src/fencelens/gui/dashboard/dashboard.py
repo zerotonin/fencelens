@@ -13,6 +13,8 @@ hidden, every control has its texts in each language.
 
 from __future__ import annotations
 
+from collections.abc import Collection
+
 import numpy as np
 import pandas as pd
 from PySide6.QtCore import QDateTime, Qt, QTimer, QTimeZone
@@ -47,14 +49,16 @@ PANELS = {
     "space_weather": describe_space_weather,
 }
 SIDE_WIDTH_PX = 380
-MAP_SHARE = 3
+MAP_SHARE = 1
 TIMELINE_SHARE = 1
 
 
 class Dashboard(QWidget):
     """Plays one site; ``set_step`` moves every part to a time step."""
 
-    def __init__(self, view: SiteView, texts: TextCatalog) -> None:
+    def __init__(
+        self, view: SiteView, texts: TextCatalog, hidden_rows: Collection[str] = ()
+    ) -> None:
         super().__init__()
         self.view = view
         self.panels = Panels.build(view, texts)
@@ -62,14 +66,21 @@ class Dashboard(QWidget):
         self.selected = int(np.argmax(view.cue_totals[CueKind.SOUND][-1]))
         self.transport = TransportBar(view, self)
         self.map = HerdMap(view, texts)
-        self.timeline = Timeline(view, texts)
+        self.timeline = Timeline(view, texts, hidden_rows)
+        # Plots keep a readable height; when more are chosen than fit, the area scrolls.
+        self.timeline_area = QScrollArea()
+        self.timeline_area.setWidget(self.timeline)
+        self.timeline_area.setWidgetResizable(True)
+        self.timeline_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.herd_table = HerdTable(view.n_animals, lambda code: describe_place(self.panels, code))
         self.info = {key: InfoPanel() for key in (*PANELS, "animal")}
         self.boxes = {key: self._box(widget) for key, widget in self.info.items()}
         self.boxes["herd"] = self._box(self.herd_table)
+        self._layout()
+        # Only once parented: a widget shown without a parent opens as its own window.
         self.boxes["weather"].setVisible(view.has_weather)
         self.boxes["space_weather"].setVisible(view.has_space_weather)
-        self._layout()
+        self.timeline_area.setVisible(bool(self.timeline.rows))
         self._timer = QTimer(self)
         self._timer.setInterval(PLAY_INTERVAL_MS)
         self._timer.timeout.connect(self._on_tick)
@@ -112,6 +123,16 @@ class Dashboard(QWidget):
         self.herd_table.table_model.set_headers(headers, separator)
         self.set_step(self.step)
 
+    def show_timeline_rows(self, keys: Collection[str]) -> None:
+        """Show the timeline rows in ``keys``; the timeline hides when none is left."""
+        self.timeline.show_rows(keys)
+        self.timeline_area.setVisible(bool(self.timeline.rows))
+
+    def show_all(self) -> None:
+        """The whole site on the map and the whole recording on the timeline."""
+        self.map.show_all()
+        self.timeline.show_whole_recording()
+
     def stop(self) -> None:
         self._timer.stop()
         self.transport.actions_by_key["play"].setChecked(False)
@@ -127,7 +148,7 @@ class Dashboard(QWidget):
         actions["step_forward"].triggered.connect(lambda: self.set_step(self.step + 1))
         actions["previous_cue"].triggered.connect(lambda: self._jump_to_cue(-1))
         actions["next_cue"].triggered.connect(lambda: self._jump_to_cue(1))
-        actions["show_all"].triggered.connect(self.map.show_all)
+        actions["show_all"].triggered.connect(self.show_all)
         self.transport.step_chosen.connect(self.set_step)
         self.transport.time_chosen.connect(self._on_time_chosen)
         self.transport.trail.currentIndexChanged.connect(lambda _: self.set_step(self.step))
@@ -180,7 +201,7 @@ class Dashboard(QWidget):
         top.setStretchFactor(0, 1)
         split = QSplitter(Qt.Orientation.Vertical)
         split.addWidget(top)
-        split.addWidget(self.timeline)
+        split.addWidget(self.timeline_area)
         split.setStretchFactor(0, MAP_SHARE)
         split.setStretchFactor(1, TIMELINE_SHARE)
         layout = QVBoxLayout(self)

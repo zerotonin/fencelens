@@ -3,7 +3,7 @@
 # ║  « open, ask, load, show »                                       ║
 # ╠══════════════════════════════════════════════════════════════════╣
 # ║  The window with a project: the derive                           ║
-# ║  question, stale loads, tile consent, export.                    ║
+# ║  question, stale loads, tiles, timeline rows.                    ║
 # ╚══════════════════════════════════════════════════════════════════╝
 """The window with a project: derive question, stale loads, tiles, export."""
 
@@ -91,24 +91,46 @@ def test_a_project_opened_during_a_load_wins(window, project_path, tmp_path, ans
     assert window.dashboard is not None and window._derived == {"Demo": True}
 
 
-def test_tile_consent_is_asked_per_site(window, two_sites, answers, tiles_online, tmp_path):
-    window.open_project(two_sites)
-    wait_for_jobs(3)
-    assert tiles_online and window.dashboard.map.n_tiles == len(tiles_online)
-    assert sum("map background" in question for question in answers.questions) == 1
-    # Both sites share the tiles; empty the cache so the second site needs downloads.
-    shutil.rmtree(tmp_path / "tiles")
-    window.site_box.setCurrentText("Other")
-    wait_for_jobs(3)
-    consent = [question for question in answers.questions if "map background" in question]
-    assert len(consent) == 2 and "Other" in consent[1] and "IP address" in consent[1]
-
-
-def test_declined_tiles_are_not_downloaded(window, project_path, answers, tiles_online):
-    answers.replies += [True, False]
+def test_tiles_load_without_asking_and_say_what_is_sent(
+    window, project_path, answers, tiles_online
+):
     window.open_project(project_path)
     wait_for_jobs(3)
-    assert tiles_online == [] and window.dashboard.map.n_tiles == 0
+    assert tiles_online and window.dashboard.map.n_tiles == len(tiles_online)
+    assert len(answers.questions) == 1 and "derived" in answers.questions[0]
+    message = window.statusBar().currentMessage()
+    assert "loaded" in message and "IP address" in message and "tile.openstreetmap.org" in message
+    window._actions["menu.view.tiles"].setChecked(False)
+    assert window.statusBar().currentMessage() == ""
+
+
+def test_hidden_timeline_plots_come_back_after_a_restart(window, project_path, answers, qapp):
+    from fencelens.gui.window import MainWindow
+    from fencelens.help_catalog import HelpCatalog
+    from fencelens.i18n import TextCatalog
+
+    window._actions["menu.view.timeline.distance"].setChecked(False)
+    again = MainWindow(TextCatalog.load("en"), HelpCatalog(), window.session.settings)
+    try:
+        assert not again._actions["menu.view.timeline.distance"].isChecked()
+        again.open_project(project_path)
+        wait_for_jobs()
+        assert again.dashboard.timeline.row_keys == ["cues", "positions", "outside"]
+    finally:
+        qapp.removeEventFilter(again)
+        again.close()
+        again.deleteLater()
+
+
+def test_hidden_timeline_plots_stay_hidden_for_the_next_site(window, project_path, answers):
+    window.open_project(project_path)
+    wait_for_jobs()
+    window._actions["menu.view.timeline.cues"].setChecked(False)
+    assert "cues" not in window.dashboard.timeline.row_keys
+    window.open_project(project_path)
+    wait_for_jobs()
+    assert window.dashboard.timeline.row_keys == ["positions", "outside", "distance"]
+    assert not window._actions["menu.view.timeline.weather"].isEnabled()
 
 
 def test_switching_the_background_off_removes_it(window, project_path, answers, tiles_online):

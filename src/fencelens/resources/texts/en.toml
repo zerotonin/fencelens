@@ -36,6 +36,8 @@ load = "Preparing the playback…"
 exported = "{count} files written to {folder}"
 export_failed = "The view could not be exported: {reason}. Choose another folder or free some disk space."
 tiles_failed = "{failed} of {total} map tiles could not be downloaded ({reason}); the map shows the rest. Check the internet connection and switch the background off and on again."
+tiles_loading = "Loading {count} map tiles from {host}: this sends your IP address and the area of the site. Switch the background off under View."
+tiles_loaded = "{count} map tiles loaded from {host} (it received your IP address and the area of the site). Switch the background off under View."
 
 [help_panel]
 label = "Help"
@@ -91,10 +93,50 @@ help = "help://index"
 [menu.view]
 title = "&View"
 
+[menu.view.timeline]
+title = "&Timeline plots"
+
+[menu.view.timeline.cues]
+label = "&Cues"
+tip = "Show the sound cues, pulses and escape events of the herd per hour."
+more = "Sound cues, electric pulses and escape events of all animals per hour."
+help = "help://dashboard#timeline"
+
+[menu.view.timeline.positions]
+label = "&Positions"
+tip = "Show the share of expected positions per hour."
+more = "Positions received per hour as a share of what the collars should have sent; dips show collars that went silent."
+help = "help://dashboard#timeline"
+
+[menu.view.timeline.outside]
+label = "Share &outside"
+tip = "Show the share of positions outside the fence or in an exclusion zone per hour."
+more = "Of all positions with a known fence in the hour, the share outside the border or inside an exclusion zone, by the same rule as the daily table. Missing when no fence is known."
+help = "help://dashboard#timeline"
+
+# "an hour" and the speed limit: MAX_FIX_GAP_MINUTES, MAX_ANIMAL_SPEED_M_S.
+[menu.view.timeline.distance]
+label = "&Distance walked"
+tip = "Show the metres walked per animal and hour."
+more = "Metres walked in the hour, averaged over the animals that sent a position in it. Steps across a gap of more than an hour, or faster than an animal can move (GNSS jumps), count zero, as in the daily table."
+help = "help://dashboard#timeline"
+
+[menu.view.timeline.weather]
+label = "&Weather"
+tip = "Show air temperature and THI per hour."
+more = "Air temperature and temperature-humidity index (THI) of the site's primary weather source. Missing when the site has no weather."
+help = "help://dashboard#timeline"
+
+[menu.view.timeline.space_weather]
+label = "&Space weather"
+tip = "Show Hp30 per hour, with the storm threshold."
+more = "The highest Hp30 of each hour; the dotted line is the threshold above which GNSS positions get less precise. Missing when the project has no space weather."
+help = "help://dashboard#timeline"
+
 [menu.view.tiles]
 label = "Map background from &OpenStreetMap"
-tip = "Show OpenStreetMap tiles under the map; asks for each site before anything is downloaded."
-more = "Draws OpenStreetMap tiles under the positions. Downloading tiles tells the OpenStreetMap server where a site lies, so fencelens asks for each site before its first download. Downloaded tiles are kept on this computer and used without asking again. Switching the background off removes it from the map; nothing is downloaded while it is off."
+tip = "Show OpenStreetMap tiles under the map (on by default); missing tiles are downloaded from the OpenStreetMap server."
+more = "Draws OpenStreetMap tiles under the positions. Downloading tiles sends your computer's IP address to the OpenStreetMap server, and the tile numbers tell it where a site lies; the status bar says so whenever tiles are downloaded. Downloaded tiles are kept on this computer and reused. Switch the background off if a site's location must not leave this computer; nothing is downloaded while it is off."
 help = "help://dashboard#background"
 
 [menu.settings]
@@ -251,9 +293,8 @@ missing_weather = "{variable}"
 ask_derive = "The measures of site {site} have not been derived yet. Derive them now? This works out the fence timeline, escape episodes and daily measures and stores them in the project file; it can take a minute for large sites."
 of = "{n} of {total}"
 speed_item = "{minutes} min/s"
-clock_format = "yyyy-MM-dd HH:mm t"
+clock_format = "yyyy-MM-dd HH:mm"
 no_weather = "no weather for this site"
-tiles_consent = "To draw the map background of site {site}, fencelens downloads {count} OpenStreetMap tiles covering the site and its surroundings from {host}. Like any web request, this sends your computer's IP address, and the tile numbers tell that server where the site lies; the program name and version are sent too, nothing else. Downloaded tiles stay on this computer.\n\nDownload the map tiles for {site}?"
 no_space_weather = "no space weather in this project"
 
 [dashboard.play]
@@ -288,8 +329,8 @@ help = "help://dashboard#playback"
 
 [dashboard.show_all]
 label = "Whole site"
-tip = "Show the whole site on the map (Home)."
-more = "Zooms the map out to every place any animal was seen. Scroll to zoom and drag to move the map."
+tip = "Show the whole site on the map and the whole recording on the timeline (Home)."
+more = "Zooms the map out to every place any animal was seen and the timeline out to the whole recording. Scroll to zoom and drag to move the map or the timeline."
 help = "help://dashboard#map"
 
 [dashboard.speed]
@@ -319,7 +360,13 @@ help = "help://dashboard#map"
 [dashboard.clock]
 label = "Time"
 tip = "Current time in the site's local time; type a time to jump there."
-more = "Shows the current time step in the site's local time zone (with its abbreviation, e.g. CEST). Type a date and time to jump there."
+more = "Shows the current time step in the site's local time; the zone abbreviation (e.g. CEST) stands beside it. Type a date and time to jump there."
+help = "help://dashboard#playback"
+
+[dashboard.zone]
+label = "Time zone"
+tip = "The site's time zone at this time; during the autumn clock change it tells the two 02:30 apart."
+more = "Abbreviation of the site's local time zone at the current time, for example CEST in summer and CET in winter. The clock beside it shows the site's local time."
 help = "help://dashboard#playback"
 
 [dashboard.slider]
@@ -438,8 +485,8 @@ help = "help://dashboard#map"
 
 [dashboard.timeline_plot]
 label = "Timeline"
-tip = "The whole recording per hour; click to jump to a time."
-more = "Herd cues, the share of animals with a position, weather and Hp30 per hour, in the site's local time. Shaded stretches: fence not known (yellow), geomagnetic storm (purple), no positions at all (grey)."
+tip = "The whole recording per hour; click a plot or drag the black line to jump to a time."
+more = "Per local hour: herd cues, the share of expected positions received, the share of positions outside the fence, metres walked per animal, weather and Hp30. Click inside any plot to jump the map and panels to that time; the mouse wheel zooms in time, dragging moves, the scroll bar shows more plots. Choose the plots under View → Timeline plots. Shaded stretches: fence not known (yellow), geomagnetic storm (purple), no positions at all (grey)."
 help = "help://dashboard#timeline"
 
 [dashboard.map]
@@ -453,6 +500,8 @@ exclusion = "exclusion zone"
 time_axis = "local time ({zone})"
 cues = "cues/h"
 positions = "positions"
+outside = "outside"
+distance = "m/h"
 weather = "°C, THI"
 space_weather = "Hp30"
 
@@ -461,6 +510,8 @@ sound = "sound cues"
 pulse = "pulses"
 escape = "escape events"
 position_share = "share of expected positions"
+share_outside = "share of positions outside"
+distance_m = "metres walked per animal"
 air_temp = "air temperature"
 thi = "THI"
 hp30 = "Hp30 (max per hour)"

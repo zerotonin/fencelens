@@ -36,6 +36,8 @@ load = "Bereite die Wiedergabe vor…"
 exported = "{count} Dateien nach {folder} geschrieben"
 export_failed = "Die Ansicht konnte nicht exportiert werden: {reason}. Wähle einen anderen Ordner oder schaffe Platz auf dem Datenträger."
 tiles_failed = "{failed} von {total} Kartenkacheln konnten nicht geladen werden ({reason}); die Karte zeigt den Rest. Prüfe die Internetverbindung und schalte den Hintergrund aus und wieder an."
+tiles_loading = "Lade {count} Kartenkacheln von {host}: dabei werden Deine IP-Adresse und die Lage des Standorts gesendet. Unter Ansicht kannst Du den Hintergrund ausschalten."
+tiles_loaded = "{count} Kartenkacheln von {host} geladen (der Server hat Deine IP-Adresse und die Lage des Standorts erhalten). Unter Ansicht kannst Du den Hintergrund ausschalten."
 
 [help_panel]
 label = "Hilfe"
@@ -91,10 +93,50 @@ help = "help://index"
 [menu.view]
 title = "&Ansicht"
 
+[menu.view.timeline]
+title = "&Grafiken der Zeitleiste"
+
+[menu.view.timeline.cues]
+label = "&Signale"
+tip = "Tonsignale, Stromimpulse und Ausbrüche der Herde pro Stunde zeigen."
+more = "Tonsignale, Stromimpulse und Ausbruchsereignisse aller Tiere pro Stunde."
+help = "help://dashboard#timeline"
+
+[menu.view.timeline.positions]
+label = "&Positionen"
+tip = "Anteil der erwarteten Positionen pro Stunde zeigen."
+more = "Positionen pro Stunde als Anteil dessen, was die Halsbänder hätten senden sollen; Einbrüche zeigen verstummte Halsbänder."
+help = "help://dashboard#timeline"
+
+[menu.view.timeline.outside]
+label = "Anteil &außerhalb"
+tip = "Anteil der Positionen außerhalb des Zauns oder in einer Sperrzone pro Stunde zeigen."
+more = "Von allen Positionen der Stunde mit bekanntem Zaun der Anteil außerhalb der Grenze oder in einer Sperrzone, nach derselben Regel wie die Tagestabelle. Fehlt, wenn kein Zaun bekannt ist."
+help = "help://dashboard#timeline"
+
+# "an hour" and the speed limit: MAX_FIX_GAP_MINUTES, MAX_ANIMAL_SPEED_M_S.
+[menu.view.timeline.distance]
+label = "&Laufstrecke"
+tip = "Gelaufene Meter pro Tier und Stunde zeigen."
+more = "In der Stunde gelaufene Meter, gemittelt über die Tiere, die in ihr eine Position gesendet haben. Schritte über eine Lücke von mehr als einer Stunde oder schneller, als ein Tier laufen kann (GNSS-Sprünge), zählen null, wie in der Tagestabelle."
+help = "help://dashboard#timeline"
+
+[menu.view.timeline.weather]
+label = "&Wetter"
+tip = "Lufttemperatur und THI pro Stunde zeigen."
+more = "Lufttemperatur und Temperatur-Feuchte-Index (THI) der ersten Wetterquelle des Standorts. Fehlt, wenn der Standort kein Wetter hat."
+help = "help://dashboard#timeline"
+
+[menu.view.timeline.space_weather]
+label = "Welt&raumwetter"
+tip = "Hp30 pro Stunde mit der Sturmschwelle zeigen."
+more = "Der höchste Hp30-Wert jeder Stunde; die gepunktete Linie ist die Schwelle, ab der GNSS-Positionen ungenauer werden. Fehlt, wenn das Projekt kein Weltraumwetter hat."
+help = "help://dashboard#timeline"
+
 [menu.view.tiles]
 label = "Kartenhintergrund von &OpenStreetMap"
-tip = "OpenStreetMap-Kacheln unter der Karte zeigen; fragt für jeden Standort, bevor etwas geladen wird."
-more = "Zeichnet OpenStreetMap-Kacheln unter die Positionen. Beim Laden erfährt der OpenStreetMap-Server, wo ein Standort liegt; deshalb fragt fencelens für jeden Standort vor dem ersten Laden. Geladene Kacheln bleiben auf diesem Rechner und werden ohne erneute Frage benutzt. Ausschalten entfernt den Hintergrund von der Karte; solange er aus ist, wird nichts geladen."
+tip = "OpenStreetMap-Kacheln unter der Karte zeigen (voreingestellt an); fehlende Kacheln werden vom OpenStreetMap-Server geladen."
+more = "Zeichnet OpenStreetMap-Kacheln unter die Positionen. Beim Laden erfährt der OpenStreetMap-Server die IP-Adresse Deines Rechners, und die Kachelnummern verraten ihm, wo ein Standort liegt; die Statusleiste sagt es jedes Mal, wenn Kacheln geladen werden. Geladene Kacheln bleiben auf diesem Rechner und werden wieder benutzt. Schalte den Hintergrund aus, wenn die Lage eines Standorts diesen Rechner nicht verlassen darf; solange er aus ist, wird nichts geladen."
 help = "help://dashboard#background"
 
 [menu.settings]
@@ -251,9 +293,8 @@ missing_weather = "{variable}"
 ask_derive = "Die Kennwerte des Standorts {site} sind noch nicht abgeleitet. Jetzt ableiten? Dabei werden Zaunzeitleiste, Ausbruchsepisoden und Tageswerte bestimmt und in der Projektdatei gespeichert; bei großen Standorten dauert das bis zu einer Minute."
 of = "{n} von {total}"
 speed_item = "{minutes} min/s"
-clock_format = "dd.MM.yyyy HH:mm t"
+clock_format = "dd.MM.yyyy HH:mm"
 no_weather = "kein Wetter für diesen Standort"
-tiles_consent = "Für den Kartenhintergrund des Standorts {site} lädt fencelens {count} OpenStreetMap-Kacheln, die den Standort und seine Umgebung abdecken, von {host}. Wie jede Webanfrage sendet das die IP-Adresse Deines Rechners, und die Kachelnummern verraten diesem Server, wo der Standort liegt; außerdem werden Programmname und Version gesendet, sonst nichts. Geladene Kacheln bleiben auf diesem Rechner.\n\nKartenkacheln für {site} laden?"
 no_space_weather = "kein Weltraumwetter in diesem Projekt"
 
 [dashboard.play]
@@ -288,8 +329,8 @@ help = "help://dashboard#playback"
 
 [dashboard.show_all]
 label = "Ganzer Standort"
-tip = "Den ganzen Standort auf der Karte zeigen (Pos1)."
-more = "Zoomt die Karte auf alle Orte, an denen je ein Tier war. Mit dem Mausrad zoomst Du, durch Ziehen verschiebst Du die Karte."
+tip = "Den ganzen Standort auf der Karte und die ganze Aufzeichnung in der Zeitleiste zeigen (Pos1)."
+more = "Zoomt die Karte auf alle Orte, an denen je ein Tier war, und die Zeitleiste auf die ganze Aufzeichnung. Mit dem Mausrad zoomst Du, durch Ziehen verschiebst Du die Karte oder die Zeitleiste."
 help = "help://dashboard#map"
 
 [dashboard.speed]
@@ -319,7 +360,13 @@ help = "help://dashboard#map"
 [dashboard.clock]
 label = "Zeit"
 tip = "Aktuelle Zeit in der Ortszeit des Standorts; tippe eine Zeit, um dorthin zu springen."
-more = "Zeigt den aktuellen Zeitschritt in der Zeitzone des Standorts (mit Kürzel, z. B. MESZ). Tippe Datum und Uhrzeit, um dorthin zu springen."
+more = "Zeigt den aktuellen Zeitschritt in der Ortszeit des Standorts; das Kürzel der Zeitzone (z. B. MESZ) steht daneben. Tippe Datum und Uhrzeit, um dorthin zu springen."
+help = "help://dashboard#playback"
+
+[dashboard.zone]
+label = "Zeitzone"
+tip = "Die Zeitzone des Standorts zu dieser Zeit; bei der Zeitumstellung im Herbst unterscheidet sie die beiden 02:30."
+more = "Abkürzung der Ortszeitzone des Standorts zur aktuellen Zeit, zum Beispiel MESZ im Sommer und MEZ im Winter. Die Uhr daneben zeigt die Ortszeit des Standorts."
 help = "help://dashboard#playback"
 
 [dashboard.slider]
@@ -438,8 +485,8 @@ help = "help://dashboard#map"
 
 [dashboard.timeline_plot]
 label = "Zeitleiste"
-tip = "Die ganze Aufzeichnung pro Stunde; klicke, um zu einer Zeit zu springen."
-more = "Signale der Herde, Anteil der Tiere mit Position, Wetter und Hp30 pro Stunde, in Ortszeit des Standorts. Schattierte Abschnitte: Zaun unbekannt (gelb), geomagnetischer Sturm (lila), gar keine Positionen (grau)."
+tip = "Die ganze Aufzeichnung pro Stunde; klicke in eine Grafik oder ziehe die schwarze Linie, um zu einer Zeit zu springen."
+more = "Je Stunde Ortszeit: Signale der Herde, Anteil der empfangenen an den erwarteten Positionen, Anteil der Positionen außerhalb des Zauns, gelaufene Meter je Tier, Wetter und Hp30. Ein Klick in eine Grafik stellt Karte und Tafeln auf diese Zeit; mit dem Mausrad zoomst Du in der Zeit, durch Ziehen verschiebst Du sie, die Bildlaufleiste zeigt weitere Grafiken. Welche Grafiken zu sehen sind, wählst Du unter Ansicht → Grafiken der Zeitleiste. Schattierte Abschnitte: Zaun unbekannt (gelb), geomagnetischer Sturm (lila), gar keine Positionen (grau)."
 help = "help://dashboard#timeline"
 
 [dashboard.map]
@@ -453,6 +500,8 @@ exclusion = "Ausschlusszone"
 time_axis = "Ortszeit ({zone})"
 cues = "Signale/h"
 positions = "Positionen"
+outside = "außerhalb"
+distance = "m/h"
 weather = "°C, THI"
 space_weather = "Hp30"
 
@@ -461,6 +510,8 @@ sound = "Töne"
 pulse = "Impulse"
 escape = "Ausbruchsereignisse"
 position_share = "Anteil erwarteter Positionen"
+share_outside = "Anteil der Positionen außerhalb"
+distance_m = "gelaufene Meter je Tier"
 air_temp = "Lufttemperatur"
 thi = "THI"
 hp30 = "Hp30 (Maximum je Stunde)"

@@ -41,6 +41,7 @@ SAME_IN_EVERY_LANGUAGE = {
     "report.variable.ap30",
     "report.variable.kp",
     "dashboard.gnss.normal",
+    "dashboard.timeline.distance",
     "dashboard.row.ap30",
     "dashboard.row.hp30",
     "dashboard.row.kp",

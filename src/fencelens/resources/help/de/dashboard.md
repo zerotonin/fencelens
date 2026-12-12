@@ -19,7 +19,7 @@ Tageswerte und speichert sie in der Projektdatei (wie `fencelens-derive`).
 | Abspielen | Leertaste | Abspielen oder anhalten |
 | Schritt zurück / vor | Pfeil links / rechts | Ein Zeitschritt |
 | Voriges / nächstes Signal | Strg+Pfeil links / rechts | Zum vorigen oder nächsten Signal eines beliebigen Tiers |
-| Ganzer Standort | Pos1 | Alle Orte zeigen, an denen ein Tier war |
+| Ganzer Standort | Pos1 | Alle Orte zeigen, an denen ein Tier war, und die ganze Aufzeichnung |
 
 Ein *Zeitschritt* ist der übliche Abstand zwischen den Positionen des
 Standorts (oft 1 oder 2 Minuten). Jedes Tier steht an seiner letzten
@@ -27,8 +27,8 @@ Position: aus diesem Schritt oder bis zu 30 Minuten aus einem früheren
 Schritt gehalten, dann blass gezeichnet und mit seinem Alter in Feld und
 Tabelle. Nach 30 Minuten ohne Position verschwindet das Tier von der Karte,
 bis es wieder eine sendet. Das Tempo ist in Standortminuten pro Sekunde
-angegeben. Die Uhr zeigt die Ortszeit des Standorts mit Kürzel (zum
-Beispiel MESZ); tippe eine Zeit, um dorthin zu springen. Der Schieber
+angegeben. Die Uhr zeigt die Ortszeit des Standorts, das Kürzel der
+Zeitzone (zum Beispiel MESZ) steht daneben; tippe eine Zeit, um dorthin zu springen. Der Schieber
 reicht über die ganze Aufzeichnung.
 
 ## Karte {#map}
@@ -71,28 +71,54 @@ Du die Karte.
 
 ## Zeitleiste {#timeline}
 
-Die Zeilen zeigen je Stunde: Signale der Herde, den Anteil erwarteter
-Positionen (Tiere × Zeitschritte), Lufttemperatur und THI sowie den
-höchsten Hp30. Zeilen ohne Daten fehlen. Die Zeitachse zeigt die Ortszeit
-des Standorts samt Sommerzeit (ihre Zone steht unter der Achse).
-Schattierungen markieren Zeiten,
-in denen der Zaun nicht sicher bekannt ist (gelb), ein geomagnetischer
-Sturm die GNSS-Genauigkeit verringert (purpur) und kein Tier über eine
-Stunde lang eine Position gesendet hat (grau). Klick oder zieh die schwarze
-Linie, um Dich in der Zeit zu bewegen.
+Die Grafiken zeigen je Stunde:
+
+- **Signale:** Töne, Impulse und Ausbruchsereignisse der ganzen Herde.
+- **Positionen:** die empfangenen Positionen als Anteil der erwarteten,
+  also jedes Tier des Standorts mit einer Position je Zeitschritt. Ein
+  Einbruch heißt, dass Halsbänder still waren (Akku leer, kein GNSS-Fix,
+  außer Funkreichweite); ein Tier, das später kam oder früher ging, senkt
+  ihn ebenfalls.
+- **Anteil außerhalb:** von den Positionen mit bekanntem Zaun der Anteil
+  außerhalb der Grenze oder in einer Sperrzone, gezählt wie in der
+  Tagestabelle. Die Achse passt sich den Werten an, lies also die Zahlen.
+- **Laufstrecke:** Meter je Tier und Stunde, gemittelt über die Tiere, die
+  in der Stunde eine Position gesendet haben. Schritte über eine Lücke von
+  mehr als einer Stunde oder schneller, als ein Tier läuft (GNSS-Sprünge),
+  zählen null, wie in der Tagestabelle; die Stunden eines Tages ergeben
+  seine Strecke dort.
+- **Wetter:** Lufttemperatur und THI. **Hp30:** der höchste Wert der
+  Stunde, die Sturmschwelle gepunktet.
+
+Welche Grafiken zu sehen sind, wählst Du unter *Ansicht →
+Grafiken der Zeitleiste*; die Wahl gilt für jeden Standort. Grafiken ohne
+Daten fehlen und sind im Menü grau. Die Zeitachse zeigt die Ortszeit des
+Standorts samt Sommerzeit (ihre Zone steht unter der Achse).
+Schattierungen markieren Zeiten, in denen der Zaun nicht sicher bekannt ist
+(gelb), ein geomagnetischer Sturm die GNSS-Genauigkeit verringert (purpur)
+und kein Tier über eine Stunde lang eine Position gesendet hat (grau).
+
+Klick irgendwo in eine Grafik oder zieh die schwarze Linie, um Karte und
+Tafeln auf diese Zeit zu stellen. Mit dem Mausrad zoomst Du in der Zeit,
+durch Ziehen verschiebst Du sie; *Ganzer Standort* (Pos1) zeigt wieder die
+ganze Aufzeichnung. Zieh den Balken zwischen Karte und Zeitleiste, um den
+Grafiken mehr Platz zu geben; sind mehr Grafiken gewählt, als hineinpassen,
+zeigt die Bildlaufleiste der Zeitleiste den Rest.
 
 ## Kartenhintergrund {#background}
 
 *Ansicht → Kartenhintergrund von OpenStreetMap* zeichnet Kartenkacheln
-unter die Positionen. Beim Laden erfährt der OpenStreetMap-Server, wo ein
-Standort liegt; deshalb fragt fencelens für jeden Standort vor dem ersten
-Laden. Jede Anfrage sendet die IP-Adresse Deines Rechners (wie jede
-Webanfrage), die Kachelnummern sowie Programmname und Version, sonst
-nichts. Je Standort werden höchstens 64 Kacheln geladen; große Standorte
-bekommen eine gröbere Karte. Kacheln bleiben auf diesem Rechner und werden
-ohne Frage wieder benutzt. Ausschalten entfernt den Hintergrund von der
-Karte und beendet jedes Laden. Die Karte nennt dann „© OpenStreetMap
-contributors“, wie es die Lizenz der Kacheln verlangt.
+unter die Positionen. Er ist von Anfang an eingeschaltet. Beim Laden
+erfährt der OpenStreetMap-Server, wo ein Standort liegt: Jede Anfrage
+sendet die IP-Adresse Deines Rechners (wie jede Webanfrage), die
+Kachelnummern sowie Programmname und Version, sonst nichts. Die
+Statusleiste sagt das jedes Mal, wenn Kacheln geladen werden. Je Standort
+werden höchstens 64 Kacheln geladen; große Standorte bekommen eine gröbere
+Karte. Kacheln bleiben auf diesem Rechner und werden wieder benutzt.
+Schalte den Hintergrund aus, wenn die Lage eines Standorts Deinen Rechner
+nicht verlassen darf: Solange er aus ist, wird nichts geladen, und die Wahl
+bleibt gespeichert. Die Karte nennt „© OpenStreetMap contributors“, wie es
+die Lizenz der Kacheln verlangt.
 
 ## Export {#export}
 

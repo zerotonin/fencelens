@@ -2,14 +2,17 @@
 # ║  fencelens — test_dashboard_timeline                             ║
 # ║  « local time on the axis »                                      ║
 # ╠══════════════════════════════════════════════════════════════════╣
-# ║  Rows with data only; tick labels in                             ║
-# ║  the site's zone, summer time included.                          ║
+# ║  Rows with data, chosen rows, clicks that                        ║
+# ║  jump, local tick labels with summer time.                       ║
 # ╚══════════════════════════════════════════════════════════════════╝
-"""Timeline: rows only with data, the time axis in the site's local time."""
+"""Timeline: rows with data, rows the user chose, clicks that jump, local tick labels."""
 
 from __future__ import annotations
 
 import pandas as pd
+from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication
 
 from fencelens.gui.dashboard.timeline import SiteTimeAxis, Timeline, format_tick
 from fencelens.i18n import TextCatalog
@@ -52,3 +55,44 @@ def test_format_tick_follows_pyqtgraph():
     time = pd.Timestamp("2026-06-01 12:00:00.123456", tz="UTC")
     assert format_tick(time, "%H:%M:%S.%f") == "12:00:00.123"
     assert format_tick(pd.Timestamp("0999-01-01"), "%Y") == "999"
+
+
+def test_a_click_on_a_plot_moves_the_dashboard_to_that_time(dashboard, view):
+    dashboard.show()
+    QApplication.processEvents()
+    timeline = dashboard.timeline
+    box = timeline._plots[-1].vb.sceneBoundingRect()
+    point = box.topLeft() + (box.bottomRight() - box.topLeft()) * 0.75
+    clicked = timeline._plots[-1].vb.mapSceneToView(point).x()
+    QTest.mouseClick(
+        timeline.viewport(), Qt.MouseButton.LeftButton, pos=timeline.mapFromScene(point)
+    )
+    expected = view.step_of(pd.Timestamp(clicked, unit="s", tz="UTC"))
+    assert expected > 0 and dashboard.step == expected
+    axis = timeline._plots[-1].getAxis("left").sceneBoundingRect().center()
+    QTest.mouseClick(
+        timeline.viewport(), Qt.MouseButton.LeftButton, pos=timeline.mapFromScene(axis)
+    )
+    assert dashboard.step == expected
+    assert not dashboard.timeline_area.isWindow()
+
+
+def test_chosen_rows_keep_the_time_range_and_line_up(dashboard):
+    timeline = dashboard.timeline
+    timeline._plots[0].setXRange(timeline._t[10], timeline._t[20], padding=0)
+    dashboard.show_timeline_rows(["weather", "positions"])
+    assert timeline.row_keys == ["positions", "weather"] and len(timeline._cursors) == 2
+    shown = timeline._plots[0].viewRange()[0]
+    assert abs(shown[0] - timeline._t[10]) < 1 and abs(shown[1] - timeline._t[20]) < 1
+    widths = {plot.getAxis("left").minimumWidth() for plot in timeline._plots}
+    assert len(widths) == 1 and all(plot.buttonsHidden for plot in timeline._plots)
+
+
+def test_no_rows_hide_the_timeline_and_whole_site_shows_the_whole_recording(dashboard):
+    timeline = dashboard.timeline
+    timeline._plots[0].setXRange(timeline._t[10], timeline._t[20], padding=0)
+    dashboard.show_all()
+    shown = timeline._plots[0].viewRange()[0]
+    assert shown[0] <= timeline._t[0] and shown[1] >= timeline._t[-1]
+    dashboard.show_timeline_rows([])
+    assert timeline.rows == [] and dashboard.timeline_area.isHidden()

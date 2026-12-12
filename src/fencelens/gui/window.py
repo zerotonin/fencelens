@@ -33,6 +33,7 @@ from fencelens.constants import HELP_HOME_URL, HELP_SCHEME, LANGUAGES, PROJECT_S
 from fencelens.errors import FencelensError
 from fencelens.gui.dashboard.dashboard import Dashboard
 from fencelens.gui.dashboard.export import export_stem, export_view
+from fencelens.gui.dashboard.timeline import ROWS
 from fencelens.gui.help_panel import HelpPanel
 from fencelens.gui.import_wizard import ImportWizard
 from fencelens.gui.site_session import (
@@ -49,6 +50,8 @@ from fencelens.playback.view import SiteView
 
 WELCOME_KEY = "welcome"
 SITE_PICKER_KEY = "site_picker"
+TIMELINE_MENU_KEY = "menu.view.timeline"
+SETTINGS_HIDDEN_ROWS_KEY = "timeline/hidden"
 
 
 class MainWindow(QMainWindow):
@@ -143,7 +146,10 @@ class MainWindow(QMainWindow):
             self.dashboard.stop()
             self._stack.removeWidget(self.dashboard)
             self.dashboard.deleteLater()
-        self.dashboard = Dashboard(view, self._texts)
+        self.dashboard = Dashboard(view, self._texts, self._hidden_rows())
+        available = {row.key for row in self.dashboard.timeline.available}
+        for key, action in self._row_actions().items():
+            action.setEnabled(key in available)
         self._stack.addWidget(self.dashboard)
         self._stack.setCurrentWidget(self.dashboard)
         self._actions["menu.file.export"].setEnabled(True)
@@ -156,20 +162,16 @@ class MainWindow(QMainWindow):
             self.site_box.blockSignals(False)
 
     def _show_tiles(self) -> None:
-        """Draw cached tiles; download missing ones once the user agreed for this site."""
+        """Draw cached tiles and download the missing ones, saying where from."""
         board = self.dashboard
         if board is None or not self.session.is_background_on or self.project_path is None:
             return
         cached, missing = plan_tiles(board.view, board.map.extent)
         board.map.add_tiles(cached)
-        site = board.view.site.name
         if not missing:
             return
-        if not self.session.is_site_allowed(self.project_path, site):
-            values = {"site": site, "count": len(missing), "host": TILE_HOST}
-            if not self._ask("dashboard.tiles_consent", **values):
-                return
-            self.session.allow_site(self.project_path, site)
+        values = {"count": len(missing), "host": TILE_HOST}
+        self.statusBar().showMessage(self._texts.text("status.tiles_loading", **values))
         self.session.download_tiles(board.view, missing)
 
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802
@@ -201,6 +203,8 @@ class MainWindow(QMainWindow):
         """Draw tiles only on the view they were fetched for: their metres are its metres."""
         if self.dashboard is not None and self.dashboard.view is batch.view:
             self.dashboard.map.add_tiles(batch.tiles)
+            values = {"count": len(batch.tiles), "host": TILE_HOST}
+            self.statusBar().showMessage(self._texts.text("status.tiles_loaded", **values))
 
     def _on_tiles_failed(self, n_failed: int, n_total: int, reason: str) -> None:
         values = {"failed": n_failed, "total": n_total, "reason": reason}
@@ -255,6 +259,13 @@ class MainWindow(QMainWindow):
         tiles.setCheckable(True)
         tiles.setChecked(self.session.is_background_on)
         tiles.toggled.connect(self._on_background_toggled)
+        rows = self._add_menu(TIMELINE_MENU_KEY, menu)
+        hidden = self._hidden_rows()
+        for row in ROWS:
+            action = self._add_action(rows, f"{TIMELINE_MENU_KEY}.{row.key}", None)
+            action.setCheckable(True)
+            action.setChecked(row.key not in hidden)
+            action.toggled.connect(lambda _is_on: self._on_rows_chosen())
 
     def _build_settings_menu(self) -> None:
         settings = self._add_menu("menu.settings", self.menuBar())
@@ -318,9 +329,25 @@ class MainWindow(QMainWindow):
 
     def _on_background_toggled(self, is_on: bool) -> None:
         self.session.set_background(is_on)
+        if not is_on:
+            self.statusBar().clearMessage()
         if not is_on and self.dashboard is not None:
             self.dashboard.map.clear_tiles()
         self._show_tiles()
+
+    def _row_actions(self) -> dict[str, QAction]:
+        return {row.key: self._actions[f"{TIMELINE_MENU_KEY}.{row.key}"] for row in ROWS}
+
+    def _hidden_rows(self) -> list[str]:
+        value = self.session.settings.value(SETTINGS_HIDDEN_ROWS_KEY, [])
+        return [value] if isinstance(value, str) else list(value or [])
+
+    def _on_rows_chosen(self) -> None:
+        """Remember the timeline rows the user hid and redraw the timeline."""
+        hidden = [key for key, action in self._row_actions().items() if not action.isChecked()]
+        self.session.settings.setValue(SETTINGS_HIDDEN_ROWS_KEY, hidden)
+        if self.dashboard is not None:
+            self.dashboard.show_timeline_rows([row.key for row in ROWS if row.key not in hidden])
 
     def _ask(self, key: str, **values: object) -> bool:
         answer = QMessageBox.question(

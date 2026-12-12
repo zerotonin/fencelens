@@ -31,3 +31,9 @@ def test_no_toolbar_button_without_texts(dashboard):
     assert len(buttons) == len(dashboard.transport.actions_by_key)
     for action in buttons:
         assert action.toolTip(), action.text()
+
+
+def test_the_zone_sits_beside_the_clock_not_in_its_format(dashboard):
+    dashboard.set_step(5)
+    assert "t" not in dashboard.transport.clock.displayFormat()
+    assert dashboard.transport.zone_label.text()

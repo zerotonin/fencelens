@@ -31,6 +31,9 @@ SERIES_COLOURS = {
     "precipitation": WONG["blue"],
     "hp30": WONG["reddish_purple"],
     "position_share": WONG["bluish_green"],
+    # The colour of a position outside on the map.
+    "share_outside": WONG["vermilion"],
+    "distance_m": WONG["blue"],
 }
 BORDER_COLOUR = WONG["blue"]
 # Same colour as a position inside an exclusion zone.
@@ -59,7 +62,8 @@ EXCLUSION_ALPHA = 60
 HELD_ALPHA = 110
 BORDER_WIDTH = 2.5
 TRAIL_WIDTH = 1.2
-SERIES_WIDTH = 1.2
+# Qt draws 1 px lines on a fast path; 1.2 px doubled the timeline's paint time.
+SERIES_WIDTH = 1.0
 CURSOR_WIDTH = 2
 DOT_EDGE_WIDTH = 0.8
 RING_WIDTH = 3

@@ -35,6 +35,9 @@ def export_stem(chosen: Path) -> Path:
 def export_view(dashboard: Dashboard, stem: Path) -> list[Path]:
     """Write ``<stem>_map`` and ``<stem>_timeline`` (PNG, SVG, CSV); returns the files.
 
+    With every timeline plot hidden, the timeline is written as CSV only
+    (its pictures would be blank).
+
     Raises:
         OSError: If a file cannot be written (folder read-only, disk full).
     """
@@ -46,9 +49,12 @@ def export_view(dashboard: Dashboard, stem: Path) -> list[Path]:
     written = []
     for part, (widget, table) in parts.items():
         files = [stem.with_name(f"{stem.name}_{part}{suffix}") for suffix in EXPORT_SUFFIXES]
-        save_png(widget, files[0])
-        save_svg(widget, files[1])
-        table.to_csv(files[2], index=part == "timeline", encoding="utf-8")
+        if part == "timeline" and not dashboard.timeline.rows:
+            files = files[2:]
+        else:
+            save_png(widget, files[0])
+            save_svg(widget, files[1])
+        table.to_csv(files[-1], index=part == "timeline", encoding="utf-8")
         for path in files:
             if not path.is_file():
                 raise OSError(f"{path.name} could not be written to {path.parent}")

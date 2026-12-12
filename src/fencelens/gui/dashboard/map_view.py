@@ -51,6 +51,7 @@ class HerdMap(pg.PlotWidget):
         self.hideAxis("left")
         self.hideAxis("bottom")
         self.setMenuEnabled(False)
+        self.hideButtons()
         self._brushes = {code: pg.mkBrush(colour) for code, colour in style.PLACE_COLOURS.items()}
         self._held = {
             code: pg.mkBrush(with_alpha(colour, style.HELD_ALPHA))

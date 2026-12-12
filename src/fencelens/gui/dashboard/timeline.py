@@ -2,19 +2,25 @@
 # ║  fencelens — gui.dashboard.timeline                              ║
 # ║  « the whole recording at a glance »                             ║
 # ╠══════════════════════════════════════════════════════════════════╣
-# ║  Hourly cues, positions, weather and Hp30,                       ║
-# ║  shaded where the data is unsure.                                ║
+# ║  Hourly cues, positions, share outside,                          ║
+# ║  distance walked, weather and Hp30, shaded                       ║
+# ║  where the data is unsure; plots chosen.                         ║
 # ╚══════════════════════════════════════════════════════════════════╝
 """The whole site on one time axis, with a cursor at the current step.
 
+Per local hour: herd cues, share of expected positions, share of positions
+outside, metres walked per animal, weather and the highest Hp30.
+
 Adapted from DaVaSus ``vf.dashboard.qt_timeline``. Rows without data
-(no weather, no space weather) are left out. Shading marks times when the
+(no weather, no space weather) are left out, and the user can hide the
+others. Shading marks times when the
 fence is not known for sure, GNSS precision is reduced and no animal sent
 a position.
 """
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from dataclasses import dataclass
 
 import numpy as np
@@ -34,23 +40,34 @@ from fencelens.playback.series import (
 )
 from fencelens.playback.view import SiteView
 
-PLOT_HEIGHT_PX = 55
+PLOT_HEIGHT_PX = 90
+LEFT_AXIS_PX = 64
+X_PADDING = 0.01
 LEGEND_TEXT_SIZE = "8pt"
 NANOSECONDS = 1e9
-POSITION_SHARE_TOP = 1.05
+# A share's axis runs a little past 1 so a full hour stays visible.
+SHARE_TOP = 1.05
 
 
 @dataclass(frozen=True)
 class Row:
-    """One plot of the timeline: its text key and the series it draws."""
+    """One plot of the timeline: its text key, the series it draws and, for shares,
+    a fixed top of the y axis (None: fit the data)."""
 
     key: str
     series: tuple[tuple[str, str], ...]
+    y_top: float | None = None
 
 
 ROWS = (
     Row("cues", tuple((kind.value, style.CUE_COLOURS[kind]) for kind in CueKind)),
-    Row("positions", (("position_share", style.SERIES_COLOURS["position_share"]),)),
+    Row(
+        "positions",
+        (("position_share", style.SERIES_COLOURS["position_share"]),),
+        SHARE_TOP,
+    ),
+    Row("outside", (("share_outside", style.SERIES_COLOURS["share_outside"]),)),
+    Row("distance", (("distance_m", style.SERIES_COLOURS["distance_m"]),)),
     Row(
         "weather",
         (("air_temp", style.SERIES_COLOURS["air_temp"]), ("thi", style.SERIES_COLOURS["thi"])),
@@ -94,35 +111,29 @@ def format_tick(time: pd.Timestamp, pattern: str) -> str:
 
 
 class Timeline(pg.GraphicsLayoutWidget):
-    """Herd cues, share of positions, weather and Hp30 per bin; click to jump."""
+    """Herd cues, share of positions, weather and Hp30 per bin; click to jump.
+
+    The user chooses which rows to show; rows are rebuilt rather than hidden,
+    because pyqtgraph stops passing the time range through a hidden plot.
+    """
 
     time_selected = Signal(float)
 
-    def __init__(self, view: SiteView, texts: TextCatalog) -> None:
+    def __init__(self, view: SiteView, texts: TextCatalog, hidden: Collection[str] = ()) -> None:
         super().__init__()
         self.setBackground(style.BACKGROUND_COLOUR)
         self.view = view
+        self._texts = texts
         self._series = build_timeline_series(view, TIMELINE_BIN)
         self._t = to_epoch_s(self._series.index)
+        self._cursor_s = float(self._t[0])
+        self.available = [row for row in ROWS if self._has_data(row)]
+        self.rows: list[Row] = []
+        self._plots: list[pg.PlotItem] = []
         self._cursors: list[pg.InfiniteLine] = []
         self._curves: dict[str, pg.PlotDataItem] = {}
-        self.rows = [row for row in ROWS if self._has_data(row)]
-        self._plots = [self._add_plot(n, row) for n, row in enumerate(self.rows)]
-        for plot in self._plots[1:]:
-            plot.setXLink(self._plots[0])
-        for plot in self._plots[:-1]:
-            plot.getAxis("bottom").setStyle(showValues=False)
-        if "space_weather" in self.row_keys:
-            self._plots[self.row_keys.index("space_weather")].addItem(
-                pg.InfiniteLine(
-                    HP30_STORM_THRESHOLD, angle=0, pen=pg.mkPen(style.INK_COLOUR, style=Qt.DotLine)
-                )
-            )
-        self._add_shading()
-        self._plots[0].setXRange(self._t[0], self._t[-1], padding=0.01)
         self.scene().sigMouseClicked.connect(self._on_click)
-        self.setMinimumHeight(len(self._plots) * PLOT_HEIGHT_PX)
-        self.set_texts(texts)
+        self.show_rows([row.key for row in self.available if row.key not in hidden])
 
     @property
     def row_keys(self) -> list[str]:
@@ -132,7 +143,34 @@ class Timeline(pg.GraphicsLayoutWidget):
     def series(self) -> pd.DataFrame:
         return self._series
 
+    def show_rows(self, keys: Collection[str]) -> None:
+        """Draw the rows in ``keys`` that have data, keeping the time range shown."""
+        x_range = self._plots[0].viewRange()[0] if self._plots else None
+        self.clear()
+        self._cursors.clear()
+        self._curves.clear()
+        self.rows = [row for row in self.available if row.key in keys]
+        self._plots = [self._add_plot(n, row) for n, row in enumerate(self.rows)]
+        for plot in self._plots[1:]:
+            plot.setXLink(self._plots[0])
+        for plot in self._plots[:-1]:
+            plot.getAxis("bottom").setStyle(showValues=False)
+        self._add_shading()
+        if x_range is None:
+            self.show_whole_recording()
+        elif self._plots:
+            self._plots[0].setXRange(*x_range, padding=0)
+        self.setMinimumHeight(len(self._plots) * PLOT_HEIGHT_PX)
+        self.set_texts(self._texts)
+
+    def show_whole_recording(self) -> None:
+        if self._plots:
+            self._plots[0].setXRange(self._t[0], self._t[-1], padding=X_PADDING)
+
     def set_texts(self, texts: TextCatalog) -> None:
+        self._texts = texts
+        if not self._plots:
+            return
         zone = self.view.site.time_zone
         self._plots[-1].setLabel("bottom", texts.text("dashboard.timeline.time_axis", zone=zone))
         for plot, row in zip(self._plots, self.rows, strict=True):
@@ -142,9 +180,10 @@ class Timeline(pg.GraphicsLayoutWidget):
                 plot.legend.addItem(self._curves[column], texts.text(f"dashboard.series.{column}"))
 
     def set_cursor(self, time: pd.Timestamp) -> None:
+        self._cursor_s = time.timestamp()
         for cursor in self._cursors:
             cursor.blockSignals(True)
-            cursor.setValue(time.timestamp())
+            cursor.setValue(self._cursor_s)
             cursor.blockSignals(False)
 
     def _has_data(self, row: Row) -> bool:
@@ -155,10 +194,16 @@ class Timeline(pg.GraphicsLayoutWidget):
         plot = self.addPlot(row=n, col=0, axisItems={"bottom": SiteTimeAxis(self.view)})
         plot.setMinimumHeight(PLOT_HEIGHT_PX)
         plot.setMenuEnabled(False)
+        plot.hideButtons()
         plot.setMouseEnabled(x=True, y=False)
+        # One width for every left axis, so the plots and their cursors line up.
+        plot.getAxis("left").setWidth(LEFT_AXIS_PX)
         plot.getAxis("left").enableAutoSIPrefix(False)
-        if row.key == "positions":
-            plot.setYRange(0, POSITION_SHARE_TOP)
+        if row.y_top is not None:
+            plot.setYRange(0, row.y_top)
+        if row.key == "space_weather":
+            line = pg.mkPen(style.INK_COLOUR, style=Qt.DotLine)
+            plot.addItem(pg.InfiniteLine(HP30_STORM_THRESHOLD, angle=0, pen=line))
         legend = plot.addLegend(offset=(5, 0), labelTextColor=style.INK_COLOUR, colCount=4)
         legend.setLabelTextSize(LEGEND_TEXT_SIZE)
         legend.setBrush(pg.mkBrush(style.LEGEND_BACKGROUND))
@@ -167,13 +212,18 @@ class Timeline(pg.GraphicsLayoutWidget):
             self._curves[column] = plot.plot(
                 self._t, values, pen=pg.mkPen(colour, width=style.SERIES_WIDTH), connect="finite"
             )
+        plot.addItem(self._add_cursor())
+        return plot
+
+    def _add_cursor(self) -> pg.InfiniteLine:
         cursor = pg.InfiniteLine(
-            self._t[0], movable=True, pen=pg.mkPen(style.CURSOR_COLOUR, width=style.CURSOR_WIDTH)
+            self._cursor_s,
+            movable=True,
+            pen=pg.mkPen(style.CURSOR_COLOUR, width=style.CURSOR_WIDTH),
         )
         cursor.sigDragged.connect(lambda line: self.time_selected.emit(float(line.value())))
-        plot.addItem(cursor)
         self._cursors.append(cursor)
-        return plot
+        return cursor
 
     def _add_shading(self) -> None:
         uncertain = find_uncertain_periods(self.view)
@@ -195,12 +245,15 @@ class Timeline(pg.GraphicsLayoutWidget):
                         pen=pg.mkPen(None),
                     )
                     region.setZValue(style.SHADE_Z)
-                    plot.addItem(region)
+                    # Shading never changes the y range; bounds of ~200 regions per
+                    # paint cost a tenth of a playback step.
+                    plot.addItem(region, ignoreBounds=True)
 
     def _on_click(self, event: object) -> None:
         if event.button() != Qt.MouseButton.LeftButton:
             return
         for plot in self._plots:
-            if plot.sceneBoundingRect().contains(event.scenePos()):
+            # The data area only: a click on the axis or its labels is not a time.
+            if plot.vb.sceneBoundingRect().contains(event.scenePos()):
                 self.time_selected.emit(float(plot.vb.mapSceneToView(event.scenePos()).x()))
                 return

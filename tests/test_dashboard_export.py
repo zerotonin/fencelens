@@ -26,6 +26,17 @@ def test_export_writes_pictures_and_tables(dashboard, tmp_path):
     assert "<text" in (tmp_path / "out" / "view_map.svg").read_text(encoding="utf-8")
 
 
+def test_without_timeline_plots_the_timeline_is_a_table_only(dashboard, tmp_path):
+    dashboard.show_timeline_rows([])
+    files = export_view(dashboard, tmp_path / "view")
+    assert sorted(path.name for path in files) == [
+        "view_map.csv",
+        "view_map.png",
+        "view_map.svg",
+        "view_timeline.csv",
+    ]
+
+
 def test_dots_in_the_name_are_kept():
     assert export_stem(Path("trial_2026.12.01")) == Path("trial_2026.12.01")
     assert export_stem(Path("trial_2026.12.01.png")) == Path("trial_2026.12.01")

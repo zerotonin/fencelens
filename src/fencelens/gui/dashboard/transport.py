@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDateTimeEdit,
+    QLabel,
     QSlider,
     QStyle,
     QToolBar,
@@ -34,6 +35,8 @@ from fencelens.i18n import TextCatalog
 from fencelens.playback.view import SiteView
 
 MILLISECONDS = 1000
+# Qt's format for a time zone abbreviation (CEST, CET).
+ZONE_FORMAT = "t"
 
 ACTIONS = {
     "play": (QStyle.StandardPixmap.SP_MediaPlay, "Space"),
@@ -70,10 +73,15 @@ class TransportBar(QToolBar):
         self.labels.setChecked(True)
         self.addWidget(self.follow)
         self.addWidget(self.labels)
+        self._zone = QTimeZone(view.site.time_zone.encode())
         self.clock = QDateTimeEdit()
-        self.clock.setTimeZone(QTimeZone(view.site.time_zone.encode()))
+        self.clock.setTimeZone(self._zone)
         self.clock.dateTimeChanged.connect(self.time_chosen.emit)
         self.addWidget(self.clock)
+        # The zone abbreviation sits beside the clock: in the clock's own format
+        # ("t") Qt needs about 7 ms per update, a fifth of a playback step.
+        self.zone_label = QLabel()
+        self.addWidget(self.zone_label)
         self.slider = QSlider(Qt.Orientation.Horizontal)
         self.slider.setRange(0, max(0, view.n_steps - 1))
         self.slider.valueChanged.connect(self.step_chosen.emit)
@@ -93,6 +101,8 @@ class TransportBar(QToolBar):
             widget.blockSignals(True)
         self.slider.setValue(k)
         self.clock.setDateTime(time)
+        local = time.toTimeZone(self._zone)
+        self.zone_label.setText(self.clock.locale().toString(local, ZONE_FORMAT))
         for widget in (self.slider, self.clock):
             widget.blockSignals(False)
 
@@ -103,6 +113,7 @@ class TransportBar(QToolBar):
             "speed": self.speed,
             "trail": self.trail,
             "clock": self.clock,
+            "zone": self.zone_label,
             "slider": self.slider,
         }
         for key, widget in widgets.items():
