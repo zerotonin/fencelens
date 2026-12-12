@@ -90,6 +90,21 @@
    :members:
 ```
 
+## Playback
+
+```{eval-rst}
+.. automodule:: fencelens.playback.view
+   :members:
+.. automodule:: fencelens.playback.load
+   :members:
+.. automodule:: fencelens.playback.series
+   :members:
+.. automodule:: fencelens.playback.rows
+   :members:
+.. automodule:: fencelens.playback.tiles
+   :members:
+```
+
 ## Vendors
 
 Each module docstring lists the quirks of its format.

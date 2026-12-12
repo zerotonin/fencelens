@@ -11,8 +11,10 @@ data from different vendors, together with weather and space weather.
 The interface runs in English and German.
 
 **Status:** pre-alpha. Data import from Monil, from eShepherd files merged
-by ATB and from any CSV through a column mapping works on the command line;
-the import wizard and the dashboard follow.
+by ATB and from any CSV through a column mapping works in the import wizard
+and on the command line. The dashboard plays a site back: the herd on the
+map against the fence active at each moment, panels for time, fence,
+animal, weather and space weather, and the whole recording as a timeline.
 
 Documentation, including the developer guide for adding a vendor:
 <https://zerotonin.github.io/fencelens/>
@@ -24,6 +26,19 @@ conda env create -f environment.yml
 conda activate fencelens
 fencelens
 ```
+
+## The desktop app
+
+```bash
+fencelens
+```
+
+*File → Import data…* imports the export files of one site into a project
+file and derives its measures; *File → Open project…* opens a project and
+plays its sites back. A map background from OpenStreetMap is opt-in
+(*View* menu): downloading tiles tells the tile server where the site is,
+so fencelens asks first. Every control has a tooltip, Shift+F1 explains
+it, F1 opens the help.
 
 ## Import data
 

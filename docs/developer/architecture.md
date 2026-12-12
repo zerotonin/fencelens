@@ -3,6 +3,8 @@
 ```text
 gui | cli          front ends: show and ask, never parse vendor files
    ↓
+playback           a site on time steps × animals, series and panel rows (no Qt)
+   ↓
 measures           daily table per animal, weather per variable, derive pipeline
    ↓
 fences             timeline of the active fence, positions inside/outside, escapes
@@ -21,8 +23,9 @@ packages.
 Import contracts (checked by `lint-imports` in every CI run):
 
 - Only `fencelens.gui` imports Qt or the GUI.
-- Front ends use measures, measures use fences, fences use importers and
-  weather, all use the model; never upwards.
+- Front ends use playback, playback uses measures, measures use fences,
+  fences use importers and weather, all use the model; never upwards.
+- Only `fencelens.gui` imports pyqtgraph.
 - Vendor modules in `fencelens.importers.vendors` never import each other.
 - Vendor modules do not import the clean-up or the pipeline; they return a
   bundle and stop there.
@@ -108,3 +111,17 @@ was. Days are stored as local dates
 (`YYYY-MM-DD`), times in UTC like everywhere else. Thresholds (sync
 overlap, ambiguity, silence, escape depth, storm Hp30) live in
 {py:mod}`fencelens.constants`.
+
+## Playback
+
+`playback.view.build_site_view` turns a site's inputs and stored derived
+tables into arrays indexed [time step, animal]: local metres, place and
+depth against the fence version active at each position's time, cues per
+kind and their running totals, the last step with a position (for holding
+an animal on the map), hourly weather and held space weather.
+`playback.series` and `playback.rows` compute everything the dashboard
+shows from these arrays, so the numbers on screen are tested without Qt;
+the widgets in `gui.dashboard` only draw them. Loading runs on Qt's thread
+pool (`gui.worker`); each job opens the project file itself, because a
+SQLite connection belongs to the thread that opened it.
+

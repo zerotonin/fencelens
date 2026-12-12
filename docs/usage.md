@@ -1,3 +1,34 @@
+# The dashboard
+
+Start the desktop app with `fencelens`. *File → Import data…* opens the
+import wizard (project file, site, files, run); *File → Open project…*
+opens a project, and the site picker chooses which site to play back.
+
+- **Playback:** Space plays and pauses, the arrow keys step, Ctrl+arrows
+  jump to the previous or next cue. One time step is the site's usual fix
+  interval; an animal stays on the map at its last position for up to
+  30 minutes, drawn faded.
+- **Map:** dots coloured by place against the fence active then (inside,
+  outside, exclusion zone, fence not known); the active fence version is
+  drawn and switches during playback. The first view covers the central
+  98 % of positions, so collars switched on far away do not zoom it out.
+- **Panels:** time (local and UTC), fence period, selected animal, herd
+  table, weather and space weather; panels without data are hidden.
+- **Timeline:** hourly cues, share of expected positions, temperature and
+  THI, Hp30, on the site's local time axis; shaded where the fence is
+  unsure, GNSS is degraded or every collar is silent.
+- **Export:** *File → Export view…* writes the map and the timeline as PNG
+  and SVG (text editable), with CSV tables of the herd at the current time
+  and of the hourly series.
+- **Map background:** opt-in under *View*, and asked again for each site
+  before its first download (the request reveals the site's location and
+  your IP address to the tile server); at most 64 OpenStreetMap tiles per
+  site (coarser zoom for large sites), kept in the user cache, credited on
+  the map.
+- **Import wizard:** starting the run is final (no Back, Cancel waits). A
+  failed import adds nothing; if only deriving fails, the site is kept and
+  the dashboard offers to derive it again.
+
 # Importing data
 
 fencelens keeps a study in one *project file* (`*.fencelens`), with one
