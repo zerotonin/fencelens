@@ -15,16 +15,18 @@ opens a project, and the site picker chooses which site to play back.
 - **Panels:** time (local and UTC), fence period, selected animal, herd
   table, weather and space weather; panels without data are hidden.
 - **Timeline:** hourly cues, share of expected positions, temperature and
-  THI, Hp30, on the site's local time axis; shaded where the fence is
-  unsure, GNSS is degraded or every collar is silent.
+  THI, Hp30, share of positions outside and distance walked per animal, on
+  the site's local time axis; shaded where the fence is
+  unsure, GNSS is degraded or every collar is silent. Click a plot to jump
+  there; choose the plots under *View → Timeline plots*.
 - **Export:** *File → Export view…* writes the map and the timeline as PNG
   and SVG (text editable), with CSV tables of the herd at the current time
   and of the hourly series.
-- **Map background:** opt-in under *View*, and asked again for each site
-  before its first download (the request reveals the site's location and
-  your IP address to the tile server); at most 64 OpenStreetMap tiles per
-  site (coarser zoom for large sites), kept in the user cache, credited on
-  the map.
+- **Map background:** on by default, switch it off under *View*. A
+  download reveals the site's location and your IP address to the tile
+  server, and the status bar says so each time; at most 64 OpenStreetMap
+  tiles per site (coarser zoom for large sites), kept in the user cache,
+  credited on the map.
 - **Import wizard:** starting the run is final (no Back, Cancel waits). A
   failed import adds nothing; if only deriving fails, the site is kept and
   the dashboard offers to derive it again.
