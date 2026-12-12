@@ -33,7 +33,7 @@ def main() -> int:
 def build_main_window(app: QApplication, settings: QSettings) -> MainWindow:
     """Create the window in the starting language and wire up the language menu."""
     session = LanguageSession(app, settings)
-    window = MainWindow(session.load(session.initial_language()), HelpCatalog())
+    window = MainWindow(session.load(session.initial_language()), HelpCatalog(), settings)
     window.language_requested.connect(lambda code: window.set_texts(session.choose(code)))
     return window
 

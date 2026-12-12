@@ -18,6 +18,25 @@ tip = "Start area; shows your project once one is open."
 more = "This area will show the dashboard of the open project. Until then, the Help menu and Shift+F1 explain every part of the window."
 help = "help://index"
 
+[site_picker]
+label = "Site: "
+tip = "Choose which site of the project the dashboard shows."
+more = "Lists the sites of the open project. Choosing one loads it into the dashboard; this takes a few seconds for large sites."
+help = "help://dashboard#opening"
+
+[status]
+loading = "Loading site {site}…"
+read = "Reading files…"
+check = "Checking…"
+write_fixes = "Writing positions…"
+write_cue_events = "Writing cue events…"
+write_fences = "Writing fences…"
+derive = "Deriving fence timeline and daily measures…"
+load = "Preparing the playback…"
+exported = "{count} files written to {folder}"
+export_failed = "The view could not be exported: {reason}. Choose another folder or free some disk space."
+tiles_failed = "{failed} of {total} map tiles could not be downloaded ({reason}); the map shows the rest. Check the internet connection and switch the background off and on again."
+
 [help_panel]
 label = "Help"
 tip = "Help pages; links are clickable."
@@ -45,11 +64,38 @@ help = "help://index#using-help"
 [menu.file]
 title = "&File"
 
+[menu.file.open]
+label = "&Open project…"
+tip = "Open a fencelens project file and show its first site."
+more = "Opens a project file (.fencelens). Its sites appear in the site picker; the first one is shown in the dashboard. If a site's measures have not been derived yet, fencelens asks before deriving them."
+help = "help://dashboard#opening"
+
+[menu.file.import]
+label = "&Import data…"
+tip = "Import the export files of one site into a project, step by step."
+more = "Opens the import wizard: choose or name a project file, name the site, add its export files and run the import. The wizard derives the site's measures afterwards and shows both reports."
+help = "help://import"
+
+[menu.file.export]
+label = "&Export view…"
+tip = "Save the map and the timeline as PNG and SVG, with the data as CSV."
+more = "Writes six files next to the name you choose: the map and the timeline as PNG and SVG pictures, the herd at the current time and the timeline series as CSV tables. Positions in the CSV are in degrees."
+help = "help://dashboard#export"
+
 [menu.file.quit]
 label = "&Quit"
 tip = "Close fencelens."
 more = "Closes the window. fencelens never changes your data, so there is nothing to save."
 help = "help://index"
+
+[menu.view]
+title = "&View"
+
+[menu.view.tiles]
+label = "Map background from &OpenStreetMap"
+tip = "Show OpenStreetMap tiles under the map; asks for each site before anything is downloaded."
+more = "Draws OpenStreetMap tiles under the positions. Downloading tiles tells the OpenStreetMap server where a site lies, so fencelens asks for each site before its first download. Downloaded tiles are kept on this computer and used without asking again. Switching the background off removes it from the map; nothing is downloaded while it is off."
+help = "help://dashboard#background"
 
 [menu.settings]
 title = "&Settings"
@@ -200,3 +246,296 @@ fences_without_polygon = "{name!r}, events: {events}"
 fence_versions_without_border = "{name!r}, saved {version_at}"
 contradicted_fence_periods = "{name!r}: {start_at} to {end_at}, {percent} % inside"
 missing_weather = "{variable}"
+
+[dashboard]
+ask_derive = "The measures of site {site} have not been derived yet. Derive them now? This works out the fence timeline, escape episodes and daily measures and stores them in the project file; it can take a minute for large sites."
+of = "{n} of {total}"
+speed_item = "{minutes} min/s"
+clock_format = "yyyy-MM-dd HH:mm t"
+no_weather = "no weather for this site"
+tiles_consent = "To draw the map background of site {site}, fencelens downloads {count} OpenStreetMap tiles covering the site and its surroundings from {host}. Like any web request, this sends your computer's IP address, and the tile numbers tell that server where the site lies; the program name and version are sent too, nothing else. Downloaded tiles stay on this computer.\n\nDownload the map tiles for {site}?"
+no_space_weather = "no space weather in this project"
+
+[dashboard.play]
+label = "Play"
+tip = "Play or pause (Space)."
+more = "Plays the site forward at the chosen speed. Press again (or Space) to pause."
+help = "help://dashboard#playback"
+
+[dashboard.step_back]
+label = "Step back"
+tip = "One time step back (Left arrow)."
+more = "Moves one time step back. A time step is the usual interval between positions of the site, for example 1 or 2 minutes."
+help = "help://dashboard#playback"
+
+[dashboard.step_forward]
+label = "Step forward"
+tip = "One time step forward (Right arrow)."
+more = "Moves one time step forward. A time step is the usual interval between positions of the site, for example 1 or 2 minutes."
+help = "help://dashboard#playback"
+
+[dashboard.previous_cue]
+label = "Previous cue"
+tip = "Jump to the previous cue of any animal (Ctrl+Left)."
+more = "Jumps back to the last time step before now in which any animal received a sound cue, a pulse or an escape event."
+help = "help://dashboard#playback"
+
+[dashboard.next_cue]
+label = "Next cue"
+tip = "Jump to the next cue of any animal (Ctrl+Right)."
+more = "Jumps forward to the next time step in which any animal received a sound cue, a pulse or an escape event."
+help = "help://dashboard#playback"
+
+[dashboard.show_all]
+label = "Whole site"
+tip = "Show the whole site on the map (Home)."
+more = "Zooms the map out to every place any animal was seen. Scroll to zoom and drag to move the map."
+help = "help://dashboard#map"
+
+[dashboard.speed]
+label = "Speed"
+tip = "How fast playback runs, in site minutes per second."
+more = "Playback moves this many minutes of the site per second of your time. Fast speeds skip time steps on the map, but the panels always show the current time step."
+help = "help://dashboard#playback"
+
+[dashboard.trail]
+label = "Trail"
+tip = "How many minutes of past positions are drawn behind each animal."
+more = "Draws each animal's path over the chosen number of minutes as a thin line. 0 min draws no trail."
+help = "help://dashboard#map"
+
+[dashboard.follow]
+label = "Follow herd"
+tip = "Keep the herd in the middle of the map."
+more = "Moves the map with the herd's centre (the mean of all positions) during playback."
+help = "help://dashboard#map"
+
+[dashboard.labels]
+label = "Names"
+tip = "Show the animals' names on the map."
+more = "Writes each animal's name next to its position."
+help = "help://dashboard#map"
+
+[dashboard.clock]
+label = "Time"
+tip = "Current time in the site's local time; type a time to jump there."
+more = "Shows the current time step in the site's local time zone (with its abbreviation, e.g. CEST). Type a date and time to jump there."
+help = "help://dashboard#playback"
+
+[dashboard.slider]
+label = "Position in time"
+tip = "Drag to move through the whole recording."
+more = "The slider spans the site from its first to its last position. Drag it to move quickly; use the arrow keys for single steps."
+help = "help://dashboard#playback"
+
+[dashboard.panel.time]
+label = "Time and herd"
+tip = "The current time and how many animals sent a position."
+more = "Local time and UTC of the current time step, the study day, how many animals sent a position in this step and how many are shown (including positions held for up to 30 minutes), the mean distance of those shown to the herd centre, and whether GNSS precision was reduced by a geomagnetic storm."
+help = "help://dashboard#panels"
+
+[dashboard.panel.fence]
+label = "Fence"
+tip = "Which fence was active, and how sure that is."
+more = "The fence period of the current time step: clear (one fence named by the collar events), switching (the herd moved from one fence to another) or unknown. Shows the period's start and end in local time."
+help = "help://measures/fence_timeline"
+
+[dashboard.panel.animal]
+label = "Selected animal"
+tip = "The animal you clicked on the map or in the table."
+more = "Where the selected animal is against the active fence, how deep in a forbidden area, its distance to the herd centre, and its cues today (since local midnight) and so far."
+help = "help://dashboard#panels"
+
+[dashboard.panel.herd]
+label = "Herd"
+tip = "All animals at the current time; click a row to select an animal."
+more = "One row per animal with its place, depth and today's cues. Click a column header to sort, click a row to select the animal."
+help = "help://dashboard#panels"
+
+[dashboard.panel.weather]
+label = "Weather"
+tip = "Weather of the current local hour (primary source first)."
+more = "Hourly weather of the site: each variable from the primary source, filled from the other sources where it has none. THI is the temperature-humidity index (NRC 1971); the adjusted THI takes wind and radiation into account (Mader 2006)."
+help = "help://weather/files"
+
+[dashboard.panel.space_weather]
+label = "Space weather"
+tip = "Geomagnetic activity; high Hp30 reduces GNSS precision."
+more = "Hp30, ap30 and Kp of the current time. From Hp30 6 on, GNSS positions are less precise; such times are shaded in the timeline."
+help = "help://weather/space_weather"
+
+[dashboard.column]
+fix_age = "Age (min)"
+animal = "Animal"
+place = "Place"
+depth = "Depth (m)"
+distance_to_centroid = "To centre (m)"
+sound = "Sound today"
+pulse = "Pulses today"
+success = "Success today"
+
+[dashboard.row]
+fix_age = "Position age"
+local_time = "Local time"
+utc_time = "UTC"
+study_day = "Study day"
+positions = "Positions this step"
+shown = "Shown on the map"
+mean_distance = "Mean distance to centre"
+gnss = "GNSS precision"
+fence_status = "Fence status"
+fence_name = "Fence"
+period_start = "Period start"
+period_end = "Period end"
+period_events = "Collar events in period"
+weather_status = "Status"
+weather_hour = "Hour"
+air_temp = "Air temperature"
+rel_humidity = "Relative humidity"
+thi = "THI (NRC 1971)"
+thi_adjusted = "THI adjusted (Mader 2006)"
+precipitation = "Precipitation"
+wind_speed = "Wind"
+shortwave_radiation = "Solar radiation"
+pressure = "Air pressure"
+hp30 = "Hp30"
+ap30 = "ap30"
+kp = "Kp"
+animal = "Animal"
+collar = "Collar"
+place = "Place"
+depth = "Depth"
+distance_to_centroid = "Distance to centre"
+cues_today = "Sound cues / pulses today"
+success_today = "Success ratio today"
+cues_so_far = "Sound cues / pulses so far"
+success_so_far = "Success ratio so far"
+escapes_today = "Escape events today"
+
+[dashboard.status]
+before = "before the first fence"
+clear = "clear"
+switching = "switching"
+unknown = "unknown"
+
+[dashboard.gnss]
+unknown = "unknown (no space weather)"
+normal = "normal"
+reduced = "reduced (Hp30 ≥ {threshold})"
+
+[dashboard.place]
+no_fix = "no position"
+no_fence = "fence not known"
+inside = "inside"
+outside = "outside"
+excluded = "in exclusion zone"
+
+[dashboard.herd_map]
+label = "Map"
+tip = "The herd at the chosen time; click a dot to select the animal."
+more = "Each dot is an animal at its last position, coloured by where it was against the fence active then. Faded dots are positions held from an earlier step. Drag to move the map, scroll to zoom."
+help = "help://dashboard#map"
+
+[dashboard.timeline_plot]
+label = "Timeline"
+tip = "The whole recording per hour; click to jump to a time."
+more = "Herd cues, the share of animals with a position, weather and Hp30 per hour, in the site's local time. Shaded stretches: fence not known (yellow), geomagnetic storm (purple), no positions at all (grey)."
+help = "help://dashboard#timeline"
+
+[dashboard.map]
+held = "position up to {minutes} min old"
+selected = "selected animal"
+centroid = "herd centre"
+border = "fence border"
+exclusion = "exclusion zone"
+
+[dashboard.timeline]
+time_axis = "local time ({zone})"
+cues = "cues/h"
+positions = "positions"
+weather = "°C, THI"
+space_weather = "Hp30"
+
+[dashboard.series]
+sound = "sound cues"
+pulse = "pulses"
+escape = "escape events"
+position_share = "share of expected positions"
+air_temp = "air temperature"
+thi = "THI"
+hp30 = "Hp30 (max per hour)"
+
+[wizard]
+title = "Import data"
+site_taken = "The project already has a site called {site}. Choose another name."
+no_files = "Add the export files of one site."
+uses_mapping = "The files will be read with the column mapping {mapping}."
+not_recognised = "These files cannot be imported: {reason}. For CSV files of another layout, choose a column mapping."
+recognised = "Recognised as {importer} export."
+done = "Import finished. Finish opens the site."
+done_not_derived = "The site is imported, but its measures could not be derived (see below). Finish opens the project; fencelens offers to derive the site again when you choose it."
+derive_failed = "Site {site} is stored, but deriving its measures failed: {reason}"
+failed = "The import failed; nothing was added to the project. Close the wizard and start it again with other files or another site."
+start = "&Import"
+project_missing = "Type the name of a project file, or choose one with Browse."
+folder_missing = "The folder {folder} does not exist. Choose a project file in an existing folder."
+
+[wizard.project]
+label = "Project file"
+tip = "Choose an existing project or type the name of a new one."
+more = "A project file (.fencelens) holds the data of one study, with one or more sites. A new file is created when the import succeeds."
+help = "help://import#project"
+
+[wizard.site]
+label = "Site"
+tip = "Name the site and give its local time zone."
+more = "The site name must be unique in the project. The time zone decides local days and the local times shown everywhere; stored times are always UTC."
+help = "help://import#site"
+
+[wizard.files]
+label = "Files"
+tip = "Add the export files of the site; fencelens recognises the format."
+more = "Add all export files of one site at once. fencelens recognises the supported vendors by their columns. For CSV files of any other layout, choose a column mapping (JSON)."
+help = "help://import#files"
+
+[wizard.run]
+label = "Import"
+tip = "Imports the files, then derives the site's measures."
+more = "Reads and checks the files, writes the site into the project file and derives the fence timeline and daily measures. The reports list everything that was removed or needs a look."
+help = "help://import#run"
+
+[wizard.browse]
+label = "Browse…"
+tip = "Choose the project file in a file dialog."
+more = "Pick an existing project file or type a new name in the dialog."
+help = "help://import#project"
+
+[wizard.site_name]
+label = "Site name"
+tip = "A short name for the site, unique in the project."
+more = "Used in the site picker, the reports and the names of exported files."
+help = "help://import#site"
+
+[wizard.time_zone]
+label = "Time zone"
+tip = "The site's local time zone, e.g. Europe/Berlin."
+more = "Days, local times in the dashboard and in reports follow this time zone, including the clock changes."
+help = "help://import#site"
+
+[wizard.add_files]
+label = "Add files…"
+tip = "Add export files of the site."
+more = "Choose one or more export files. You can add files several times; each file is listed once."
+help = "help://import#files"
+
+[wizard.clear_files]
+label = "Clear"
+tip = "Remove all files and the column mapping from the list."
+more = "Empties the list so you can start again."
+help = "help://import#files"
+
+[wizard.mapping]
+label = "Column mapping…"
+tip = "For CSV files of another layout: choose a column mapping (JSON)."
+more = "A column mapping says which column holds the time, the animal, the position and the cues. It is only needed for CSV files that no vendor importer recognises."
+help = "help://vendors/generic_csv"

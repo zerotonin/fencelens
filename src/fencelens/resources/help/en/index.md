@@ -1,11 +1,17 @@
 # fencelens help
 
 fencelens imports virtual-fencing collar data, checks it and shows it in a
-dashboard. This version contains the program frame: menus, the language
-switch and this help. Data can already be imported on the command line
-(`fencelens-import`), weather and space weather too (`fencelens-weather`,
-`fencelens-spaceweather`), and daily measures derived (`fencelens-derive`);
-the import wizard and the dashboard follow.
+dashboard. Import a site with *File → Import data…* ([import
+wizard](import.md)) and play it back in the [dashboard](dashboard.md).
+Weather and space weather are added on the command line
+(`fencelens-weather`, `fencelens-spaceweather`); every step also has a
+command-line tool for batch work (`fencelens-import`, `fencelens-derive`).
+
+## Dashboard {#dashboard}
+
+The [dashboard](dashboard.md) shows one site at a time: the herd on the
+map against the fence active at that moment, panels for time, fence,
+animal, weather and space weather, and the whole recording as a timeline.
 
 ## Using the help {#using-help}
 
@@ -51,4 +57,11 @@ remembers the choice.
 |---|---|
 | F1 (Cmd+? on macOS) | Open the help |
 | Shift+F1 | What's this? |
+| Ctrl+O | Open a project |
+| Ctrl+I | Import data |
+| Ctrl+E | Export the view |
+| Space | Play or pause |
+| Left / Right | One time step back or forward |
+| Ctrl+Left / Ctrl+Right | Previous or next cue |
+| Home | Show the whole site |
 | Ctrl+Q (Cmd+Q on macOS) | Quit |

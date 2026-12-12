@@ -63,12 +63,16 @@ def make_help_catalog(tmp_path):
 
 
 @pytest.fixture
-def window(qapp):
+def window(qapp, tmp_path):
+    """The main window with its settings in a temporary file, never the user's."""
+    from PySide6.QtCore import QSettings
+
     from fencelens.gui.window import MainWindow
     from fencelens.help_catalog import HelpCatalog
     from fencelens.i18n import TextCatalog
 
-    main_window = MainWindow(TextCatalog.load("en"), HelpCatalog())
+    settings = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
+    main_window = MainWindow(TextCatalog.load("en"), HelpCatalog(), settings)
     main_window.resize(900, 600)
     yield main_window
     qapp.removeEventFilter(main_window)
@@ -91,3 +95,44 @@ def project_path(tmp_path, imported):
     with ProjectFile.open(path) as project:
         project.add_site(imported)
     return path
+
+
+@pytest.fixture(scope="session")
+def view():
+    """The synthetic fence site with weather, ready for playback."""
+    from playback_data import build_view
+
+    return build_view(with_weather=True)
+
+
+@pytest.fixture
+def dashboard(qapp, view):
+    """A dashboard on ``view`` in English."""
+    from fencelens.gui.dashboard.dashboard import Dashboard
+    from fencelens.i18n import TextCatalog
+
+    board = Dashboard(view, TextCatalog.load("en"))
+    board.resize(1200, 800)
+    yield board
+    board.stop()
+    board.deleteLater()
+
+
+@pytest.fixture
+def answers(monkeypatch):
+    """Scripted message boxes: ``replies`` answer questions in turn (Yes when empty);
+    asked questions and shown warnings are recorded."""
+    from types import SimpleNamespace
+
+    from PySide6.QtWidgets import QMessageBox
+
+    record = SimpleNamespace(replies=[], questions=[], warnings=[])
+
+    def ask(_parent, _title, text):
+        record.questions.append(text)
+        yes = record.replies.pop(0) if record.replies else True
+        return QMessageBox.StandardButton.Yes if yes else QMessageBox.StandardButton.No
+
+    monkeypatch.setattr(QMessageBox, "question", ask)
+    monkeypatch.setattr(QMessageBox, "warning", lambda _p, _t, text: record.warnings.append(text))
+    return record

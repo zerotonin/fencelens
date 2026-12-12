@@ -18,6 +18,25 @@ tip = "Startbereich; zeigt Dein Projekt, sobald eines geöffnet ist."
 more = "Hier erscheint das Dashboard des geöffneten Projekts. Bis dahin erklären das Menü Hilfe und Umschalt+F1 jeden Teil des Fensters."
 help = "help://index"
 
+[site_picker]
+label = "Standort: "
+tip = "Wählen, welchen Standort des Projekts das Dashboard zeigt."
+more = "Listet die Standorte des offenen Projekts. Die Auswahl lädt den Standort ins Dashboard; bei großen Standorten dauert das einige Sekunden."
+help = "help://dashboard#opening"
+
+[status]
+loading = "Lade Standort {site}…"
+read = "Lese Dateien…"
+check = "Prüfe…"
+write_fixes = "Schreibe Positionen…"
+write_cue_events = "Schreibe Signalereignisse…"
+write_fences = "Schreibe Zäune…"
+derive = "Leite Zaunzeitleiste und Tageswerte ab…"
+load = "Bereite die Wiedergabe vor…"
+exported = "{count} Dateien nach {folder} geschrieben"
+export_failed = "Die Ansicht konnte nicht exportiert werden: {reason}. Wähle einen anderen Ordner oder schaffe Platz auf dem Datenträger."
+tiles_failed = "{failed} von {total} Kartenkacheln konnten nicht geladen werden ({reason}); die Karte zeigt den Rest. Prüfe die Internetverbindung und schalte den Hintergrund aus und wieder an."
+
 [help_panel]
 label = "Hilfe"
 tip = "Hilfeseiten; Links sind anklickbar."
@@ -45,11 +64,38 @@ help = "help://index#using-help"
 [menu.file]
 title = "&Datei"
 
+[menu.file.open]
+label = "Projekt ö&ffnen…"
+tip = "Eine fencelens-Projektdatei öffnen und ihren ersten Standort zeigen."
+more = "Öffnet eine Projektdatei (.fencelens). Ihre Standorte erscheinen in der Standortauswahl; der erste wird im Dashboard gezeigt. Sind die Kennwerte eines Standorts noch nicht abgeleitet, fragt fencelens, bevor es sie ableitet."
+help = "help://dashboard#opening"
+
+[menu.file.import]
+label = "Daten &importieren…"
+tip = "Die Exportdateien eines Standorts Schritt für Schritt in ein Projekt importieren."
+more = "Öffnet den Import-Assistenten: Projektdatei wählen oder benennen, Standort benennen, Exportdateien hinzufügen und den Import starten. Danach leitet der Assistent die Kennwerte des Standorts ab und zeigt beide Berichte."
+help = "help://import"
+
+[menu.file.export]
+label = "Ansicht &exportieren…"
+tip = "Karte und Zeitleiste als PNG und SVG speichern, die Daten als CSV."
+more = "Schreibt sechs Dateien neben den gewählten Namen: Karte und Zeitleiste als PNG- und SVG-Bild, die Herde zur aktuellen Zeit und die Reihen der Zeitleiste als CSV-Tabellen. Positionen stehen in der CSV in Grad."
+help = "help://dashboard#export"
+
 [menu.file.quit]
 label = "&Beenden"
 tip = "fencelens schließen."
 more = "Schließt das Fenster. fencelens verändert Deine Daten nie, es gibt also nichts zu speichern."
 help = "help://index"
+
+[menu.view]
+title = "&Ansicht"
+
+[menu.view.tiles]
+label = "Kartenhintergrund von &OpenStreetMap"
+tip = "OpenStreetMap-Kacheln unter der Karte zeigen; fragt für jeden Standort, bevor etwas geladen wird."
+more = "Zeichnet OpenStreetMap-Kacheln unter die Positionen. Beim Laden erfährt der OpenStreetMap-Server, wo ein Standort liegt; deshalb fragt fencelens für jeden Standort vor dem ersten Laden. Geladene Kacheln bleiben auf diesem Rechner und werden ohne erneute Frage benutzt. Ausschalten entfernt den Hintergrund von der Karte; solange er aus ist, wird nichts geladen."
+help = "help://dashboard#background"
 
 [menu.settings]
 title = "&Einstellungen"
@@ -200,3 +246,296 @@ fences_without_polygon = "{name!r}, Ereignisse: {events}"
 fence_versions_without_border = "{name!r}, gespeichert {version_at}"
 contradicted_fence_periods = "{name!r}: {start_at} bis {end_at}, {percent} % innen"
 missing_weather = "{variable}"
+
+[dashboard]
+ask_derive = "Die Kennwerte des Standorts {site} sind noch nicht abgeleitet. Jetzt ableiten? Dabei werden Zaunzeitleiste, Ausbruchsepisoden und Tageswerte bestimmt und in der Projektdatei gespeichert; bei großen Standorten dauert das bis zu einer Minute."
+of = "{n} von {total}"
+speed_item = "{minutes} min/s"
+clock_format = "dd.MM.yyyy HH:mm t"
+no_weather = "kein Wetter für diesen Standort"
+tiles_consent = "Für den Kartenhintergrund des Standorts {site} lädt fencelens {count} OpenStreetMap-Kacheln, die den Standort und seine Umgebung abdecken, von {host}. Wie jede Webanfrage sendet das die IP-Adresse Deines Rechners, und die Kachelnummern verraten diesem Server, wo der Standort liegt; außerdem werden Programmname und Version gesendet, sonst nichts. Geladene Kacheln bleiben auf diesem Rechner.\n\nKartenkacheln für {site} laden?"
+no_space_weather = "kein Weltraumwetter in diesem Projekt"
+
+[dashboard.play]
+label = "Abspielen"
+tip = "Abspielen oder anhalten (Leertaste)."
+more = "Spielt den Standort mit der gewählten Geschwindigkeit vorwärts ab. Erneut drücken (oder Leertaste) hält an."
+help = "help://dashboard#playback"
+
+[dashboard.step_back]
+label = "Schritt zurück"
+tip = "Einen Zeitschritt zurück (Pfeil links)."
+more = "Geht einen Zeitschritt zurück. Ein Zeitschritt ist der übliche Abstand zwischen den Positionen des Standorts, zum Beispiel 1 oder 2 Minuten."
+help = "help://dashboard#playback"
+
+[dashboard.step_forward]
+label = "Schritt vor"
+tip = "Einen Zeitschritt vor (Pfeil rechts)."
+more = "Geht einen Zeitschritt vor. Ein Zeitschritt ist der übliche Abstand zwischen den Positionen des Standorts, zum Beispiel 1 oder 2 Minuten."
+help = "help://dashboard#playback"
+
+[dashboard.previous_cue]
+label = "Voriges Signal"
+tip = "Zum vorigen Signal eines beliebigen Tiers springen (Strg+Pfeil links)."
+more = "Springt zurück zum letzten Zeitschritt vor jetzt, in dem irgendein Tier einen Ton, einen Impuls oder ein Ausbruchsereignis bekam."
+help = "help://dashboard#playback"
+
+[dashboard.next_cue]
+label = "Nächstes Signal"
+tip = "Zum nächsten Signal eines beliebigen Tiers springen (Strg+Pfeil rechts)."
+more = "Springt vor zum nächsten Zeitschritt, in dem irgendein Tier einen Ton, einen Impuls oder ein Ausbruchsereignis bekam."
+help = "help://dashboard#playback"
+
+[dashboard.show_all]
+label = "Ganzer Standort"
+tip = "Den ganzen Standort auf der Karte zeigen (Pos1)."
+more = "Zoomt die Karte auf alle Orte, an denen je ein Tier war. Mit dem Mausrad zoomst Du, durch Ziehen verschiebst Du die Karte."
+help = "help://dashboard#map"
+
+[dashboard.speed]
+label = "Tempo"
+tip = "Wie schnell die Wiedergabe läuft, in Standortminuten pro Sekunde."
+more = "Die Wiedergabe zeigt so viele Minuten des Standorts pro Sekunde Deiner Zeit. Bei hohem Tempo überspringt die Karte Zeitschritte, die Felder zeigen aber immer den aktuellen."
+help = "help://dashboard#playback"
+
+[dashboard.trail]
+label = "Spur"
+tip = "Wie viele Minuten vergangener Positionen hinter jedem Tier gezeichnet werden."
+more = "Zeichnet den Weg jedes Tiers über die gewählte Zahl von Minuten als dünne Linie. 0 min zeichnet keine Spur."
+help = "help://dashboard#map"
+
+[dashboard.follow]
+label = "Herde folgen"
+tip = "Die Herde in der Kartenmitte halten."
+more = "Verschiebt die Karte während der Wiedergabe mit der Herdenmitte (dem Mittel aller Positionen)."
+help = "help://dashboard#map"
+
+[dashboard.labels]
+label = "Namen"
+tip = "Die Namen der Tiere auf der Karte zeigen."
+more = "Schreibt den Namen jedes Tiers neben seine Position."
+help = "help://dashboard#map"
+
+[dashboard.clock]
+label = "Zeit"
+tip = "Aktuelle Zeit in der Ortszeit des Standorts; tippe eine Zeit, um dorthin zu springen."
+more = "Zeigt den aktuellen Zeitschritt in der Zeitzone des Standorts (mit Kürzel, z. B. MESZ). Tippe Datum und Uhrzeit, um dorthin zu springen."
+help = "help://dashboard#playback"
+
+[dashboard.slider]
+label = "Position in der Zeit"
+tip = "Ziehen, um durch die ganze Aufzeichnung zu gehen."
+more = "Der Schieber reicht von der ersten bis zur letzten Position des Standorts. Zieh ihn für schnelle Sprünge; die Pfeiltasten gehen einzelne Schritte."
+help = "help://dashboard#playback"
+
+[dashboard.panel.time]
+label = "Zeit und Herde"
+tip = "Die aktuelle Zeit und wie viele Tiere eine Position gesendet haben."
+more = "Ortszeit und UTC des aktuellen Zeitschritts, der Versuchstag, wie viele Tiere in diesem Schritt eine Position gesendet haben und wie viele gezeigt werden (einschließlich bis zu 30 Minuten gehaltener Positionen), der mittlere Abstand der gezeigten zur Herdenmitte und ob ein geomagnetischer Sturm die GNSS-Genauigkeit verringert hat."
+help = "help://dashboard#panels"
+
+[dashboard.panel.fence]
+label = "Zaun"
+tip = "Welcher Zaun aktiv war und wie sicher das ist."
+more = "Der Zaunzeitraum des aktuellen Zeitschritts: eindeutig (ein Zaun, den die Halsbandereignisse nennen), Wechsel (die Herde zog von einem Zaun zum anderen) oder unbekannt. Zeigt Beginn und Ende des Zeitraums in Ortszeit."
+help = "help://measures/fence_timeline"
+
+[dashboard.panel.animal]
+label = "Gewähltes Tier"
+tip = "Das Tier, das Du auf der Karte oder in der Tabelle angeklickt hast."
+more = "Wo das gewählte Tier zum aktiven Zaun steht, wie tief in einem verbotenen Bereich, sein Abstand zur Herdenmitte und seine Signale heute (seit Mitternacht Ortszeit) und bisher."
+help = "help://dashboard#panels"
+
+[dashboard.panel.herd]
+label = "Herde"
+tip = "Alle Tiere zur aktuellen Zeit; klick eine Zeile, um ein Tier zu wählen."
+more = "Eine Zeile je Tier mit Ort, Tiefe und den Signalen von heute. Klick eine Spaltenüberschrift zum Sortieren, eine Zeile zum Wählen des Tiers."
+help = "help://dashboard#panels"
+
+[dashboard.panel.weather]
+label = "Wetter"
+tip = "Wetter der aktuellen Stunde (Ortszeit; Hauptquelle zuerst)."
+more = "Stündliches Wetter des Standorts: jede Größe aus der Hauptquelle, ergänzt aus den anderen Quellen, wo sie keine hat. THI ist der Temperatur-Feuchte-Index (NRC 1971); der angepasste THI berücksichtigt Wind und Strahlung (Mader 2006)."
+help = "help://weather/files"
+
+[dashboard.panel.space_weather]
+label = "Weltraumwetter"
+tip = "Geomagnetische Aktivität; hoher Hp30 verringert die GNSS-Genauigkeit."
+more = "Hp30, ap30 und Kp der aktuellen Zeit. Ab Hp30 6 sind GNSS-Positionen ungenauer; solche Zeiten sind in der Zeitleiste schattiert."
+help = "help://weather/space_weather"
+
+[dashboard.column]
+fix_age = "Alter (min)"
+animal = "Tier"
+place = "Ort"
+depth = "Tiefe (m)"
+distance_to_centroid = "Zur Mitte (m)"
+sound = "Töne heute"
+pulse = "Impulse heute"
+success = "Erfolg heute"
+
+[dashboard.row]
+fix_age = "Alter der Position"
+local_time = "Ortszeit"
+utc_time = "UTC-Zeit"
+study_day = "Versuchstag"
+positions = "Positionen in diesem Schritt"
+shown = "Auf der Karte gezeigt"
+mean_distance = "Mittlerer Abstand zur Mitte"
+gnss = "GNSS-Genauigkeit"
+fence_status = "Zaunstatus"
+fence_name = "Zaun"
+period_start = "Beginn des Zeitraums"
+period_end = "Ende des Zeitraums"
+period_events = "Halsbandereignisse im Zeitraum"
+weather_status = "Stand"
+weather_hour = "Stunde"
+air_temp = "Lufttemperatur"
+rel_humidity = "Relative Luftfeuchte"
+thi = "THI (NRC 1971)"
+thi_adjusted = "THI angepasst (Mader 2006)"
+precipitation = "Niederschlag"
+wind_speed = "Windgeschwindigkeit"
+shortwave_radiation = "Sonnenstrahlung"
+pressure = "Luftdruck"
+hp30 = "Hp30"
+ap30 = "ap30"
+kp = "Kp"
+animal = "Tier"
+collar = "Halsband"
+place = "Ort"
+depth = "Tiefe"
+distance_to_centroid = "Abstand zur Mitte"
+cues_today = "Töne / Impulse heute"
+success_today = "Erfolgsquote heute"
+cues_so_far = "Töne / Impulse bisher"
+success_so_far = "Erfolgsquote bisher"
+escapes_today = "Ausbruchsereignisse heute"
+
+[dashboard.status]
+before = "vor dem ersten Zaun"
+clear = "eindeutig"
+switching = "Wechsel"
+unknown = "unbekannt"
+
+[dashboard.gnss]
+unknown = "unbekannt (kein Weltraumwetter)"
+normal = "normal"
+reduced = "verringert (Hp30 ≥ {threshold})"
+
+[dashboard.place]
+no_fix = "keine Position"
+no_fence = "Zaun nicht bekannt"
+inside = "innen"
+outside = "außen"
+excluded = "in Ausschlusszone"
+
+[dashboard.herd_map]
+label = "Karte"
+tip = "Die Herde zur gewählten Zeit; klicke auf einen Punkt, um das Tier zu wählen."
+more = "Jeder Punkt ist ein Tier an seiner letzten Position, gefärbt danach, wo es zum damals gültigen Zaun stand. Blasse Punkte sind Positionen, die aus einem früheren Schritt gehalten werden. Ziehen verschiebt die Karte, das Mausrad zoomt."
+help = "help://dashboard#map"
+
+[dashboard.timeline_plot]
+label = "Zeitleiste"
+tip = "Die ganze Aufzeichnung pro Stunde; klicke, um zu einer Zeit zu springen."
+more = "Signale der Herde, Anteil der Tiere mit Position, Wetter und Hp30 pro Stunde, in Ortszeit des Standorts. Schattierte Abschnitte: Zaun unbekannt (gelb), geomagnetischer Sturm (lila), gar keine Positionen (grau)."
+help = "help://dashboard#timeline"
+
+[dashboard.map]
+held = "Position bis {minutes} min alt"
+selected = "gewähltes Tier"
+centroid = "Herdenmitte"
+border = "Zaungrenze"
+exclusion = "Ausschlusszone"
+
+[dashboard.timeline]
+time_axis = "Ortszeit ({zone})"
+cues = "Signale/h"
+positions = "Positionen"
+weather = "°C, THI"
+space_weather = "Hp30"
+
+[dashboard.series]
+sound = "Töne"
+pulse = "Impulse"
+escape = "Ausbruchsereignisse"
+position_share = "Anteil erwarteter Positionen"
+air_temp = "Lufttemperatur"
+thi = "THI"
+hp30 = "Hp30 (Maximum je Stunde)"
+
+[wizard]
+title = "Daten importieren"
+site_taken = "Das Projekt hat schon einen Standort namens {site}. Wähle einen anderen Namen."
+no_files = "Füge die Exportdateien eines Standorts hinzu."
+uses_mapping = "Die Dateien werden mit der Spaltenzuordnung {mapping} gelesen."
+not_recognised = "Diese Dateien lassen sich nicht importieren: {reason}. Für CSV-Dateien mit anderem Aufbau wähle eine Spaltenzuordnung."
+recognised = "Erkannt als Export von {importer}."
+done = "Import abgeschlossen. Fertigstellen öffnet den Standort."
+done_not_derived = "Der Standort ist importiert, aber seine Kennwerte ließen sich nicht ableiten (siehe unten). Fertigstellen öffnet das Projekt; fencelens bietet das Ableiten erneut an, wenn Du den Standort wählst."
+derive_failed = "Standort {site} ist gespeichert, aber das Ableiten seiner Kennwerte ist fehlgeschlagen: {reason}"
+failed = "Der Import ist fehlgeschlagen; dem Projekt wurde nichts hinzugefügt. Schließe den Assistenten und starte ihn mit anderen Dateien oder einem anderen Standort neu."
+start = "&Importieren"
+project_missing = "Gib den Namen einer Projektdatei ein oder wähle eine mit Durchsuchen."
+folder_missing = "Der Ordner {folder} existiert nicht. Wähle eine Projektdatei in einem vorhandenen Ordner."
+
+[wizard.project]
+label = "Projektdatei"
+tip = "Wähle ein vorhandenes Projekt oder tippe den Namen eines neuen."
+more = "Eine Projektdatei (.fencelens) enthält die Daten einer Studie mit einem oder mehreren Standorten. Eine neue Datei entsteht, wenn der Import gelingt."
+help = "help://import#project"
+
+[wizard.site]
+label = "Standort"
+tip = "Benenne den Standort und gib seine Zeitzone an."
+more = "Der Standortname muss im Projekt eindeutig sein. Die Zeitzone bestimmt die Tage und die überall gezeigten Ortszeiten; gespeichert wird immer UTC."
+help = "help://import#site"
+
+[wizard.files]
+label = "Dateien"
+tip = "Füge die Exportdateien des Standorts hinzu; fencelens erkennt das Format."
+more = "Füge alle Exportdateien eines Standorts auf einmal hinzu. fencelens erkennt die unterstützten Hersteller an ihren Spalten. Für CSV-Dateien mit anderem Aufbau wähle eine Spaltenzuordnung (JSON)."
+help = "help://import#files"
+
+[wizard.run]
+label = "Importieren"
+tip = "Importiert die Dateien und leitet dann die Kennwerte des Standorts ab."
+more = "Liest und prüft die Dateien, schreibt den Standort in die Projektdatei und leitet Zaunzeitleiste und Tageswerte ab. Die Berichte nennen alles, was entfernt wurde oder einen Blick braucht."
+help = "help://import#run"
+
+[wizard.browse]
+label = "Durchsuchen…"
+tip = "Die Projektdatei in einem Dateidialog wählen."
+more = "Wähle im Dialog eine vorhandene Projektdatei oder tippe einen neuen Namen."
+help = "help://import#project"
+
+[wizard.site_name]
+label = "Standortname"
+tip = "Ein kurzer Name für den Standort, eindeutig im Projekt."
+more = "Erscheint in der Standortauswahl, in den Berichten und in den Namen exportierter Dateien."
+help = "help://import#site"
+
+[wizard.time_zone]
+label = "Zeitzone"
+tip = "Die Zeitzone des Standorts, z. B. Europe/Berlin."
+more = "Tage und Ortszeiten im Dashboard und in Berichten folgen dieser Zeitzone, einschließlich der Zeitumstellungen."
+help = "help://import#site"
+
+[wizard.add_files]
+label = "Dateien hinzufügen…"
+tip = "Exportdateien des Standorts hinzufügen."
+more = "Wähle eine oder mehrere Exportdateien. Du kannst mehrmals Dateien hinzufügen; jede Datei steht nur einmal in der Liste."
+help = "help://import#files"
+
+[wizard.clear_files]
+label = "Leeren"
+tip = "Alle Dateien und die Spaltenzuordnung aus der Liste entfernen."
+more = "Leert die Liste, damit Du neu anfangen kannst."
+help = "help://import#files"
+
+[wizard.mapping]
+label = "Spaltenzuordnung…"
+tip = "Für CSV-Dateien mit anderem Aufbau: eine Spaltenzuordnung (JSON) wählen."
+more = "Eine Spaltenzuordnung sagt, welche Spalte Zeit, Tier, Position und Signale enthält. Sie ist nur für CSV-Dateien nötig, die kein Hersteller-Importer erkennt."
+help = "help://vendors/generic_csv"

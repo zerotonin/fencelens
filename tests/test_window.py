@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QAction, QWhatsThisClickedEvent
-from PySide6.QtWidgets import QApplication, QDockWidget, QTextBrowser
+from PySide6.QtWidgets import QApplication, QDockWidget, QTextBrowser, QWidgetAction
 
 from fencelens import __version__
 from fencelens.help_catalog import HelpLink
@@ -34,7 +34,10 @@ def visible_actions(window):
     return [
         action
         for action in window.findChildren(QAction)
-        if action.associatedObjects() and not action.isSeparator() and action.menu() is None
+        if action.associatedObjects()
+        and not action.isSeparator()
+        and action.menu() is None
+        and not isinstance(action, QWidgetAction)
     ]
 
 
@@ -62,7 +65,7 @@ def test_every_panel_has_a_tip_and_a_help_link(window):
 def test_language_switch_changes_menus_and_checks_the_language(window):
     window.set_texts(TextCatalog.load("de"))
     titles = [action.text() for action in window.menuBar().actions()]
-    assert titles == ["&Datei", "&Einstellungen", "&Hilfe"]
+    assert titles == ["&Datei", "&Ansicht", "&Einstellungen", "&Hilfe"]
     checked = [action.data() for action in window.findChildren(QAction) if action.isChecked()]
     assert checked == ["de"]
 

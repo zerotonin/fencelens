@@ -1,11 +1,18 @@
 # Hilfe zu fencelens
 
 fencelens liest Daten von Halsbändern für virtuelle Zäune ein, prüft sie
-und zeigt sie in einem Dashboard. Diese Version enthält das
-Programmgerüst: Menüs, die Sprachwahl und diese Hilfe. Daten lassen sich
-schon über die Kommandozeile einlesen (`fencelens-import`), Wetter und
-Weltraumwetter ebenso (`fencelens-weather`, `fencelens-spaceweather`), und
-Tageswerte ableiten (`fencelens-derive`); der Import-Assistent und das Dashboard folgen.
+und zeigt sie in einem Dashboard. Importiere einen Standort mit *Datei →
+Daten importieren…* ([Import-Assistent](import.md)) und spiele ihn im
+[Dashboard](dashboard.md) ab. Wetter und Weltraumwetter kommen über die
+Kommandozeile dazu (`fencelens-weather`, `fencelens-spaceweather`); jeder
+Schritt hat auch ein Kommandozeilenwerkzeug für Stapelarbeit
+(`fencelens-import`, `fencelens-derive`).
+
+## Dashboard {#dashboard}
+
+Das [Dashboard](dashboard.md) zeigt einen Standort: die Herde auf der Karte
+zum gerade aktiven Zaun, Felder für Zeit, Zaun, Tier, Wetter und
+Weltraumwetter und die ganze Aufzeichnung als Zeitleiste.
 
 ## Die Hilfe benutzen {#using-help}
 
@@ -54,4 +61,11 @@ kannst Du sie ändern; fencelens merkt sich die Auswahl.
 |---|---|
 | F1 (Cmd+? unter macOS) | Hilfe öffnen |
 | Umschalt+F1 | Was ist das? |
+| Strg+O | Projekt öffnen |
+| Strg+I | Daten importieren |
+| Strg+E | Ansicht exportieren |
+| Leertaste | Abspielen oder anhalten |
+| Pfeil links / rechts | Ein Zeitschritt zurück oder vor |
+| Strg+Pfeil links / rechts | Voriges oder nächstes Signal |
+| Pos1 | Ganzen Standort zeigen |
 | Strg+Q (Cmd+Q unter macOS) | Beenden |

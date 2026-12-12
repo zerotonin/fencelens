@@ -40,6 +40,15 @@ SAME_IN_EVERY_LANGUAGE = {
     "report.variable.hp30",
     "report.variable.ap30",
     "report.variable.kp",
+    "dashboard.gnss.normal",
+    "dashboard.row.ap30",
+    "dashboard.row.hp30",
+    "dashboard.row.kp",
+    "dashboard.row.thi",
+    "dashboard.series.thi",
+    "dashboard.speed_item",
+    "dashboard.timeline.space_weather",
+    "dashboard.timeline.weather",
 }
 
 

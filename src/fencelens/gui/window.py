@@ -1,28 +1,54 @@
 # ╔══════════════════════════════════════════════════════════════════╗
 # ║  fencelens — gui.window                                          ║
-# ║  « menus, language and help »                                    ║
+# ║  « menus, sites, dashboard and help »                            ║
 # ╠══════════════════════════════════════════════════════════════════╣
-# ║  File, Settings and Help menus; What's-this                      ║
-# ║  links open the help panel.                                      ║
+# ║  File, View, Settings and Help menus, the site                   ║
+# ║  picker and the dashboard; What's-this links                     ║
+# ║  open the help panel.                                            ║
 # ╚══════════════════════════════════════════════════════════════════╝
-"""Main window: menus, the language switch and the help panel."""
+"""Main window: menus, the site picker, the dashboard and the help panel."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
+from pathlib import Path
 
-from PySide6.QtCore import QEvent, QObject, Qt, QUrl, Signal
+from PySide6.QtCore import QEvent, QObject, QSettings, Qt, QUrl, Signal
 from PySide6.QtGui import QAction, QActionGroup, QDesktopServices, QKeySequence
-from PySide6.QtWidgets import QApplication, QLabel, QMainWindow, QMenu, QMessageBox, QWhatsThis
+from PySide6.QtWidgets import (
+    QApplication,
+    QComboBox,
+    QFileDialog,
+    QLabel,
+    QMainWindow,
+    QMenu,
+    QMessageBox,
+    QStackedWidget,
+    QToolBar,
+    QWhatsThis,
+)
 
 from fencelens import __version__
-from fencelens.constants import HELP_HOME_URL, HELP_SCHEME, LANGUAGES
+from fencelens.constants import HELP_HOME_URL, HELP_SCHEME, LANGUAGES, PROJECT_SUFFIX, TILE_HOST
+from fencelens.errors import FencelensError
+from fencelens.gui.dashboard.dashboard import Dashboard
+from fencelens.gui.dashboard.export import export_stem, export_view
 from fencelens.gui.help_panel import HelpPanel
+from fencelens.gui.import_wizard import ImportWizard
+from fencelens.gui.site_session import (
+    SiteRequest,
+    SiteSession,
+    TileBatch,
+    plan_tiles,
+    read_sites,
+)
 from fencelens.gui.texts import apply_texts, apply_tips
 from fencelens.help_catalog import HelpCatalog
 from fencelens.i18n import TextCatalog
+from fencelens.playback.view import SiteView
 
 WELCOME_KEY = "welcome"
+SITE_PICKER_KEY = "site_picker"
 
 
 class MainWindow(QMainWindow):
@@ -30,18 +56,28 @@ class MainWindow(QMainWindow):
 
     language_requested = Signal(str)
 
-    def __init__(self, texts: TextCatalog, help_catalog: HelpCatalog) -> None:
+    def __init__(
+        self, texts: TextCatalog, help_catalog: HelpCatalog, settings: QSettings | None = None
+    ) -> None:
         super().__init__()
         self._texts = texts
         self._menus: dict[str, QMenu] = {}
         self._actions: dict[str, QAction] = {}
+        self.project_path: Path | None = None
+        self.dashboard: Dashboard | None = None
+        self.session = SiteSession(settings or QSettings(), self)
+        self._connect_session()
         self._welcome = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
-        self.setCentralWidget(self._welcome)
+        self._stack = QStackedWidget()
+        self._stack.addWidget(self._welcome)
+        self.setCentralWidget(self._stack)
         self.statusBar()
         self.help_panel = HelpPanel(help_catalog, texts)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.help_panel)
         self.help_panel.hide()
+        self._build_site_picker()
         self._build_file_menu()
+        self._build_view_menu()
         self._build_settings_menu()
         self._build_help_menu()
         self._retranslate()
@@ -52,6 +88,8 @@ class MainWindow(QMainWindow):
         """Show every text of the window and the help panel in a new language."""
         self._texts = texts
         self.help_panel.set_texts(texts)
+        if self.dashboard is not None:
+            self.dashboard.set_texts(texts)
         self._retranslate()
 
     def open_help(self, url: str = HELP_HOME_URL) -> None:
@@ -62,6 +100,77 @@ class MainWindow(QMainWindow):
 
     def about_text(self) -> str:
         return self._texts.text("about.text", version=__version__)
+
+    def open_project(self, path: Path, site: str | None = None) -> None:
+        """List the sites of the project at ``path`` and load ``site`` (or the first)."""
+        try:
+            sites = read_sites(path)
+        except FencelensError as error:
+            self._warn(str(error))
+            return
+        self.project_path = path
+        self._derived = sites
+        self.site_box.blockSignals(True)
+        self.site_box.clear()
+        self.site_box.addItems(list(sites))
+        if site in sites:
+            self.site_box.setCurrentText(site)
+        self.site_box.blockSignals(False)
+        self.site_bar.setVisible(bool(sites))
+        if sites:
+            self.load_site(self.site_box.currentText())
+
+    def load_site(self, name: str) -> None:
+        """Load site ``name`` of the open project; asks before deriving its measures."""
+        if self.project_path is None:
+            return
+        derive = not self._derived.get(name, False)
+        if derive and not self._ask("dashboard.ask_derive", site=name):
+            self._show_current_site_in_picker()
+            return
+        self.statusBar().showMessage(self._texts.text("status.loading", site=name))
+        self.session.load(SiteRequest(self.project_path, name, derive))
+
+    def show_site(self, request: SiteRequest, view: SiteView) -> None:
+        """Replace the dashboard with one for ``view``, unless the user moved on meanwhile."""
+        if request.project != self.project_path:
+            return
+        self._derived[view.site.name] = True
+        if request.site != self.site_box.currentText():
+            return
+        self.statusBar().clearMessage()
+        if self.dashboard is not None:
+            self.dashboard.stop()
+            self._stack.removeWidget(self.dashboard)
+            self.dashboard.deleteLater()
+        self.dashboard = Dashboard(view, self._texts)
+        self._stack.addWidget(self.dashboard)
+        self._stack.setCurrentWidget(self.dashboard)
+        self._actions["menu.file.export"].setEnabled(True)
+        self._show_tiles()
+
+    def _show_current_site_in_picker(self) -> None:
+        if self.dashboard is not None:
+            self.site_box.blockSignals(True)
+            self.site_box.setCurrentText(self.dashboard.view.site.name)
+            self.site_box.blockSignals(False)
+
+    def _show_tiles(self) -> None:
+        """Draw cached tiles; download missing ones once the user agreed for this site."""
+        board = self.dashboard
+        if board is None or not self.session.is_background_on or self.project_path is None:
+            return
+        cached, missing = plan_tiles(board.view, board.map.extent)
+        board.map.add_tiles(cached)
+        site = board.view.site.name
+        if not missing:
+            return
+        if not self.session.is_site_allowed(self.project_path, site):
+            values = {"site": site, "count": len(missing), "host": TILE_HOST}
+            if not self._ask("dashboard.tiles_consent", **values):
+                return
+            self.session.allow_site(self.project_path, site)
+        self.session.download_tiles(board.view, missing)
 
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802
         """Follow a link clicked inside a What's-this bubble.
@@ -77,21 +186,75 @@ class MainWindow(QMainWindow):
             return False
         return super().eventFilter(watched, event)
 
+    def _connect_session(self) -> None:
+        self.session.loaded.connect(self.show_site)
+        self.session.failed.connect(self._on_failed)
+        self.session.tiles_failed.connect(self._on_tiles_failed)
+        self.session.progress.connect(
+            lambda stage, _fraction: self.statusBar().showMessage(
+                self._texts.text(f"status.{stage}")
+            )
+        )
+        self.session.tiles_ready.connect(self._on_tiles_ready)
+
+    def _on_tiles_ready(self, batch: TileBatch) -> None:
+        """Draw tiles only on the view they were fetched for: their metres are its metres."""
+        if self.dashboard is not None and self.dashboard.view is batch.view:
+            self.dashboard.map.add_tiles(batch.tiles)
+
+    def _on_tiles_failed(self, n_failed: int, n_total: int, reason: str) -> None:
+        values = {"failed": n_failed, "total": n_total, "reason": reason}
+        self.statusBar().showMessage(self._texts.text("status.tiles_failed", **values))
+
+    def _on_failed(self, message: str) -> None:
+        self.statusBar().clearMessage()
+        self._show_current_site_in_picker()
+        self._warn(message)
+
     def _retranslate(self) -> None:
         self.setWindowTitle(self._texts.text("app.title"))
         self._welcome.setText(self._texts.text(f"{WELCOME_KEY}.label"))
         apply_tips(self._welcome, self._texts, WELCOME_KEY)
+        apply_tips(self._stack, self._texts, WELCOME_KEY)
+        self.site_label.setText(self._texts.text(f"{SITE_PICKER_KEY}.label"))
+        apply_tips(self.site_box, self._texts, SITE_PICKER_KEY)
         for key, menu in self._menus.items():
             menu.setTitle(self._texts.text(f"{key}.title"))
         for key, action in self._actions.items():
             apply_texts(action, self._texts, key)
         self._actions[f"menu.settings.language.{self._texts.language}"].setChecked(True)
 
+    def _build_site_picker(self) -> None:
+        self.site_bar = QToolBar()
+        self.site_bar.setObjectName("sites")
+        self.site_label = QLabel()
+        self.site_box = QComboBox()
+        self.site_box.currentTextChanged.connect(self.load_site)
+        self.site_bar.addWidget(self.site_label)
+        self.site_bar.addWidget(self.site_box)
+        self.addToolBar(self.site_bar)
+        self.site_bar.hide()
+        self._derived: dict[str, bool] = {}
+
     def _build_file_menu(self) -> None:
         menu = self._add_menu("menu.file", self.menuBar())
+        shortcuts = {"open": "Ctrl+O", "import": "Ctrl+I", "export": "Ctrl+E"}
+        slots = {"open": self._choose_project, "import": self._run_wizard, "export": self._export}
+        for key, slot in slots.items():
+            action = self._add_action(menu, f"menu.file.{key}", slot)
+            action.setShortcut(QKeySequence(shortcuts[key]))
+        self._actions["menu.file.export"].setEnabled(False)
+        menu.addSeparator()
         quit_action = self._add_action(menu, "menu.file.quit", self.close)
         # StandardKey.Quit is empty on Windows; Qt maps Ctrl to Cmd on macOS.
         quit_action.setShortcut(QKeySequence("Ctrl+Q"))
+
+    def _build_view_menu(self) -> None:
+        menu = self._add_menu("menu.view", self.menuBar())
+        tiles = self._add_action(menu, "menu.view.tiles", None)
+        tiles.setCheckable(True)
+        tiles.setChecked(self.session.is_background_on)
+        tiles.toggled.connect(self._on_background_toggled)
 
     def _build_settings_menu(self) -> None:
         settings = self._add_menu("menu.settings", self.menuBar())
@@ -124,6 +287,49 @@ class MainWindow(QMainWindow):
             action.triggered.connect(lambda _checked=False: slot())
         self._actions[key] = action
         return action
+
+    def _choose_project(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(
+            self, self._texts.text("menu.file.open.label"), "", f"*{PROJECT_SUFFIX}"
+        )
+        if path:
+            self.open_project(Path(path))
+
+    def _run_wizard(self) -> None:
+        wizard = ImportWizard(self._texts, self.project_path, self)
+        if wizard.exec() and wizard.result_site:
+            self.open_project(wizard.project_path, wizard.result_site)
+
+    def _export(self) -> None:
+        if self.dashboard is None:
+            return
+        path, _ = QFileDialog.getSaveFileName(self, self._texts.text("menu.file.export.label"))
+        if not path:
+            return
+        try:
+            written = export_view(self.dashboard, export_stem(Path(path)))
+        except OSError as error:
+            self._warn(self._texts.text("status.export_failed", reason=error))
+            return
+        folder = written[0].parent
+        self.statusBar().showMessage(
+            self._texts.text("status.exported", count=len(written), folder=folder)
+        )
+
+    def _on_background_toggled(self, is_on: bool) -> None:
+        self.session.set_background(is_on)
+        if not is_on and self.dashboard is not None:
+            self.dashboard.map.clear_tiles()
+        self._show_tiles()
+
+    def _ask(self, key: str, **values: object) -> bool:
+        answer = QMessageBox.question(
+            self, self._texts.text("app.title"), self._texts.text(key, **values)
+        )
+        return answer == QMessageBox.StandardButton.Yes
+
+    def _warn(self, message: str) -> None:
+        QMessageBox.warning(self, self._texts.text("app.title"), message)
 
     def _show_about(self) -> None:
         QMessageBox.about(self, self._texts.text("about.title"), self.about_text())
