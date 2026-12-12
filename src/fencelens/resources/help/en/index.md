@@ -4,7 +4,8 @@ fencelens imports virtual-fencing collar data, checks it and shows it in a
 dashboard. This version contains the program frame: menus, the language
 switch and this help. Data can already be imported on the command line
 (`fencelens-import`), weather and space weather too (`fencelens-weather`,
-`fencelens-spaceweather`); the import wizard and the dashboard follow.
+`fencelens-spaceweather`), and daily measures derived (`fencelens-derive`);
+the import wizard and the dashboard follow.
 
 ## Using the help {#using-help}
 
@@ -29,6 +30,14 @@ unless you ask for it (`--online`); without it fencelens says what it
 would send.
 
 <!-- pages: weather -->
+
+## Fence timeline and daily measures {#measures}
+
+`fencelens-derive` works out which fence was active when, finds escape
+episodes in the positions and builds one row per animal and day, with
+weather and space weather. The report names stretches nobody can date.
+
+<!-- pages: measures -->
 
 ## Languages {#languages}
 

@@ -48,6 +48,17 @@ indices (Hp30, ap30, Kp). Without `--online` nothing is sent; the command
 says what it would send. DWD requests name only a station id, Open-Meteo
 gets the site centre rounded to 0.1°, and GFZ only the dates.
 
+## Fence timeline and daily measures
+
+```bash
+fencelens-derive --project study.fencelens --csv results
+```
+
+Works out which fence was active when, finds escape episodes in the
+positions and writes one row per animal and day (cues, success ratio,
+share outside, distance walked, THI, adjusted THI, Hp30 storm days). The
+report flags stretches where the active fence cannot be dated.
+
 ## Checks
 
 Every change must pass the full gate, which CI runs as well:

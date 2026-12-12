@@ -67,6 +67,29 @@
    :members:
 ```
 
+## Fences and derived measures
+
+```{eval-rst}
+.. automodule:: fencelens.model.derived
+   :members:
+.. automodule:: fencelens.model.derived_store
+   :members:
+.. automodule:: fencelens.fences.geometry
+   :members:
+.. automodule:: fencelens.fences.timeline
+   :members:
+.. automodule:: fencelens.fences.positions
+   :members:
+.. automodule:: fencelens.measures.calendar
+   :members:
+.. automodule:: fencelens.measures.weather
+   :members:
+.. automodule:: fencelens.measures.daily
+   :members:
+.. automodule:: fencelens.measures.pipeline
+   :members:
+```
+
 ## Vendors
 
 Each module docstring lists the quirks of its format.

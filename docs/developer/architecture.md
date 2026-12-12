@@ -3,6 +3,10 @@
 ```text
 gui | cli          front ends: show and ask, never parse vendor files
    ↓
+measures           daily table per animal, weather per variable, derive pipeline
+   ↓
+fences             timeline of the active fence, positions inside/outside, escapes
+   ↓
 importers          vendors/<vendor>.py → ImportBundle → clean-up → report
 weather            dwd, open_meteo, files → SeriesBundle
 spaceweather       gfz, files → SeriesBundle
@@ -17,7 +21,8 @@ packages.
 Import contracts (checked by `lint-imports` in every CI run):
 
 - Only `fencelens.gui` imports Qt or the GUI.
-- Front ends use importers, importers use the model, never upwards.
+- Front ends use measures, measures use fences, fences use importers and
+  weather, all use the model; never upwards.
 - Vendor modules in `fencelens.importers.vendors` never import each other.
 - Vendor modules do not import the clean-up or the pipeline; they return a
   bundle and stop there.
@@ -68,3 +73,38 @@ them ({py:mod}`fencelens.model.series`). A
 site may have several weather sources (a second station for what the
 first lacks); one is primary. THI is computed on reading
 ({py:mod}`fencelens.weather.thi`), not stored.
+
+## Derived measures
+
+`fencelens-derive` reads one site's rows with
+{py:meth}`~fencelens.model.project.ProjectFile.load_site_inputs`
+(a {py:class}`~fencelens.model.derived.SiteInputs`), and
+{py:func}`~fencelens.measures.pipeline.run_derive` turns them into a
+{py:class}`~fencelens.model.derived.DerivedSite`:
+
+1. {py:func}`~fencelens.fences.timeline.build_fence_timeline`: clear,
+   switching and unknown periods with the active fence version.
+2. {py:func}`~fencelens.fences.positions.place_fixes`: every position
+   against its period's fence, in local metres around the site centre.
+3. {py:func}`~fencelens.fences.positions.find_escape_episodes`.
+4. {py:func}`~fencelens.measures.daily.build_daily_table`, with weather
+   combined per variable and hour
+   ({py:mod}`fencelens.measures.weather`) on local calendar days
+   ({py:mod}`fencelens.measures.calendar`).
+
+| Table | Columns |
+|---|---|
+| `fence_periods` | site, start, end, status, fence name, fence version, candidates (JSON), events |
+| `escape_episodes` | animal, start, end, positions, deepest point (m), fence version |
+| `daily_measures` | animal, day, and the columns in {py:data}`~fencelens.model.derived.DAILY_COLUMNS` |
+| `derive_reports` | site, report |
+
+All four are replaced for a site in one transaction on each run; they
+are results, never edited by hand. If a fencelens version changes their
+columns, they are recreated empty when a project is opened, without a
+format bump; deriving again fills them. Format upgrades of the stored
+data run as one transaction, so a failed upgrade leaves the file as it
+was. Days are stored as local dates
+(`YYYY-MM-DD`), times in UTC like everywhere else. Thresholds (sync
+overlap, ambiguity, silence, escape depth, storm Hp30) live in
+{py:mod}`fencelens.constants`.
