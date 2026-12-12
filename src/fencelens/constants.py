@@ -174,3 +174,42 @@ COVERAGE_BIN_MINUTES: Final = 10
 HP30_STORM_THRESHOLD: Final = 6.0
 # Weather variables summed, not averaged, when steps are combined to hours.
 WEATHER_SUMMED: Final = ("precipitation", "sunshine")
+
+# ┌────────────────────────────────────────────────────────────┐
+# │ Playback and dashboard  « one step, one frame »            │
+# └────────────────────────────────────────────────────────────┘
+
+# Wong (2011) colourblind-safe palette; semantic maps live with the views.
+WONG: Final = {
+    "black": "#000000",
+    "orange": "#E69F00",
+    "sky_blue": "#56B4E9",
+    "bluish_green": "#009E73",
+    "yellow": "#F0E442",
+    "blue": "#0072B2",
+    "vermilion": "#D55E00",
+    "reddish_purple": "#CC79A7",
+    "grey": "#999999",
+}
+# Playback advances by this many steps per timer tick (step = fix interval).
+PLAY_INTERVAL_MS: Final = 50
+PLAY_SPEEDS: Final = (1, 2, 5, 15, 60)
+DEFAULT_PLAY_SPEED_INDEX: Final = 1
+TRAIL_MINUTES: Final = (0, 10, 30, 60, 180)
+# An animal stays on the map at its last position this long (drawn faded).
+PLAY_HOLD_MINUTES: Final = 30
+DEFAULT_TRAIL_INDEX: Final = 2
+# Bin of the timeline plots.
+TIMELINE_BIN: Final = "1h"
+# Grid of the map's footprint (all positions of the site), metres.
+FOOTPRINT_BIN_M: Final = 5.0
+MAP_PAD_M: Final = 40.0
+# OpenStreetMap background: only after the user agrees; tiles are cached.
+TILE_URL: Final = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+TILE_HOST: Final = "tile.openstreetmap.org"
+TILE_ZOOM: Final = 17
+# Fewer, coarser tiles for large sites: the OSM tile policy forbids bulk downloads.
+TILE_MIN_ZOOM: Final = 12
+TILE_MAX_COUNT: Final = 64
+TILE_ATTRIBUTION: Final = "© OpenStreetMap contributors"
+TILE_PAD_M: Final = 300.0
