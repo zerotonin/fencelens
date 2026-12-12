@@ -1,33 +1,54 @@
 # ╔══════════════════════════════════════════════════════════════════╗
 # ║  fencelens — gui.app                                             ║
-# ║  « start in the language you chose, else the system's »          ║
+# ║  « start in the language you left »                              ║
 # ╠══════════════════════════════════════════════════════════════════╣
-# ║  QApplication setup, Qt's own translations                       ║
-# ║  and the language chosen in the menu.                            ║
+# ║  QApplication setup and icon, Qt's own                           ║
+# ║  translations and the remembered language.                       ║
 # ╚══════════════════════════════════════════════════════════════════╝
 """Start the desktop app in the language the user chose, or the system's."""
 
 from __future__ import annotations
 
+import ctypes
 import sys
 
 from PySide6.QtCore import QLibraryInfo, QLocale, QSettings, QTranslator
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
-from fencelens.constants import APP_NAME, SETTINGS_LANGUAGE_KEY
+from fencelens.constants import APP_ICON, APP_NAME, SETTINGS_LANGUAGE_KEY
 from fencelens.gui.window import MainWindow
 from fencelens.help_catalog import HelpCatalog
 from fencelens.i18n import TextCatalog, resolve_language
 
+# Windows groups taskbar buttons by this ID; without it fencelens shows as Python.
+WINDOWS_APP_ID = "fencelens.fencelens"
+
 
 def main() -> int:
     """Open the main window; returns Qt's exit code."""
+    set_windows_app_id()
     app = QApplication(sys.argv)
-    app.setApplicationName(APP_NAME)
-    app.setOrganizationName(APP_NAME)
+    configure_app(app)
     window = build_main_window(app, QSettings())
     window.show()
     return app.exec()
+
+
+def configure_app(app: QApplication) -> None:
+    """Name (also the settings folder) and icon, as the system shows them."""
+    app.setApplicationName(APP_NAME)
+    app.setOrganizationName(APP_NAME)
+    # Wayland desktops take the taskbar icon from the desktop entry of this name
+    # (fencelens-desktop-entry); X11, Windows and macOS use the window icon.
+    app.setDesktopFileName(APP_NAME)
+    app.setWindowIcon(QIcon(str(APP_ICON)))
+
+
+def set_windows_app_id() -> None:
+    """Give fencelens its own taskbar button and icon on Windows (before any window)."""
+    if sys.platform == "win32":
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(WINDOWS_APP_ID)
 
 
 def build_main_window(app: QApplication, settings: QSettings) -> MainWindow:

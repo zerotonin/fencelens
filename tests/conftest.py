@@ -47,6 +47,25 @@ def qapp():
 
 
 @pytest.fixture
+def app_with_logo(qapp):
+    """The shared app set up as ``main()`` does it; restored afterwards."""
+    from fencelens.gui.app import configure_app
+
+    before = (
+        qapp.applicationName(),
+        qapp.organizationName(),
+        qapp.desktopFileName(),
+        qapp.windowIcon(),
+    )
+    configure_app(qapp)
+    yield qapp
+    qapp.setApplicationName(before[0])
+    qapp.setOrganizationName(before[1])
+    qapp.setDesktopFileName(before[2])
+    qapp.setWindowIcon(before[3])
+
+
+@pytest.fixture
 def make_help_catalog(tmp_path):
     """Write ``{language: {page: markdown}}`` below a temporary folder and open it."""
     from fencelens.help_catalog import HelpCatalog

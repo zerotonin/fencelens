@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import QUrl
+from PySide6.QtCore import QTimer, QUrl
 from PySide6.QtGui import QAction, QWhatsThisClickedEvent
 from PySide6.QtWidgets import QApplication, QDockWidget, QTextBrowser, QWidgetAction
 
@@ -104,3 +104,18 @@ def test_about_shows_the_version_and_a_title_without_mnemonic(window):
     assert __version__ in window.about_text()
     for language in ("en", "de"):
         assert "&" not in TextCatalog.load(language).text("about.title")
+
+
+def test_the_about_box_shows_the_logo(window, app_with_logo):
+    seen = []
+
+    def inspect_and_close():
+        box = QApplication.activeModalWidget()
+        seen.append(box.iconPixmap().toImage())
+        box.accept()
+
+    QTimer.singleShot(0, inspect_and_close)
+    window._show_about()
+    size = seen[0].size()
+    logo = window.windowIcon().pixmap(size).toImage()
+    assert not logo.isNull() and seen[0] == logo.convertToFormat(seen[0].format())

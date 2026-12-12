@@ -33,6 +33,8 @@ CONTROL_TEXT_FIELDS: Final = ("label", "tip", "more", "help")
 RESOURCE_DIR: Final = Path(__file__).resolve().parent / "resources"
 TEXTS_DIR: Final = RESOURCE_DIR / "texts"
 HELP_DIR: Final = RESOURCE_DIR / "help"
+# The logo: window, taskbar and desktop-entry icon, README and documentation.
+APP_ICON: Final = RESOURCE_DIR / "icons" / "fencelens.svg"
 
 # ┌────────────────────────────────────────────────────────────┐
 # │ Help links  « help://page#section »                        │
