@@ -35,6 +35,7 @@ SAME_IN_EVERY_LANGUAGE = {
     "report.example.impossible_values",
     "report.example.station_lacks_variables",
     "report.example.empty_variables",
+    "report.example.missing_weather",
     "report.example.conflicting_times",
     "report.variable.hp30",
     "report.variable.ap30",
