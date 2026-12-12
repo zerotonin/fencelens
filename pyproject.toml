@@ -48,6 +48,7 @@ dev = [
 fencelens = "fencelens.gui.app:main"
 
 [project.scripts]
+fencelens-desktop-entry = "fencelens.cli.desktop:main_desktop_entry"
 fencelens-import = "fencelens.cli.data:main_import"
 fencelens-report = "fencelens.cli.data:main_report"
 fencelens-weather = "fencelens.cli.weather:main_weather"

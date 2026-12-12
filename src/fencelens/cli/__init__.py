@@ -4,4 +4,5 @@
 # ╠══════════════════════════════════════════════════════════════════╣
 # ║  Import, report, weather and space weather.                      ║
 # ╚══════════════════════════════════════════════════════════════════╝
-"""Command-line tools: ``fencelens-import``, ``fencelens-report``, ``fencelens-weather``."""
+"""Command-line tools: ``fencelens-import``, ``fencelens-report``, ``fencelens-weather``,
+``fencelens-spaceweather``, ``fencelens-derive`` and ``fencelens-desktop-entry``."""
