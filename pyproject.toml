@@ -29,8 +29,9 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Bio-Informatics",
 ]
 dependencies = [
-    "PySide6 >= 6.6",
+    "PySide6 >= 6.7",
     "pandas >= 2.2",
+    "pyqtgraph >= 0.13.7",
     "rich >= 13",
 ]
 
@@ -119,14 +120,15 @@ include_external_packages = true
 [[tool.importlinter.contracts]]
 name = "Only fencelens.gui may use Qt or the GUI"
 type = "protected"
-protected_modules = ["fencelens.gui", "PySide6"]
+protected_modules = ["fencelens.gui", "PySide6", "pyqtgraph"]
 allowed_importers = ["fencelens.gui"]
 
 [[tool.importlinter.contracts]]
-name = "Front ends use measures, fences, importers and weather; all use the model; never upwards"
+name = "Front ends use playback, measures, fences, importers and weather; all use the model; never upwards"
 type = "layers"
 layers = [
     "fencelens.gui | fencelens.cli",
+    "fencelens.playback",
     "fencelens.measures",
     "fencelens.fences",
     "fencelens.importers | fencelens.weather | fencelens.spaceweather",
