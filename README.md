@@ -1,3 +1,5 @@
+<img src="src/fencelens/resources/icons/fencelens.svg" alt="fencelens logo" width="120" align="right">
+
 # fencelens
 
 [![tests](https://github.com/zerotonin/fencelens/actions/workflows/tests.yml/badge.svg)](https://github.com/zerotonin/fencelens/actions/workflows/tests.yml)
@@ -26,6 +28,12 @@ conda env create -f environment.yml
 conda activate fencelens
 fencelens
 ```
+
+On GNOME and other Wayland desktops the taskbar shows the fencelens logo
+only once its desktop entry is installed: run `fencelens-desktop-entry`
+once (it also adds fencelens to the app menu; `--remove` takes it out
+again; run it again after installing fencelens in another environment).
+Windows, macOS and X11 show the logo without it.
 
 ## The desktop app
 

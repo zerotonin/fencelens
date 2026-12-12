@@ -1,6 +1,14 @@
 # The dashboard
 
-Start the desktop app with `fencelens`. *File → Import data…* opens the
+Start the desktop app with `fencelens`. On GNOME and other Wayland
+desktops, run `fencelens-desktop-entry` once so the taskbar shows the
+fencelens logo; it writes a desktop entry and the icon to your data
+folder (`$XDG_DATA_HOME`, by default `.local/share` in your home folder)
+and puts fencelens in the app menu, and `fencelens-desktop-entry
+--remove` deletes both. The entry starts the fencelens of the environment
+it was run from: run it again after reinstalling. Windows, macOS and X11
+show the logo without it.
+*File → Import data…* opens the
 import wizard (project file, site, files, run); *File → Open project…*
 opens a project, and the site picker chooses which site to play back.
 

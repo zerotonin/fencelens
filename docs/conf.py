@@ -37,3 +37,6 @@ napoleon_numpy_docstring = False
 html_theme = "furo"
 html_title = f"fencelens {release}"
 html_static_path = ["_static"]
+# The package's own logo, so there is one copy of it.
+html_logo = "../src/fencelens/resources/icons/fencelens.svg"
+html_favicon = html_logo
