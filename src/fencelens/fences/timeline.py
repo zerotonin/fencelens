@@ -47,6 +47,7 @@ from fencelens.constants import (
 from fencelens.model.derived import PERIOD_COLUMNS
 from fencelens.model.report import Finding
 from fencelens.model.series import Period
+from fencelens.model.times import to_utc_ns
 from fencelens.model.vocabulary import FenceStatus
 
 
@@ -207,9 +208,9 @@ def resolve_versions(segments: list[Segment], fences: pd.DataFrame) -> pd.DataFr
 
 def count_events(periods: pd.DataFrame, times: pd.Series) -> np.ndarray:
     """Events per period; the last period includes its end, later events count nowhere."""
-    values = times.to_numpy()
-    index = np.searchsorted(periods["start_time"].to_numpy(), values, side="right") - 1
-    ends = periods["end_time"].to_numpy()
+    values = to_utc_ns(times)
+    index = np.searchsorted(to_utc_ns(periods["start_time"]), values, side="right") - 1
+    ends = to_utc_ns(periods["end_time"])
     is_counted = (index >= 0) & (values <= ends[np.clip(index, 0, None)])
     return np.bincount(index[is_counted], minlength=len(periods))
 

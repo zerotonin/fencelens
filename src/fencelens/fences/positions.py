@@ -27,6 +27,7 @@ from fencelens.constants import (
 from fencelens.fences.geometry import FenceShape, LocalProjection, Place
 from fencelens.model.derived import EPISODE_COLUMNS
 from fencelens.model.report import Finding
+from fencelens.model.times import to_utc_ns
 from fencelens.model.vocabulary import FenceStatus
 
 FORBIDDEN = (Place.OUTSIDE, Place.EXCLUDED)
@@ -75,7 +76,7 @@ def place_fixes(
         periods:    Fence periods in time order, with ``shape`` per row (or None).
         projection: Local projection of the site.
     """
-    index = np.searchsorted(periods["start_time"].to_numpy(), fixes["time"].to_numpy(), "right")
+    index = np.searchsorted(to_utc_ns(periods["start_time"]), to_utc_ns(fixes["time"]), "right")
     index = np.clip(index - 1, 0, None)
     x, y = projection.to_metres(fixes["lat"].to_numpy(), fixes["lon"].to_numpy())
     place = np.full(len(fixes), Place.NO_FENCE, dtype=np.int8)
