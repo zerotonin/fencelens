@@ -124,3 +124,8 @@ def test_load_site_view_needs_derived_measures(project_path):
         assert ensure_derived(project, "Demo") is None
         view = load_site_view(project, "Demo")
     assert view.n_animals == len(view.labels) > 0
+
+
+def test_a_clicked_time_with_sub_second_digits_finds_its_step(view):
+    clicked = view.steps[5].timestamp() + 0.123456789
+    assert view.step_of(pd.Timestamp(clicked, unit="s", tz="UTC")) == 5

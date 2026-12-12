@@ -18,11 +18,12 @@ held for the interval it labels.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import cached_property
 
 import numpy as np
 import pandas as pd
 
-from fencelens.constants import PLAY_HOLD_MINUTES, SECONDS_PER_MINUTE
+from fencelens.constants import PLAY_HOLD_MINUTES, SECONDS_PER_MINUTE, TIMELINE_BIN
 from fencelens.fences.geometry import FenceShape, LocalProjection
 from fencelens.fences.positions import attach_shapes, build_shapes, place_fixes
 from fencelens.measures.calendar import HOUR, find_local_days
@@ -30,6 +31,7 @@ from fencelens.measures.weather import combine_hourly
 from fencelens.model.derived import SiteInputs
 from fencelens.model.site import SiteInfo
 from fencelens.model.vocabulary import CueKind
+from fencelens.playback.hours import summarise_bins
 from fencelens.weather.thi import compute_thi_adjusted, compute_thi_nrc
 
 # Place code of a cell without any position (the others are fences.geometry.Place).
@@ -55,7 +57,12 @@ class StoredResults:
 
 @dataclass(frozen=True)
 class SiteView:
-    """A site on ``steps`` (UTC) × animals; arrays are indexed [step, animal]."""
+    """A site on ``steps`` (UTC) × animals; arrays are indexed [step, animal].
+
+    ``hours`` holds positions, distance walked and positions outside per
+    animal and ``TIMELINE_BIN`` (:func:`fencelens.playback.hours.summarise_bins`),
+    from every position, not only the last one per step.
+    """
 
     site: SiteInfo
     steps: pd.DatetimeIndex
@@ -76,6 +83,7 @@ class SiteView:
     weather: pd.DataFrame
     space_weather: pd.DataFrame
     day_start_of_step: np.ndarray
+    hours: pd.DataFrame
     stored: StoredResults
 
     @property
@@ -95,6 +103,15 @@ class SiteView:
         """Steps an animal stays at its last position (``PLAY_HOLD_MINUTES``)."""
         return round(pd.Timedelta(minutes=PLAY_HOLD_MINUTES) / self.step)
 
+    @cached_property
+    def day_starts(self) -> np.ndarray:
+        """First step of each local day of the recording, in order (computed once)."""
+        return np.unique(self.day_start_of_step)
+
+    @property
+    def bin_origin(self) -> pd.Timestamp:
+        return compute_bin_origin(self.steps, self.site)
+
     @property
     def has_weather(self) -> bool:
         return bool(self.weather.notna().any().any())
@@ -108,8 +125,13 @@ class SiteView:
         return bool(self.shapes)
 
     def step_of(self, time: pd.Timestamp) -> int:
-        """Index of the step holding ``time``, clipped to the site's period."""
-        k = int(self.steps.searchsorted(time, side="right")) - 1
+        """Index of the step holding ``time``, clipped to the site's period.
+
+        Compared in nanoseconds: a clicked time has sub-second digits that the
+        steps' coarser unit cannot hold.
+        """
+        steps = self.steps.as_unit("ns")
+        k = int(steps.searchsorted(time.as_unit("ns"), side="right")) - 1
         return min(max(k, 0), self.n_steps - 1)
 
 
@@ -139,8 +161,20 @@ def build_site_view(inputs: SiteInputs, stored: StoredResults) -> SiteView:
         weather=build_hourly_weather(inputs.weather),
         space_weather=hold_space_weather(inputs.space_weather, steps),
         day_start_of_step=find_day_starts(steps, inputs.site.time_zone),
+        hours=summarise_bins(placed, TIMELINE_BIN, compute_bin_origin(steps, inputs.site)),
         stored=stored,
     )
+
+
+def compute_bin_origin(steps: pd.DatetimeIndex, site: SiteInfo) -> pd.Timestamp:
+    """A UTC time on a local full hour of the site, for hourly bins.
+
+    Bins counted from it start on local hours, so a local day is whole hours
+    even half an hour off UTC (Adelaide, Kolkata). Clock changes move by whole
+    hours and keep this; a zone changing by half an hour (Lord Howe) does not.
+    """
+    offset = steps[0].tz_convert(site.time_zone).utcoffset()
+    return pd.Timestamp(0, tz="UTC") - offset
 
 
 def build_steps(fixes: pd.DataFrame, event_times: pd.Series) -> pd.DatetimeIndex:

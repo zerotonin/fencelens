@@ -14,7 +14,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from fencelens.constants import HP30_STORM_THRESHOLD, MAX_FIX_GAP_MINUTES
+from fencelens.constants import HP30_STORM_THRESHOLD, MAX_FIX_GAP_MINUTES, METRES_PER_KM
 from fencelens.fences.geometry import Place
 from fencelens.measures.daily import compute_success_ratio
 from fencelens.model.vocabulary import CueKind, FenceStatus
@@ -164,18 +164,42 @@ def build_bin_edges(bounds: np.ndarray, bin_m: float) -> np.ndarray:
 
 
 def build_timeline_series(view: SiteView, rule: str) -> pd.DataFrame:
-    """Per bin: herd cues, share of expected positions, weather and the highest Hp30."""
+    """Per bin: herd cues, share of expected positions, distance walked, share outside,
+    weather and the highest Hp30.
+
+    ``rule`` must be ``TIMELINE_BIN`` or a multiple of it (``view.hours`` is
+    binned at ``TIMELINE_BIN``).
+    """
     herd = pd.DataFrame(
         {kind.value: view.cues[kind].sum(axis=1) for kind in CueKind}
         | {"positions": (view.place != NO_FIX).sum(axis=1)},
         index=view.steps,
     )
-    binned = herd.resample(rule).sum()
-    expected = pd.Series(view.n_animals, index=view.steps).resample(rule).sum()
+    origin = view.bin_origin
+    binned = herd.resample(rule, origin=origin).sum()
+    expected = pd.Series(view.n_animals, index=view.steps).resample(rule, origin=origin).sum()
     binned["position_share"] = binned.pop("positions") / expected
+    binned = binned.join(summarise_herd_bins(view.hours, rule, origin))
     weather = view.weather.reindex(columns=list(TIMELINE_WEATHER))
-    binned = binned.join(weather.resample(rule).mean())
-    return binned.join(view.space_weather["hp30"].resample(rule).max())
+    binned = binned.join(weather.resample(rule, origin=origin).mean())
+    return binned.join(view.space_weather["hp30"].resample(rule, origin=origin).max())
+
+
+def summarise_herd_bins(hours: pd.DataFrame, rule: str, origin: pd.Timestamp) -> pd.DataFrame:
+    """Per bin: metres walked per animal with a position, and the share of placed
+    positions outside the fence. A bin without positions has no row here; the
+    join in :func:`build_timeline_series` makes it NaN."""
+    per_animal = hours.groupby(
+        [pd.Grouper(level="bin", freq=rule, origin=origin), pd.Grouper(level="animal_id")]
+    ).sum()
+    herd = per_animal.groupby(level="bin").sum()
+    n_animals = (per_animal["n_fixes"] > 0).groupby(level="bin").sum()
+    return pd.DataFrame(
+        {
+            "distance_m": (herd["distance_km"] * METRES_PER_KM / n_animals).where(n_animals > 0),
+            "share_outside": (herd["n_outside"] / herd["n_placed"]).where(herd["n_placed"] > 0),
+        }
+    )
 
 
 def find_flag_runs(flags: np.ndarray, steps: pd.DatetimeIndex) -> list[Run]:

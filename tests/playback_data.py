@@ -9,6 +9,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import numpy as np
 import pandas as pd
 
@@ -27,8 +29,11 @@ def build_weather(hours: int = 72) -> pd.DataFrame:
     return table.assign(air_temp=20.0, rel_humidity=50.0, precipitation=1.0)
 
 
-def build_view(with_weather: bool = False) -> SiteView:
+def build_view(with_weather: bool = False, zone: str | None = None) -> SiteView:
+    """The synthetic site; ``zone`` replaces its time zone (default Europe/Berlin)."""
     inputs = build_site_inputs((build_weather(),) if with_weather else ())
+    if zone is not None:
+        inputs = replace(inputs, site=replace(inputs.site, time_zone=zone))
     derived = run_derive(inputs)
     stored = StoredResults(
         periods=derived.periods,

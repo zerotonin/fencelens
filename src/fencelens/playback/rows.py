@@ -93,7 +93,7 @@ class Panels:
 def describe_time(panels: Panels, k: int) -> Rows:
     view, values = panels.view, panels.values
     herd = compute_herd_snapshot(view, k)
-    day_starts = np.unique(view.day_start_of_step)
+    day_starts = view.day_starts
     day = int(np.searchsorted(day_starts, view.day_start_of_step[k])) + 1
     return [
         values.row("local_time", values.local(view.steps[k])),

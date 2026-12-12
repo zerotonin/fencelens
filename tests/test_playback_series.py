@@ -31,6 +31,7 @@ from fencelens.playback.series import (
     find_silent_runs,
     find_storm_runs,
     locate_steps,
+    summarise_herd_bins,
 )
 from fencelens.playback.view import NO_FIX
 from playback_data import build_view
@@ -128,3 +129,21 @@ def test_step_table_gives_degrees_back(view):
 def test_locate_steps_does_not_clip_early_times(view):
     times = pd.Series([view.steps[0] - view.step, view.steps[0], view.steps[3] + view.step / 2])
     assert locate_steps(view, times).tolist() == [-1, 0, 3]
+
+
+def test_herd_bins_average_walkers_and_pool_placed_positions():
+    index = pd.MultiIndex.from_tuples(
+        [(START, 1), (START, 2), (START + pd.Timedelta(hours=1), 1)], names=["bin", "animal_id"]
+    )
+    hours = pd.DataFrame(
+        {
+            "n_fixes": [6, 6, 3],
+            "distance_km": [0.3, 0.1, 0.2],
+            "n_placed": [6, 0, 0],
+            "n_outside": [3, 0, 0],
+        },
+        index=index,
+    )
+    herd = summarise_herd_bins(hours, "1h", pd.Timestamp(0, tz="UTC"))
+    assert herd["distance_m"].tolist() == [200.0, 200.0]
+    assert herd["share_outside"].iloc[0] == 0.5 and np.isnan(herd["share_outside"].iloc[1])
