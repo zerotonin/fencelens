@@ -139,7 +139,8 @@ def test_other_project_formats_are_refused(project_path):
         connection.execute("UPDATE meta SET value = '99' WHERE key = 'schema_version'")
     connection.close()
     with pytest.raises(
-        ProjectFileError, match=f"format 99; this fencelens reads format {SCHEMA_VERSION}"
+        ProjectFileError,
+        match=f"format 99; this fencelens reads format {SCHEMA_VERSION}. Open it with",
     ):
         ProjectFile.open(project_path)
 

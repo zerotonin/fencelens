@@ -92,12 +92,16 @@ def build_daily_table(inputs: DailyInputs) -> pd.DataFrame:
     table[list(NEEDS_POSITIONS)] = table[list(NEEDS_POSITIONS)].fillna(0.0).where(has_positions)
     has_placed = table["share_outside"].notna()
     table["escape_episodes"] = table["escape_episodes"].where(has_placed)
-    sound = table["sound_cues"]
-    table["success_ratio"] = ((sound - table["pulses"]) / sound).where(sound > 0)
+    table["success_ratio"] = compute_success_ratio(table["sound_cues"], table["pulses"])
     table = table.join(inputs.weather_days, on="day")
     table = table.reset_index()
     table["day"] = format_days(table["day"])
     return table.reindex(columns=["animal_id", "day", *DAILY_COLUMNS])
+
+
+def compute_success_ratio(sound: pd.Series, pulses: pd.Series) -> pd.Series:
+    """Share of sound cues not followed by a pulse; NaN without sound cues."""
+    return ((sound - pulses) / sound).where(sound > 0)
 
 
 def list_animal_days(placed: pd.DataFrame) -> pd.DataFrame:

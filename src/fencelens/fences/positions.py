@@ -48,6 +48,13 @@ def build_shapes(rings: pd.DataFrame, projection: LocalProjection) -> dict[int, 
     return shapes
 
 
+def attach_shapes(periods: pd.DataFrame, shapes: dict[int, FenceShape]) -> pd.DataFrame:
+    """``periods`` with the ``shape`` of each period's fence version (None without one)."""
+    return periods.assign(
+        shape=[None if pd.isna(fence) else shapes.get(int(fence)) for fence in periods["fence_id"]]
+    )
+
+
 def find_unusable_versions(fences: pd.DataFrame, shapes: dict[int, FenceShape]) -> Finding:
     """Fence versions stored without a usable border ring."""
     unusable = fences[~fences["fence_id"].isin(shapes)].sort_values("version_time")

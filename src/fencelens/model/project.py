@@ -304,6 +304,14 @@ class ProjectFile:
         """Replace the derived tables of the site ``name``."""
         store_derived(self._connection, self._site_id(name), derived)
 
+    def load_animals(self, name: str) -> pd.DataFrame:
+        """animal_id, label and collar_id of the site ``name``."""
+        return pd.read_sql_query(
+            "SELECT animal_id, label, collar_id FROM animals WHERE site_id = ? ORDER BY label",
+            self._connection,
+            params=(self._site_id(name),),
+        )
+
     def load_derived(self, name: str, table: str) -> pd.DataFrame:
         """A derived table of the site ``name`` (empty before the first derive run)."""
         return load_derived(self._connection, self._site_id(name), table)
@@ -382,6 +390,7 @@ def validate_schema_version(connection: sqlite3.Connection, path: Path) -> int:
     version = int(row[0])
     if version != SCHEMA_VERSION and version not in UPGRADES:
         raise ProjectFileError(
-            f"{path.name} has project format {row[0]}; this fencelens reads format {SCHEMA_VERSION}"
+            f"{path.name} has project format {row[0]}; this fencelens reads format"
+            f" {SCHEMA_VERSION}. Open it with the fencelens version that wrote it, or a newer one"
         )
     return version

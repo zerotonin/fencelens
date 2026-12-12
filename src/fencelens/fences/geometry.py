@@ -52,12 +52,24 @@ class LocalProjection:
     lat0: float
     lon0: float
 
+    @classmethod
+    def around(cls, fixes: pd.DataFrame) -> LocalProjection:
+        """Centred on the median position: a stored centre far away would scale distances."""
+        return cls(float(fixes["lat"].median()), float(fixes["lon"].median()))
+
     def to_metres(self, lat: np.ndarray, lon: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """East (x) and north (y) offsets in metres."""
         scale = np.pi / 180.0 * EARTH_RADIUS_M
         x = (np.asarray(lon, dtype=float) - self.lon0) * scale * np.cos(np.radians(self.lat0))
         y = (np.asarray(lat, dtype=float) - self.lat0) * scale
         return x, y
+
+    def to_degrees(self, x: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Latitude and longitude of local metres (inverse of :meth:`to_metres`)."""
+        scale = np.pi / 180.0 * EARTH_RADIUS_M
+        lat = self.lat0 + np.asarray(y, dtype=float) / scale
+        lon = self.lon0 + np.asarray(x, dtype=float) / (scale * np.cos(np.radians(self.lat0)))
+        return lat, lon
 
 
 @dataclass(frozen=True)

@@ -18,6 +18,7 @@ import pandas as pd
 from fencelens.errors import ProjectFileError
 from fencelens.fences.geometry import LocalProjection
 from fencelens.fences.positions import (
+    attach_shapes,
     build_shapes,
     find_contradicted_periods,
     find_escape_episodes,
@@ -47,14 +48,10 @@ def run_derive(inputs: SiteInputs) -> DerivedSite:
         raise ProjectFileError(f"site {inputs.site.name!r} has no positions")
     period = (fixes["time"].min(), fixes["time"].max())
     timeline = build_fence_timeline(inputs.events, inputs.fences, period)
-    # The positions' own centre: a stored centre far from them would scale distances.
-    projection = LocalProjection(float(fixes["lat"].median()), float(fixes["lon"].median()))
+    projection = LocalProjection.around(fixes)
     shapes = build_shapes(inputs.rings, projection)
     periods = timeline.periods
-    with_shapes = periods.assign(
-        shape=[None if pd.isna(fence) else shapes.get(int(fence)) for fence in periods["fence_id"]]
-    )
-    placed = place_fixes(fixes, with_shapes, projection)
+    placed = place_fixes(fixes, attach_shapes(periods, shapes), projection)
     episodes = find_escape_episodes(placed)
     daily = build_daily_table(
         DailyInputs(
