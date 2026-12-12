@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import QTimer, QUrl
 from PySide6.QtGui import QAction, QWhatsThisClickedEvent
-from PySide6.QtWidgets import QApplication, QDockWidget, QTextBrowser, QWidgetAction
+from PySide6.QtWidgets import QApplication, QDockWidget, QMessageBox, QTextBrowser, QWidgetAction
 
 from fencelens import __version__
 from fencelens.help_catalog import HelpLink
@@ -110,12 +110,18 @@ def test_the_about_box_shows_the_logo(window, app_with_logo):
     seen = []
 
     def inspect_and_close():
-        box = QApplication.activeModalWidget()
+        box = next(
+            widget
+            for widget in QApplication.topLevelWidgets()
+            if isinstance(widget, QMessageBox) and widget.isVisible()
+        )
         seen.append(box.iconPixmap().toImage())
         box.accept()
 
     QTimer.singleShot(0, inspect_and_close)
     window._show_about()
+    # macOS shows the About box without blocking: the call returns before the timer.
+    QApplication.processEvents()
     size = seen[0].size()
     logo = window.windowIcon().pixmap(size).toImage()
     assert not logo.isNull() and seen[0] == logo.convertToFormat(seen[0].format())
