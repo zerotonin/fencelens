@@ -86,7 +86,7 @@ def import_with_progress(console: Console, args: argparse.Namespace) -> ImportRe
 
 
 def main_report(argv: list[str] | None = None) -> int:
-    """Print the import reports stored in a project file, weather included."""
+    """Print the reports stored in a project file: imports, weather and derived measures."""
     args = build_report_parser().parse_args(argv)
     console = Console()
     if not args.project.is_file():
@@ -94,13 +94,20 @@ def main_report(argv: list[str] | None = None) -> int:
         return EXIT_FAILURE
     try:
         with ProjectFile.open(args.project) as project:
-            reports = project.load_reports() + project.load_series_reports()
+            reports = (
+                project.load_reports()
+                + project.load_series_reports()
+                + project.load_derive_reports()
+            )
+            is_cleared = project.is_derived_cleared
     except FencelensError as error:
         print_plain(console, f"Error: {error}")
         return EXIT_FAILURE
     texts = TextCatalog.load(args.language)
     for site, report in reports:
         print_plain(console, "\n".join(render_report(report, texts, site)) + "\n")
+    if is_cleared:
+        print_plain(console, texts.text("report.derived_cleared"))
     return 0
 
 

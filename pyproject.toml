@@ -51,6 +51,7 @@ fencelens-import = "fencelens.cli.data:main_import"
 fencelens-report = "fencelens.cli.data:main_report"
 fencelens-weather = "fencelens.cli.weather:main_weather"
 fencelens-spaceweather = "fencelens.cli.weather:main_space_weather"
+fencelens-derive = "fencelens.cli.derive:main_derive"
 
 [project.urls]
 Homepage = "https://zerotonin.github.io/fencelens/"
@@ -122,10 +123,12 @@ protected_modules = ["fencelens.gui", "PySide6"]
 allowed_importers = ["fencelens.gui"]
 
 [[tool.importlinter.contracts]]
-name = "Front ends use importers and weather, they use the model, never upwards"
+name = "Front ends use measures, fences, importers and weather; all use the model; never upwards"
 type = "layers"
 layers = [
     "fencelens.gui | fencelens.cli",
+    "fencelens.measures",
+    "fencelens.fences",
     "fencelens.importers | fencelens.weather | fencelens.spaceweather",
     "fencelens.model",
 ]
