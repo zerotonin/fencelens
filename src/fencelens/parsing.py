@@ -74,7 +74,8 @@ def load_csv_text(path: Path, columns: list[str]) -> pd.DataFrame:
             if is_semicolon_header(header)
             else ""
         )
-        raise ImportFormatError(path.name, f"missing columns {sorted(missing)}{hint}")
+        names = ", ".join(f'"{name}"' for name in sorted(missing))
+        raise ImportFormatError(path.name, f"missing columns {names}{hint}")
     wanted = set(columns)
     try:
         frame = pd.read_csv(
@@ -297,3 +298,35 @@ def map_words(values: pd.Series, words: Mapping[str, str], source: str) -> pd.Se
     mapped = values.str.strip().map(words)
     fail_at_first(values[mapped.isna()], source, "unknown word {value} in {column}")
     return mapped.astype(str)
+
+
+# ─────────────────────────────────────────────────────────────────
+#  Files before reading: present, and not a saved web page
+# ─────────────────────────────────────────────────────────────────
+
+# Enough to see an HTML start after a byte-order mark and blank lines.
+HTML_SNIFF_BYTES = 512
+
+
+def validate_paths(paths: list[Path]) -> None:
+    """Raise for the first path that is not an existing file.
+
+    Raises:
+        ImportFormatError: Naming the missing file.
+    """
+    for path in paths:
+        if not path.is_file():
+            raise ImportFormatError(path.name, "file does not exist")
+        if is_web_page(path):
+            raise ImportFormatError(
+                path.name,
+                "this is a web page (HTML), not a data file; often a login or error page"
+                " was saved instead of the file. Download the export again",
+            )
+
+
+def is_web_page(path: Path) -> bool:
+    """True if the file starts like an HTML document."""
+    with path.open("rb") as handle:
+        start = handle.read(HTML_SNIFF_BYTES).lstrip(b"\xef\xbb\xbf \t\r\n").lower()
+    return start.startswith((b"<!doctype html", b"<html"))

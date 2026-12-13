@@ -29,7 +29,13 @@ from fencelens.model.series import (
     SeriesSource,
     drop_repeated_times,
 )
-from fencelens.parsing import load_csv_text, load_header, parse_numbers, parse_utc_times
+from fencelens.parsing import (
+    load_csv_text,
+    load_header,
+    parse_numbers,
+    parse_utc_times,
+    validate_paths,
+)
 from fencelens.spaceweather.gfz_format import (
     ATTRIBUTION,
     INDICES,
@@ -48,6 +54,7 @@ def read_space_weather_files(paths: list[Path]) -> SeriesBundle:
     Raises:
         ImportFormatError: Naming the file and what it lacks.
     """
+    validate_paths(paths)
     if len(paths) == 1 and paths[0].suffix.lower() == ".csv":
         source = file_source(paths, INTERVAL_MINUTES)
         source = SeriesSource(source.provider, source.label, INTERVAL_MINUTES, UNKNOWN_LICENCE, "")

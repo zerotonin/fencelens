@@ -22,13 +22,11 @@ from fencelens.importers.mapping import load_mapping
 from fencelens.importers.vendors.eshepherd_atb import EShepherdAtbImporter
 from fencelens.importers.vendors.generic_csv import GenericCsvImporter
 from fencelens.importers.vendors.monil import MonilImporter
+from fencelens.parsing import validate_paths
 
 # Picked by detection. The generic CSV importer is chosen with a column
 # mapping instead (fencelens-import --mapping).
 IMPORTERS: tuple[Importer, ...] = (MonilImporter(), EShepherdAtbImporter())
-
-
-HTML_SNIFF_BYTES = 512
 
 
 def detect_importer(paths: list[Path]) -> Importer:
@@ -60,27 +58,3 @@ def build_mapped_importer(mapping_path: Path) -> Importer:
         ImportFormatError: If the mapping cannot be read or is wrong.
     """
     return GenericCsvImporter(load_mapping(mapping_path))
-
-
-def validate_paths(paths: list[Path]) -> None:
-    """Raise for the first path that is not an existing file.
-
-    Raises:
-        ImportFormatError: Naming the missing file.
-    """
-    for path in paths:
-        if not path.is_file():
-            raise ImportFormatError(path.name, "file does not exist")
-        if is_web_page(path):
-            raise ImportFormatError(
-                path.name,
-                "this is a web page (HTML), not a data export; often a login or error page"
-                " was saved instead of the file. Download the export again",
-            )
-
-
-def is_web_page(path: Path) -> bool:
-    """True if the file starts like an HTML document."""
-    with path.open("rb") as handle:
-        start = handle.read(HTML_SNIFF_BYTES).lstrip(b"\xef\xbb\xbf \t\r\n").lower()
-    return start.startswith((b"<!doctype html", b"<html"))

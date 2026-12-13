@@ -68,7 +68,7 @@ def test_load_csv_text_tolerates_spaces_around_header_names(tmp_path):
 def test_load_csv_text_names_missing_columns(tmp_path):
     path = tmp_path / "a.csv"
     path.write_text("id\n1\n", encoding="utf-8")
-    with pytest.raises(ImportFormatError, match="a.csv: missing columns \\['lat'\\]"):
+    with pytest.raises(ImportFormatError, match='a.csv: missing columns "lat"'):
         load_csv_text(path, ["id", "lat"])
 
 

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from fencelens.constants import ProgressCallback
 from fencelens.errors import ImportFormatError
-from fencelens.importers import detect_importer, validate_paths
+from fencelens.importers import detect_importer
 from fencelens.importers.base import Importer
 from fencelens.importers.cleanup import CleanResult, clean_bundle
 from fencelens.model.bundle import BUNDLE_COLUMNS, ImportBundle, validate_bundle
@@ -21,6 +21,7 @@ from fencelens.model.project import ImportResult
 from fencelens.model.report import ImportReport, utc_now
 from fencelens.model.site import SiteInfo
 from fencelens.model.vocabulary import CueKind
+from fencelens.parsing import validate_paths
 
 
 @dataclass(frozen=True)

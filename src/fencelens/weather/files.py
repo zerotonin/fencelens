@@ -22,7 +22,13 @@ import pandas as pd
 from fencelens.constants import SECONDS_PER_MINUTE, WEATHER_UNITS
 from fencelens.errors import ImportFormatError
 from fencelens.model.series import SeriesBundle, SeriesSource, drop_repeated_times
-from fencelens.parsing import load_csv_text, parse_local_times, parse_numbers, parse_utc_times
+from fencelens.parsing import (
+    load_csv_text,
+    parse_local_times,
+    parse_numbers,
+    parse_utc_times,
+    validate_paths,
+)
 from fencelens.weather.file_preset import WeatherPreset
 from fencelens.weather.units import convert
 
@@ -37,6 +43,7 @@ def read_weather_files(paths: list[Path], preset: WeatherPreset) -> SeriesBundle
     Raises:
         ImportFormatError: Naming the file, row and column of the first problem.
     """
+    validate_paths(paths)
     tables = [load_weather_file(path, preset) for path in paths]
     table, conflicts = drop_repeated_times(pd.concat(tables, ignore_index=True))
     if len(table) < MIN_ROWS:
