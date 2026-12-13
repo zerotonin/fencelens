@@ -70,9 +70,7 @@ class ImportWizard(QWizard):
         self.texts = texts
         self.result_site = ""
         self.setWindowTitle(texts.text("wizard.title"))
-        for button, key in WIZARD_BUTTONS.items():
-            self.setButtonText(button, texts.text(f"wizard.button.{key}.label"))
-            apply_tips(self.button(button), texts, f"wizard.button.{key}")
+        self._set_up_buttons()
         self.project_page = ProjectPage(texts, project)
         self.site_page = SitePage(texts)
         self.files_page = FilesPage(texts)
@@ -84,6 +82,18 @@ class ImportWizard(QWizard):
         self.weather_id = self.addPage(self.weather_page)
         self.addPage(self.space_weather_page)
         self.addPage(self.run_page)
+
+    def _set_up_buttons(self) -> None:
+        """Label and explain the buttons, the plain Back button Qt keeps for Aero included."""
+        back = QWizard.WizardButton.BackButton
+        # In the Aero style (Windows) button(Back) is Qt's arrow in the title bar; where
+        # Aero is off, Qt shows a plain Back button instead, which must explain itself too.
+        plain_back = QPushButton(self.texts.text(f"wizard.button.{WIZARD_BUTTONS[back]}.label"))
+        apply_tips(plain_back, self.texts, f"wizard.button.{WIZARD_BUTTONS[back]}")
+        self.setButton(back, plain_back)
+        for button, key in WIZARD_BUTTONS.items():
+            self.setButtonText(button, self.texts.text(f"wizard.button.{key}.label"))
+            apply_tips(self.button(button), self.texts, f"wizard.button.{key}")
 
     @property
     def project_path(self) -> Path:

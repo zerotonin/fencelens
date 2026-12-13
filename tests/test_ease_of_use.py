@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
     QScrollBar,
     QTextBrowser,
     QWidget,
+    QWizard,
 )
 
 from fencelens.constants import LANGUAGES
@@ -170,3 +171,22 @@ def test_table_keys_are_whole_names():
         "| F1 (Cmd+? on macOS) | Help |\n| Ctrl+Left / Ctrl+Right | Cue |\n"
     )
     assert read_table_keys(table) == {"F1", "Cmd+?", "Ctrl+Left", "Ctrl+Right"}
+
+
+@pytest.mark.parametrize("style", [QWizard.WizardStyle.AeroStyle, QWizard.WizardStyle.ClassicStyle])
+def test_every_back_button_of_the_wizard_explains_itself_and_goes_back(opened, style, tmp_path):
+    # Aero exists only on Windows: there button(Back) is Qt's arrow in the title bar, and
+    # Qt keeps a plain Back button for when Aero is off. Elsewhere this runs Classic twice.
+    wizard = ImportWizard(TextCatalog.load("en"), None, opened)
+    try:
+        wizard.setWizardStyle(style)
+        wizard.project_page.edit.setText(str(tmp_path / "new.fencelens"))
+        wizard.show()
+        wizard.next()
+        assert wizard.currentPage() is wizard.site_page
+        assert find_unexplained(wizard) == []
+        wizard.button(QWizard.WizardButton.BackButton).click()
+        assert wizard.currentPage() is wizard.project_page
+    finally:
+        wizard.close()
+        wizard.deleteLater()
