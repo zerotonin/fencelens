@@ -19,7 +19,7 @@ TEXTS = TextCatalog(
     {
         "k.label": "&Open",
         "k.tip": "Open a project.",
-        "k.more": "a < b",
+        "k.more": "a < b, see [THI](help://glossary#thi) and [x](javascript:alert(1))",
         "k.help": "help://index",
         "help.more_link": "More",
     },
@@ -30,6 +30,8 @@ def test_whats_this_text_escapes_markup_and_links_to_the_help():
     html = build_whats_this(TEXTS, "k")
     assert "a &lt; b" in html
     assert 'href="help://index"' in html
+    assert '<a href="help://glossary#thi">THI</a>' in html
+    assert "javascript" not in html.split("[x]")[0] and 'href="javascript' not in html
 
 
 def test_apply_texts_sets_label_and_all_tips(qapp):

@@ -1,7 +1,7 @@
 # Space weather (GFZ Potsdam)
 
 Geomagnetic activity for the whole study period, one series for all
-sites: the half-hourly indices Hp30 and ap30 and the three-hourly Kp from
+sites: the half-hourly indices [Hp30](help://glossary#hp30) and ap30 and the three-hourly [Kp](help://glossary#kp) from
 the GFZ Helmholtz Centre for Geosciences (CC BY 4.0; Kp: Matzka et al.
 2021, Hp30 and ap30: Yamazaki et al. 2022).
 

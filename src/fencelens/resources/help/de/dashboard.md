@@ -4,6 +4,8 @@ Das Dashboard spielt einen Standort in der Zeit ab: die Herde auf der
 Karte, den in diesem Moment aktiven Zaun, die Felder rechts und darunter
 die ganze Aufzeichnung als Zeitleiste.
 
+![Das Dashboard mit dem Demoprojekt: ein Tier außerhalb des Zauns](images/overview.png)
+
 ## Ein Projekt öffnen {#opening}
 
 *Datei → Projekt öffnen…* öffnet eine Projektdatei (`.fencelens`). Ihre
@@ -17,7 +19,7 @@ Tageswerte und speichert sie in der Projektdatei (wie `fencelens-derive`).
 | Bedienelement | Taste | Wirkung |
 |---|---|---|
 | Abspielen | Leertaste | Abspielen oder anhalten |
-| Schritt zurück / vor | Pfeil links / rechts | Ein Zeitschritt |
+| Schritt zurück / vor | Pfeil links / rechts | Ein [Zeitschritt](help://glossary#time-step) |
 | Voriges / nächstes Signal | Strg+Pfeil links / rechts | Zum vorigen oder nächsten Signal eines beliebigen Tiers |
 | Ganzer Standort | Pos1 | Alle Orte zeigen, an denen ein Tier war, und die ganze Aufzeichnung |
 
@@ -40,7 +42,7 @@ steht:
 |---|---|
 | Blaugrün | innerhalb des Zauns |
 | Zinnoberrot | außerhalb des Zauns |
-| Rötliches Purpur | in einer Ausschlusszone |
+| Rötliches Purpur | in einer [Ausschlusszone](help://glossary#exclusion-zone) |
 | Grau | kein bekannter Zaun (Wechsel oder unbekannter Zeitraum) |
 | blass | eine aus einem früheren Schritt gehaltene Position (bis 30 Minuten alt) |
 
@@ -58,11 +60,11 @@ Du die Karte.
   diesem Schritt eine Position gesendet haben und wie viele gezeigt werden
   (gehaltene Positionen eingeschlossen), der mittlere Abstand der gezeigten
   zur Herdenmitte, GNSS-Genauigkeit.
-- **Zaun**: der Zaunzeitraum jetzt: eindeutig, Wechsel oder unbekannt, mit
+- **Zaun**: der [Zaunzeitraum](help://glossary#fence-period) jetzt: eindeutig, Wechsel oder unbekannt, mit
   Beginn und Ende ([wie Zeiträume bestimmt werden](measures/fence_timeline.md)).
 - **Gewähltes Tier**: Ort, Tiefe (Abstand zur Zaunlinie; positiv in einem
   verbotenen Bereich), Abstand zur Herdenmitte, Signale heute (seit
-  Mitternacht Ortszeit) und bisher, und die Erfolgsquote.
+  Mitternacht Ortszeit) und bisher, und die [Erfolgsquote](help://glossary#success-ratio).
 - **Herde**: eine Zeile je Tier; klick eine Überschrift zum Sortieren, eine
   Zeile zum Wählen.
 - **Wetter** und **Weltraumwetter**: die Werte der aktuellen Stunde. Diese
@@ -73,21 +75,21 @@ Du die Karte.
 
 Die Grafiken zeigen je Stunde:
 
-- **Signale:** Töne, Impulse und Ausbruchsereignisse der ganzen Herde.
+- **Signale:** Töne, [Impulse](help://glossary#pulse) und Ausbruchsereignisse der ganzen Herde.
 - **Positionen:** die empfangenen Positionen als Anteil der erwarteten,
   also jedes Tier des Standorts mit einer Position je Zeitschritt. Ein
   Einbruch heißt, dass Halsbänder still waren (Akku leer, kein GNSS-Fix,
   außer Funkreichweite); ein Tier, das später kam oder früher ging, senkt
   ihn ebenfalls.
 - **Anteil außerhalb:** von den Positionen mit bekanntem Zaun der Anteil
-  außerhalb der Grenze oder in einer Sperrzone, gezählt wie in der
+  außerhalb der Grenze oder in einer Ausschlusszone, gezählt wie in der
   Tagestabelle. Die Achse passt sich den Werten an, lies also die Zahlen.
 - **Laufstrecke:** Meter je Tier und Stunde, gemittelt über die Tiere, die
   in der Stunde eine Position gesendet haben. Schritte über eine Lücke von
   mehr als einer Stunde oder schneller, als ein Tier läuft (GNSS-Sprünge),
   zählen null, wie in der Tagestabelle; die Stunden eines Tages ergeben
   seine Strecke dort.
-- **Wetter:** Lufttemperatur und THI. **Hp30:** der höchste Wert der
+- **Wetter:** Lufttemperatur und [THI](help://glossary#thi). **[Hp30](help://glossary#hp30):** der höchste Wert der
   Stunde, die Sturmschwelle gepunktet.
 
 Welche Grafiken zu sehen sind, wählst Du unter *Ansicht →

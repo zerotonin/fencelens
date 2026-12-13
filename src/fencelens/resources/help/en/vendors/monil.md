@@ -6,7 +6,7 @@ recognises them by their column names, not by their file names.
 | File | Columns | Content |
 |---|---|---|
 | GNSS | `time`, `device_id`, `short_id`, `last_latitude_deg`, `last_longitude_deg` | Positions, every 1 to 20 min |
-| Events | `Short ID`, `Time`, `Event Type`, `Fence Name`, `Latitude (deg)`, `Longitude (deg)` | Sound cues, pulses and escapes |
+| Events | `Short ID`, `Time`, `Event Type`, `Fence Name`, `Latitude (deg)`, `Longitude (deg)` | [Sound cues](help://glossary#sound-cue), [pulses](help://glossary#pulse) and escapes |
 | Fences | `fence_id`, `name`, `type`, `point_seq`, `longitude`, `latitude`, `timestamp` | Virtual fences, one row per corner |
 
 ## What fencelens does with them {#handling}
@@ -17,7 +17,7 @@ recognises them by their column names, not by their file names.
 - Spaces at the end of fence names are removed, so `Weide 3 ` and
   `Weide 3` are the same fence.
 - Each `fence_id` is one version of a fence. It has a border and up to two
-  exclusion zones (`exclusion_zone_1`, `exclusion_zone_2`).
+  [exclusion zones](help://glossary#exclusion-zone) (`exclusion_zone_1`, `exclusion_zone_2`).
 - All times are stored in UTC.
 
 ## Open questions {#open-questions}

@@ -108,6 +108,15 @@ def store_import(job: WizardJob, progress: ProgressCallback) -> ImportResult:
     return result
 
 
+WIZARD_BUTTONS = {
+    QWizard.WizardButton.BackButton: "back",
+    QWizard.WizardButton.NextButton: "next",
+    QWizard.WizardButton.CommitButton: "commit",
+    QWizard.WizardButton.FinishButton: "finish",
+    QWizard.WizardButton.CancelButton: "cancel",
+}
+
+
 class ImportWizard(QWizard):
     """Guides one import; ``result_site`` is set once the site is stored."""
 
@@ -116,7 +125,9 @@ class ImportWizard(QWizard):
         self.texts = texts
         self.result_site = ""
         self.setWindowTitle(texts.text("wizard.title"))
-        self.setButtonText(QWizard.WizardButton.CommitButton, texts.text("wizard.start"))
+        for button, key in WIZARD_BUTTONS.items():
+            self.setButtonText(button, texts.text(f"wizard.button.{key}.label"))
+            apply_tips(self.button(button), texts, f"wizard.button.{key}")
         self.project_page = ProjectPage(texts, project)
         self.site_page = SitePage(texts)
         self.files_page = FilesPage(texts)
@@ -154,6 +165,7 @@ class ProjectPage(QWizardPage):
         describe_page(self, texts, "project")
         self.edit = QLineEdit(str(project) if project else "")
         self.edit.textChanged.connect(self._check)
+        apply_tips(self.edit, texts, "wizard.project")
         browse = QPushButton(texts.text("wizard.browse.label"))
         apply_tips(browse, texts, "wizard.browse")
         browse.clicked.connect(self._browse)
@@ -252,6 +264,7 @@ class FilesPage(QWizardPage):
         # Starting the import is final: the run page has no Back, so it never runs twice.
         self.setCommitPage(True)
         self.list = QListWidget()
+        apply_tips(self.list, texts, "wizard.files")
         self.status = QLabel()
         self.status.setWordWrap(True)
         buttons = QHBoxLayout()

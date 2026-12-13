@@ -11,6 +11,8 @@ text = "<h3>fencelens {version}</h3><p>Daten von Halsbändern für virtuelle Zä
 [help]
 more_link = "Mehr in der Hilfe …"
 page_missing = "Diese Hilfeseite gibt es nicht: {page}"
+search_title = "Suchergebnisse für „{query}“"
+no_results = "Nichts gefunden für „{query}“. Versuche es mit weniger oder kürzeren Wörtern."
 
 [welcome]
 label = "Kein Projekt geöffnet. Das Menü Hilfe erklärt, wie fencelens funktioniert."
@@ -38,6 +40,9 @@ export_failed = "Die Ansicht konnte nicht exportiert werden: {reason}. Wähle ei
 tiles_failed = "{failed} von {total} Kartenkacheln konnten nicht geladen werden ({reason}); die Karte zeigt den Rest. Prüfe die Internetverbindung und schalte den Hintergrund aus und wieder an."
 tiles_loading = "Lade {count} Kartenkacheln von {host}: dabei werden Deine IP-Adresse und die Lage des Standorts gesendet. Unter Ansicht kannst Du den Hintergrund ausschalten."
 tiles_loaded = "{count} Kartenkacheln von {host} geladen (der Server hat Deine IP-Adresse und die Lage des Standorts erhalten). Unter Ansicht kannst Du den Hintergrund ausschalten."
+demo_building = "Das Demoprojekt wird in {folder} angelegt (einige Sekunden)…"
+demo_failed = "Das Demoprojekt konnte nicht in {folder} angelegt werden: {reason}. Prüfe, ob dieser Ordner beschreibbar ist und freien Platz hat."
+unknown_action = "Dieser Hilfelink verlangt {name!r}; diese Version von fencelens kennt das nicht."
 
 [help_panel]
 label = "Hilfe"
@@ -61,6 +66,12 @@ help = "help://index#using-help"
 label = "Start"
 tip = "Zur Startseite der Hilfe."
 more = "Öffnet die Übersichtsseite der Hilfe."
+help = "help://index#using-help"
+
+[help_panel.search]
+label = "Hilfe durchsuchen"
+tip = "Gib Wörter ein und drücke die Eingabetaste, um sie in der Hilfe zu finden."
+more = "Listet die Abschnitte der Hilfe, die jedes eingegebene Wort enthalten, in der Sprache der Oberfläche und mit einem kurzen Auszug. Klicke auf ein Ergebnis, um es zu öffnen; Zurück führt zur Seite, die Du gerade gelesen hast."
 help = "help://index#using-help"
 
 [menu.file]
@@ -99,7 +110,7 @@ title = "&Grafiken der Zeitleiste"
 [menu.view.timeline.cues]
 label = "&Signale"
 tip = "Tonsignale, Stromimpulse und Ausbrüche der Herde pro Stunde zeigen."
-more = "Tonsignale, Stromimpulse und Ausbruchsereignisse aller Tiere pro Stunde."
+more = "[Tonsignale](help://glossary#sound-cue), [Stromimpulse](help://glossary#pulse) und Ausbruchsereignisse aller Tiere pro Stunde."
 help = "help://dashboard#timeline"
 
 [menu.view.timeline.positions]
@@ -110,8 +121,8 @@ help = "help://dashboard#timeline"
 
 [menu.view.timeline.outside]
 label = "Anteil &außerhalb"
-tip = "Anteil der Positionen außerhalb des Zauns oder in einer Sperrzone pro Stunde zeigen."
-more = "Von allen Positionen der Stunde mit bekanntem Zaun der Anteil außerhalb der Grenze oder in einer Sperrzone, nach derselben Regel wie die Tagestabelle. Fehlt, wenn kein Zaun bekannt ist."
+tip = "Anteil der Positionen außerhalb des Zauns oder in einer Ausschlusszone pro Stunde zeigen."
+more = "Von allen Positionen der Stunde mit bekanntem Zaun der Anteil außerhalb der Grenze oder in einer [Ausschlusszone](help://glossary#exclusion-zone), nach derselben Regel wie die Tagestabelle. Fehlt, wenn kein Zaun bekannt ist."
 help = "help://dashboard#timeline"
 
 # "an hour" and the speed limit: MAX_FIX_GAP_MINUTES, MAX_ANIMAL_SPEED_M_S.
@@ -124,13 +135,13 @@ help = "help://dashboard#timeline"
 [menu.view.timeline.weather]
 label = "&Wetter"
 tip = "Lufttemperatur und THI pro Stunde zeigen."
-more = "Lufttemperatur und Temperatur-Feuchte-Index (THI) der ersten Wetterquelle des Standorts. Fehlt, wenn der Standort kein Wetter hat."
+more = "Lufttemperatur und [Temperatur-Feuchte-Index](help://glossary#thi) (THI) der ersten Wetterquelle des Standorts. Fehlt, wenn der Standort kein Wetter hat."
 help = "help://dashboard#timeline"
 
 [menu.view.timeline.space_weather]
 label = "Welt&raumwetter"
 tip = "Hp30 pro Stunde mit der Sturmschwelle zeigen."
-more = "Der höchste Hp30-Wert jeder Stunde; die gepunktete Linie ist die Schwelle, ab der GNSS-Positionen ungenauer werden. Fehlt, wenn das Projekt kein Weltraumwetter hat."
+more = "Der höchste [Hp30-Wert](help://glossary#hp30) jeder Stunde; die gepunktete Linie ist die Schwelle, ab der GNSS-Positionen ungenauer werden. Fehlt, wenn das Projekt kein Weltraumwetter hat."
 help = "help://dashboard#timeline"
 
 [menu.view.tiles]
@@ -172,6 +183,12 @@ tip = "Auf ein Element klicken, um zu sehen, was es tut."
 more = "Macht den Mauszeiger zum Fragezeichen. Klicke auf eine Schaltfläche, einen Menüeintrag oder einen Bereich, um die Erklärung und einen Link in die Hilfe zu sehen."
 help = "help://index#using-help"
 
+[menu.help.demo]
+label = "&Demoprojekt öffnen"
+tip = "Öffnet ein Projekt mit erfundenen Daten zum Ausprobieren."
+more = "Öffnet ein Demoprojekt: ein erfundener Standort mit zehn Tieren über zwei Wochen, drei Zaunversionen, Ausbrüchen, einer Hitzeperiode und einem geomagnetischen Sturm. Beim ersten Mal wird es in Deinem Datenordner angelegt. Nichts darin ist echt."
+help = "help://getting_started#demo"
+
 [menu.help.about]
 label = "Ü&ber fencelens"
 tip = "Version, Lizenz und Autor."
@@ -210,7 +227,7 @@ sunshine = "    mit Sonnenscheindauer"
 hp30 = "    mit Hp30"
 ap30 = "    mit ap30"
 kp = "    mit Kp"
-fence_periods = "Zaunabschnitte"
+fence_periods = "Zaunzeiträume"
 periods_clear = "    mit bekanntem Zaun"
 periods_switching = "    Wechsel zwischen Zäunen"
 periods_unknown = "    Zaun unbekannt"
@@ -306,25 +323,25 @@ help = "help://dashboard#playback"
 [dashboard.step_back]
 label = "Schritt zurück"
 tip = "Einen Zeitschritt zurück (Pfeil links)."
-more = "Geht einen Zeitschritt zurück. Ein Zeitschritt ist der übliche Abstand zwischen den Positionen des Standorts, zum Beispiel 1 oder 2 Minuten."
+more = "Geht einen [Zeitschritt](help://glossary#time-step) zurück. Ein Zeitschritt ist der übliche Abstand zwischen den Positionen des Standorts, zum Beispiel 1 oder 2 Minuten."
 help = "help://dashboard#playback"
 
 [dashboard.step_forward]
 label = "Schritt vor"
 tip = "Einen Zeitschritt vor (Pfeil rechts)."
-more = "Geht einen Zeitschritt vor. Ein Zeitschritt ist der übliche Abstand zwischen den Positionen des Standorts, zum Beispiel 1 oder 2 Minuten."
+more = "Geht einen [Zeitschritt](help://glossary#time-step) vor. Ein Zeitschritt ist der übliche Abstand zwischen den Positionen des Standorts, zum Beispiel 1 oder 2 Minuten."
 help = "help://dashboard#playback"
 
 [dashboard.previous_cue]
 label = "Voriges Signal"
 tip = "Zum vorigen Signal eines beliebigen Tiers springen (Strg+Pfeil links)."
-more = "Springt zurück zum letzten Zeitschritt vor jetzt, in dem irgendein Tier einen Ton, einen Impuls oder ein Ausbruchsereignis bekam."
+more = "Springt zurück zum letzten [Zeitschritt](help://glossary#time-step) vor jetzt, in dem irgendein Tier einen Ton, einen [Impuls](help://glossary#pulse) oder ein Ausbruchsereignis bekam."
 help = "help://dashboard#playback"
 
 [dashboard.next_cue]
 label = "Nächstes Signal"
 tip = "Zum nächsten Signal eines beliebigen Tiers springen (Strg+Pfeil rechts)."
-more = "Springt vor zum nächsten Zeitschritt, in dem irgendein Tier einen Ton, einen Impuls oder ein Ausbruchsereignis bekam."
+more = "Springt vor zum nächsten [Zeitschritt](help://glossary#time-step), in dem irgendein Tier einen Ton, einen [Impuls](help://glossary#pulse) oder ein Ausbruchsereignis bekam."
 help = "help://dashboard#playback"
 
 [dashboard.show_all]
@@ -336,7 +353,7 @@ help = "help://dashboard#map"
 [dashboard.speed]
 label = "Tempo"
 tip = "Wie schnell die Wiedergabe läuft, in Standortminuten pro Sekunde."
-more = "Die Wiedergabe zeigt so viele Minuten des Standorts pro Sekunde Deiner Zeit. Bei hohem Tempo überspringt die Karte Zeitschritte, die Felder zeigen aber immer den aktuellen."
+more = "Die Wiedergabe zeigt so viele Minuten des Standorts pro Sekunde Deiner Zeit. Bei hohem Tempo überspringt die Karte [Zeitschritte](help://glossary#time-step), die Felder zeigen aber immer den aktuellen."
 help = "help://dashboard#playback"
 
 [dashboard.trail]
@@ -360,7 +377,7 @@ help = "help://dashboard#map"
 [dashboard.clock]
 label = "Zeit"
 tip = "Aktuelle Zeit in der Ortszeit des Standorts; tippe eine Zeit, um dorthin zu springen."
-more = "Zeigt den aktuellen Zeitschritt in der Ortszeit des Standorts; das Kürzel der Zeitzone (z. B. MESZ) steht daneben. Tippe Datum und Uhrzeit, um dorthin zu springen."
+more = "Zeigt den aktuellen [Zeitschritt](help://glossary#time-step) in der Ortszeit des Standorts; das Kürzel der Zeitzone (z. B. MESZ) steht daneben. Tippe Datum und Uhrzeit, um dorthin zu springen."
 help = "help://dashboard#playback"
 
 [dashboard.zone]
@@ -378,13 +395,13 @@ help = "help://dashboard#playback"
 [dashboard.panel.time]
 label = "Zeit und Herde"
 tip = "Die aktuelle Zeit und wie viele Tiere eine Position gesendet haben."
-more = "Ortszeit und UTC des aktuellen Zeitschritts, der Versuchstag, wie viele Tiere in diesem Schritt eine Position gesendet haben und wie viele gezeigt werden (einschließlich bis zu 30 Minuten gehaltener Positionen), der mittlere Abstand der gezeigten zur Herdenmitte und ob ein geomagnetischer Sturm die GNSS-Genauigkeit verringert hat."
+more = "Ortszeit und UTC des aktuellen [Zeitschritts](help://glossary#time-step), der Versuchstag, wie viele Tiere in diesem Schritt eine Position gesendet haben und wie viele gezeigt werden (einschließlich bis zu 30 Minuten gehaltener Positionen), der mittlere Abstand der gezeigten zur Herdenmitte und ob ein geomagnetischer Sturm die GNSS-Genauigkeit verringert hat."
 help = "help://dashboard#panels"
 
 [dashboard.panel.fence]
 label = "Zaun"
 tip = "Welcher Zaun aktiv war und wie sicher das ist."
-more = "Der Zaunzeitraum des aktuellen Zeitschritts: eindeutig (ein Zaun, den die Halsbandereignisse nennen), Wechsel (die Herde zog von einem Zaun zum anderen) oder unbekannt. Zeigt Beginn und Ende des Zeitraums in Ortszeit."
+more = "Der [Zaunzeitraum](help://glossary#fence-period) des aktuellen [Zeitschritts](help://glossary#time-step): eindeutig (ein Zaun, den die Halsbandereignisse nennen), Wechsel (die Herde zog von einem Zaun zum anderen) oder unbekannt. Zeigt Beginn und Ende des Zeitraums in Ortszeit."
 help = "help://measures/fence_timeline"
 
 [dashboard.panel.animal]
@@ -402,13 +419,13 @@ help = "help://dashboard#panels"
 [dashboard.panel.weather]
 label = "Wetter"
 tip = "Wetter der aktuellen Stunde (Ortszeit; Hauptquelle zuerst)."
-more = "Stündliches Wetter des Standorts: jede Größe aus der Hauptquelle, ergänzt aus den anderen Quellen, wo sie keine hat. THI ist der Temperatur-Feuchte-Index (NRC 1971); der angepasste THI berücksichtigt Wind und Strahlung (Mader 2006)."
+more = "Stündliches Wetter des Standorts: jede Größe aus der Hauptquelle, ergänzt aus den anderen Quellen, wo sie keine hat. [THI](help://glossary#thi) ist der Temperatur-Feuchte-Index (NRC 1971); der angepasste THI berücksichtigt Wind und Strahlung (Mader 2006)."
 help = "help://weather/files"
 
 [dashboard.panel.space_weather]
 label = "Weltraumwetter"
 tip = "Geomagnetische Aktivität; hoher Hp30 verringert die GNSS-Genauigkeit."
-more = "Hp30, ap30 und Kp der aktuellen Zeit. Ab Hp30 6 sind GNSS-Positionen ungenauer; solche Zeiten sind in der Zeitleiste schattiert."
+more = "[Hp30](help://glossary#hp30), ap30 und [Kp](help://glossary#kp) der aktuellen Zeit. Ab Hp30 6 sind GNSS-Positionen ungenauer; solche Zeiten sind in der Zeitleiste schattiert."
 help = "help://weather/space_weather"
 
 [dashboard.column]
@@ -486,7 +503,7 @@ help = "help://dashboard#map"
 [dashboard.timeline_plot]
 label = "Zeitleiste"
 tip = "Die ganze Aufzeichnung pro Stunde; klicke in eine Grafik oder ziehe die schwarze Linie, um zu einer Zeit zu springen."
-more = "Je Stunde Ortszeit: Signale der Herde, Anteil der empfangenen an den erwarteten Positionen, Anteil der Positionen außerhalb des Zauns, gelaufene Meter je Tier, Wetter und Hp30. Ein Klick in eine Grafik stellt Karte und Tafeln auf diese Zeit; mit dem Mausrad zoomst Du in der Zeit, durch Ziehen verschiebst Du sie, die Bildlaufleiste zeigt weitere Grafiken. Welche Grafiken zu sehen sind, wählst Du unter Ansicht → Grafiken der Zeitleiste. Schattierte Abschnitte: Zaun unbekannt (gelb), geomagnetischer Sturm (lila), gar keine Positionen (grau)."
+more = "Je Stunde Ortszeit: Signale der Herde, Anteil der empfangenen an den erwarteten Positionen, Anteil der Positionen außerhalb des Zauns, gelaufene Meter je Tier, Wetter und [Hp30](help://glossary#hp30). Ein Klick in eine Grafik stellt Karte und Tafeln auf diese Zeit; mit dem Mausrad zoomst Du in der Zeit, durch Ziehen verschiebst Du sie, die Bildlaufleiste zeigt weitere Grafiken. Welche Grafiken zu sehen sind, wählst Du unter Ansicht → Grafiken der Zeitleiste. Schattierte Abschnitte: Zaun unbekannt (gelb), geomagnetischer Sturm (lila), gar keine Positionen (grau)."
 help = "help://dashboard#timeline"
 
 [dashboard.map]
@@ -495,6 +512,13 @@ selected = "gewähltes Tier"
 centroid = "Herdenmitte"
 border = "Zaungrenze"
 exclusion = "Ausschlusszone"
+
+[dashboard.axis]
+# Timeline tick labels: twelve months and seven weekdays from Monday, comma-separated.
+months = "Jan,Feb,Mär,Apr,Mai,Jun,Jul,Aug,Sep,Okt,Nov,Dez"
+weekdays = "Mo,Di,Mi,Do,Fr,Sa,So"
+# Day ticks: weekday and day of month (strftime).
+day_format = "%a %d."
 
 [dashboard.timeline]
 time_axis = "Ortszeit ({zone})"
@@ -527,7 +551,6 @@ done = "Import abgeschlossen. Fertigstellen öffnet den Standort."
 done_not_derived = "Der Standort ist importiert, aber seine Kennwerte ließen sich nicht ableiten (siehe unten). Fertigstellen öffnet das Projekt; fencelens bietet das Ableiten erneut an, wenn Du den Standort wählst."
 derive_failed = "Standort {site} ist gespeichert, aber das Ableiten seiner Kennwerte ist fehlgeschlagen: {reason}"
 failed = "Der Import ist fehlgeschlagen; dem Projekt wurde nichts hinzugefügt. Schließe den Assistenten und starte ihn mit anderen Dateien oder einem anderen Standort neu."
-start = "&Importieren"
 project_missing = "Gib den Namen einer Projektdatei ein oder wähle eine mit Durchsuchen."
 folder_missing = "Der Ordner {folder} existiert nicht. Wähle eine Projektdatei in einem vorhandenen Ordner."
 
@@ -554,6 +577,36 @@ label = "Importieren"
 tip = "Importiert die Dateien und leitet dann die Kennwerte des Standorts ab."
 more = "Liest und prüft die Dateien, schreibt den Standort in die Projektdatei und leitet Zaunzeitleiste und Tageswerte ab. Die Berichte nennen alles, was entfernt wurde oder einen Blick braucht."
 help = "help://import#run"
+
+[wizard.button.back]
+label = "< &Zurück"
+tip = "Zum vorigen Schritt zurück."
+more = "Führt zur vorigen Seite des Assistenten; eingelesen ist noch nichts."
+help = "help://import"
+
+[wizard.button.next]
+label = "&Weiter >"
+tip = "Zum nächsten Schritt."
+more = "Prüft diese Seite und geht weiter; die Schaltfläche bleibt grau, bis die Seite vollständig ist."
+help = "help://import"
+
+[wizard.button.commit]
+label = "&Importieren"
+tip = "Den Import starten; im Assistenten lässt er sich nicht rückgängig machen."
+more = "Liest die Dateien, prüft sie, speichert den Standort in der Projektdatei und leitet seine Kennwerte ab. Ab hier gibt es kein Zurück; solange der Import läuft, bewirkt Abbrechen nichts."
+help = "help://import#run"
+
+[wizard.button.finish]
+label = "&Fertigstellen"
+tip = "Den Assistenten schließen und den eingelesenen Standort zeigen."
+more = "Schließt den Assistenten; das Dashboard zeigt dann den eingelesenen Standort."
+help = "help://import#run"
+
+[wizard.button.cancel]
+label = "Abbrechen"
+tip = "Den Assistenten ohne Import schließen."
+more = "Schließt den Assistenten. Bevor der Import beginnt, ändert sich nichts. Solange der Import in die Projektdatei schreibt, bewirken Abbrechen, Esc und das Schließen des Fensters nichts."
+help = "help://import"
 
 [wizard.browse]
 label = "Durchsuchen…"

@@ -10,11 +10,14 @@
 from __future__ import annotations
 
 import pandas as pd
+import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from fencelens.gui.dashboard.timeline import SiteTimeAxis, Timeline, format_tick
+from fencelens.constants import LANGUAGES
+from fencelens.gui.dashboard.axes import AxisWords, SiteTimeAxis, format_tick
+from fencelens.gui.dashboard.timeline import Timeline
 from fencelens.i18n import TextCatalog
 from playback_data import build_view
 
@@ -51,10 +54,30 @@ def test_the_axis_says_which_clock(dashboard):
     assert label == "local time (Europe/Berlin)"
 
 
+ENGLISH = AxisWords.from_texts(TextCatalog.load("en"))
+GERMAN = AxisWords.from_texts(TextCatalog.load("de"))
+
+
 def test_format_tick_follows_pyqtgraph():
     time = pd.Timestamp("2026-06-01 12:00:00.123456", tz="UTC")
-    assert format_tick(time, "%H:%M:%S.%f") == "12:00:00.123"
-    assert format_tick(pd.Timestamp("0999-01-01"), "%Y") == "999"
+    assert format_tick(time, "%H:%M:%S.%f", ENGLISH) == "12:00:00.123"
+    assert format_tick(pd.Timestamp("0999-01-01"), "%Y", ENGLISH) == "999"
+
+
+def test_month_and_weekday_names_follow_the_language():
+    october = pd.Timestamp("2026-10-05 12:00", tz="UTC")  # a Monday
+    assert format_tick(october, "%b", GERMAN) == "Okt"
+    assert format_tick(october, "%a %d", GERMAN) == "Mo 05."
+    assert format_tick(october, "%a %d", ENGLISH) == "Mon 05"
+    assert format_tick(october, "%S.%f", GERMAN) == "00,000"
+
+
+def test_value_axes_switch_to_a_decimal_comma_with_the_language(dashboard):
+    axis = dashboard.timeline._plots[0].getAxis("left")
+    assert axis.tickStrings([0.5, 1.0], 1.0, 0.5) == ["0.5", "1.0"]
+    dashboard.set_texts(TextCatalog.load("de"))
+    assert axis.tickStrings([0.5, 1.0], 1.0, 0.5) == ["0,5", "1,0"]
+    dashboard.set_texts(TextCatalog.load("en"))
 
 
 def test_a_click_on_a_plot_moves_the_dashboard_to_that_time(dashboard, view):
@@ -96,3 +119,21 @@ def test_no_rows_hide_the_timeline_and_whole_site_shows_the_whole_recording(dash
     assert shown[0] <= timeline._t[0] and shown[1] >= timeline._t[-1]
     dashboard.show_timeline_rows([])
     assert timeline.rows == [] and dashboard.timeline_area.isHidden()
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_every_language_names_twelve_months_and_seven_weekdays(language):
+    words = AxisWords.from_texts(TextCatalog.load(language))
+    assert len(words.months) == 12 and len(words.weekdays) == 7
+
+
+def test_a_short_month_list_is_named_not_drawn(monkeypatch):
+    texts = TextCatalog.load("en")
+    real = texts.text
+    monkeypatch.setattr(
+        texts,
+        "text",
+        lambda key, **v: "Jan, Feb" if key == "dashboard.axis.months" else real(key, **v),
+    )
+    with pytest.raises(ValueError, match="dashboard.axis.months.*needs 12"):
+        AxisWords.from_texts(texts)

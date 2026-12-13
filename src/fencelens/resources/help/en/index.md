@@ -7,6 +7,9 @@ Weather and space weather are added on the command line
 (`fencelens-weather`, `fencelens-spaceweather`); every step also has a
 command-line tool for batch work (`fencelens-import`, `fencelens-derive`).
 
+New to fencelens? Start with [Getting started](getting_started.md), which
+also opens a demo project with made-up data.
+
 ## Dashboard {#dashboard}
 
 The [dashboard](dashboard.md) shows one site at a time: the herd on the
@@ -20,6 +23,9 @@ animal, weather and space weather, and the whole recording as a timeline.
   see a longer explanation with a link into this help.
 - Press **F1** (**Cmd+?** on macOS) to open this panel. **Back**, **Forward** and **Home** at
   the top of the panel move between pages; blue links are clickable.
+- Type words into the search field at the top and press **Enter**: the
+  panel lists every section that contains all of them. **Back** returns
+  to the page you were reading.
 
 ## Importing data {#importing}
 
@@ -45,6 +51,11 @@ weather and space weather. The report names stretches nobody can date.
 
 <!-- pages: measures -->
 
+## Glossary {#glossary}
+
+The [glossary](help://glossary) explains the terms fencelens uses. Help
+pages link a term there the first time they use it.
+
 ## Languages {#languages}
 
 fencelens runs in English and German. On first start it follows the
@@ -61,7 +72,7 @@ remembers the choice.
 | Ctrl+I | Import data |
 | Ctrl+E | Export the view |
 | Space | Play or pause |
-| Left / Right | One time step back or forward |
+| Left / Right | One [time step](help://glossary#time-step) back or forward |
 | Ctrl+Left / Ctrl+Right | Previous or next cue |
 | Home | Show the whole site |
 | Ctrl+Q (Cmd+Q on macOS) | Quit |

@@ -27,8 +27,8 @@ mapping ([how to write one](vendors/generic_csv.md)).
 ## Running the import {#run}
 
 *Import* on the files page starts the run; there is no way back from
-here, so a site is never imported twice, and *Cancel* waits until the run
-ends. The import reads and checks the files, writes the site into the
+here, so a site is never imported twice, and while the run lasts *Cancel*,
+Esc and closing the window do nothing. The import reads and checks the files, writes the site into the
 project file and derives the fence timeline and daily measures. Both
 reports are shown: they list what was removed (duplicates, impossible
 values) and what needs a look.

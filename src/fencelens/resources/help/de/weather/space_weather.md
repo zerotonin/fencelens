@@ -1,8 +1,8 @@
 # Weltraumwetter (GFZ Potsdam)
 
 Geomagnetische Aktivität für den ganzen Untersuchungszeitraum, eine
-Zeitreihe für alle Standorte: die halbstündlichen Indizes Hp30 und ap30
-und der dreistündliche Kp des GFZ Helmholtz-Zentrums für Geoforschung
+Zeitreihe für alle Standorte: die halbstündlichen Indizes [Hp30](help://glossary#hp30) und ap30
+und der dreistündliche [Kp](help://glossary#kp) des GFZ Helmholtz-Zentrums für Geoforschung
 (CC BY 4.0; Kp: Matzka et al. 2021, Hp30 und ap30: Yamazaki et al. 2022).
 
 Kommandozeile: `fencelens-spaceweather gfz --project studie.fencelens --online`

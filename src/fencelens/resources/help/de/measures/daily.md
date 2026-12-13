@@ -22,16 +22,16 @@ Polygon).
 | `fix_coverage` | Anteil der 10-Minuten-Abschnitte des Tages (ab Mitternacht Ortszeit) mit mindestens einer Position |
 | `distance_km` | Zurückgelegte Strecke, über Schritte summiert; Schritte über eine Lücke von mehr als 60 min und Schritte schneller als 5 m/s (GNSS-Sprünge) zählen nicht |
 | `sound_cues`, `pulses`, `escape_events` | Vom Halsband gezählte Signale |
-| `success_ratio` | (Tonsignale − Stromimpulse) / Tonsignale: Anteil der Tonsignale, bei denen das Tier umkehrte; leer ohne Tonsignale |
+| `success_ratio` | ([Tonsignale](help://glossary#sound-cue) − [Stromimpulse](help://glossary#pulse)) / Tonsignale: Anteil der Tonsignale, bei denen das Tier umkehrte; leer ohne Tonsignale |
 | `share_outside` | Anteil der eingeordneten Positionen in einem verbotenen Bereich |
-| `escape_episodes` | An diesem Tag beginnende Ausbruchsepisoden ([wie sie gefunden werden](fence_timeline.md#escapes)) |
+| `escape_episodes` | An diesem Tag beginnende [Ausbruchsepisoden](help://glossary#escape-episode) ([wie sie gefunden werden](measures/fence_timeline.md#escapes)) |
 | `share_fence_unknown` | Anteil der Positionen in einem Wechsel oder unbekannten Abschnitt |
 | `fence_names` | An diesem Tag aktive Zäune |
 | `air_temp_mean`, `air_temp_max` | Lufttemperatur (°C), für Tage mit Werten in allen Stunden bis auf 4 |
-| `thi_mean`, `thi_max` | Temperatur-Feuchte-Index (NRC 1971) |
+| `thi_mean`, `thi_max` | [Temperatur-Feuchte-Index](help://glossary#thi) (NRC 1971) |
 | `thi_adjusted_max` | THI, korrigiert für Wind und Sonnenstrahlung (Mader 2006) |
 | `precipitation` | Niederschlag (mm), nur für Tage, an denen jede Stunde gemessen wurde |
-| `hp30_max` | Höchster Hp30-Wert des Tages |
+| `hp30_max` | Höchster [Hp30-Wert](help://glossary#hp30) des Tages |
 | `is_gnss_storm` | 1, wenn Hp30 den Wert 6 erreichte: Positionen sind an diesem Tag womöglich ungenauer |
 
 ## Wetter je Größe {#weather}
@@ -51,4 +51,4 @@ Neues oder geändertes Wetter ändert die gespeicherte Tagestabelle nicht:
 Führe danach `fencelens-derive` erneut aus.
 
 Weltraumwetter-Werte bezeichnen den Beginn ihrer halben Stunde,
-Wetterwerte das Ende ihres Zeitschritts; fencelens berücksichtigt beides.
+Wetterwerte das Ende ihres [Zeitschritts](help://glossary#time-step); fencelens berücksichtigt beides.

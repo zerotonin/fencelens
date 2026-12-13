@@ -9,6 +9,8 @@
 
 from __future__ import annotations
 
+import re
+
 import numpy as np
 
 from fence_data import at
@@ -101,3 +103,16 @@ def test_language_switch_reaches_every_part(dashboard):
     assert "Ortszeit" in panel(dashboard, "time")
     assert dashboard.map.toolTip().startswith("Die Herde")
     assert dashboard.transport.speed.itemText(0).endswith("min/s")
+
+
+def test_german_dates_and_decimals_everywhere_the_window_shows_them(dashboard):
+    german_date = re.compile(r"\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}")
+    dashboard.set_texts(TextCatalog.load("de"))
+    try:
+        assert german_date.fullmatch(dashboard.transport.clock.text())
+        assert german_date.match(panel(dashboard, "time")["Ortszeit"])
+        axis = dashboard.timeline._plots[0].getAxis("left")
+        assert axis.tickStrings([0.5], 1.0, 0.5) == ["0,5"]
+    finally:
+        dashboard.set_texts(TextCatalog.load("en"))
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}", dashboard.transport.clock.text())

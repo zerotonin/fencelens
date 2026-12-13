@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import QUrl
+from PySide6.QtCore import QUrl, Signal
 from PySide6.QtGui import (
     QAction,
     QDesktopServices,
@@ -17,18 +17,29 @@ from PySide6.QtGui import (
     QTextCharFormat,
     QTextCursor,
 )
-from PySide6.QtWidgets import QDockWidget, QTextBrowser, QToolBar, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QDockWidget,
+    QLineEdit,
+    QToolBar,
+    QVBoxLayout,
+    QWidget,
+)
 
-from fencelens.constants import HELP_HOME_URL, HELP_SCHEME
+from fencelens.constants import ACTION_SCHEME, HELP_HOME_URL, HELP_SCHEME
+from fencelens.gui.help_browser import HelpBrowser
 from fencelens.gui.texts import apply_texts, apply_tips
 from fencelens.help_catalog import HelpCatalog, HelpLink, LinkHistory, parse_help_url
+from fencelens.help_search import SearchHit, escape_markdown, find_query_words, search_help
 from fencelens.i18n import TextCatalog
 
 PANEL_KEY = "help_panel"
+SEARCH_KEY = f"{PANEL_KEY}.search"
 
 
 class HelpPanel(QDockWidget):
     """Help pages in the active language, opened from links or the Help menu."""
+
+    action_requested = Signal(str)
 
     def __init__(self, help_catalog: HelpCatalog, texts: TextCatalog) -> None:
         super().__init__()
@@ -36,10 +47,15 @@ class HelpPanel(QDockWidget):
         self._help_catalog = help_catalog
         self._texts = texts
         self._history = LinkHistory()
-        self._browser = QTextBrowser()
+        self._browser = HelpBrowser()
         self._browser.setOpenLinks(False)
         self._browser.anchorClicked.connect(self._on_anchor_clicked)
         self._actions = self._build_toolbar_actions()
+        self._search = QLineEdit()
+        self._search.setClearButtonEnabled(True)
+        self._search.returnPressed.connect(lambda: self.search(self._search.text()))
+        self._is_showing_results = False
+        self._last_query = ""
         self.setWidget(self._build_body())
         self.set_texts(texts)
 
@@ -56,12 +72,17 @@ class HelpPanel(QDockWidget):
     def set_texts(self, texts: TextCatalog) -> None:
         """Switch language and redisplay the current page in it."""
         self._texts = texts
+        self._browser.set_image_folder(self._help_catalog.language_dir(texts.language))
         self.setWindowTitle(texts.text(f"{PANEL_KEY}.label"))
         apply_tips(self, texts, PANEL_KEY)
         apply_tips(self._browser, texts, PANEL_KEY)
         for key, action in self._actions.items():
             apply_texts(action, texts, key)
-        if self._history.current is not None:
+        self._search.setPlaceholderText(texts.text(f"{SEARCH_KEY}.label"))
+        apply_tips(self._search, texts, SEARCH_KEY)
+        if self._is_showing_results:
+            self.search(self._last_query)
+        elif self._history.current is not None:
             self._render(self._history.current)
 
     def show_link(self, url: str) -> None:
@@ -74,8 +95,24 @@ class HelpPanel(QDockWidget):
         self._history.visit(link)
         self._render(link)
 
+    def search(self, query: str) -> None:
+        """Show the sections of the current language that contain every word of ``query``.
+
+        A query without a word of two letters or more is ignored.
+        """
+        if not find_query_words(query):
+            return
+        hits = search_help(self._help_catalog, self._texts.language, query)
+        self._browser.setMarkdown(build_results_markdown(hits, query, self._texts))
+        self._is_showing_results = True
+        self._last_query = query
+        self._actions[f"{PANEL_KEY}.back"].setEnabled(self._history.current is not None)
+
     def go_back(self) -> None:
-        if self._history.can_go_back:
+        """Leave search results for the page shown before, or go one page back."""
+        if self._is_showing_results and self._history.current is not None:
+            self._render(self._history.current)
+        elif self._history.can_go_back:
             self._render(self._history.back())
 
     def go_forward(self) -> None:
@@ -101,6 +138,7 @@ class HelpPanel(QDockWidget):
     def _build_body(self) -> QWidget:
         toolbar = QToolBar()
         toolbar.addActions(list(self._actions.values()))
+        toolbar.addWidget(self._search)
         body = QWidget()
         layout = QVBoxLayout(body)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -110,6 +148,7 @@ class HelpPanel(QDockWidget):
 
     def _render(self, link: HelpLink) -> None:
         """Show the page of ``link``; an unknown section just shows the page from the top."""
+        self._is_showing_results = False
         try:
             page = self._help_catalog.load_page(self._texts.language, link.page)
         except FileNotFoundError:
@@ -137,6 +176,8 @@ class HelpPanel(QDockWidget):
     def _on_anchor_clicked(self, url: QUrl) -> None:
         if url.scheme() == HELP_SCHEME:
             self.show_link(url.toString())
+        elif url.scheme() == ACTION_SCHEME:
+            self.action_requested.emit(url.path())
         elif not url.scheme():
             self.show_link(self._to_help_url(url))
         else:
@@ -151,6 +192,19 @@ class HelpPanel(QDockWidget):
         page = url.path().removesuffix(".md") or (current.page if current else "")
         section = f"#{url.fragment()}" if url.hasFragment() else ""
         return f"{HELP_SCHEME}://{page}{section}"
+
+
+def build_results_markdown(hits: list[SearchHit], query: str, texts: TextCatalog) -> str:
+    """Search results as a Markdown list of links with an excerpt each."""
+    shown = escape_markdown(query)
+    lines = [f"# {texts.text('help.search_title', query=shown)}", ""]
+    lines += [
+        f"- [{escape_markdown(hit.title)}]({hit.link.to_url()}): {escape_markdown(hit.excerpt)}"
+        for hit in hits
+    ]
+    if not hits:
+        lines.append(texts.text("help.no_results", query=shown))
+    return "\n".join(lines)
 
 
 def name_block(block: QTextBlock, anchor: str) -> None:

@@ -29,8 +29,9 @@ schreibt](vendors/generic_csv.md)).
 ## Den Import starten {#run}
 
 *Importieren* auf der Dateiseite startet den Lauf; von hier gibt es kein
-Zurück, damit ein Standort nie zweimal importiert wird, und *Abbrechen*
-wartet, bis der Lauf endet. Der Import liest und prüft die Dateien,
+Zurück, damit ein Standort nie zweimal importiert wird, und solange der
+Lauf dauert, bewirken *Abbrechen*, Esc und das Schließen des Fensters
+nichts. Der Import liest und prüft die Dateien,
 schreibt den Standort in die Projektdatei und leitet Zaunzeitleiste und
 Tageswerte ab. Beide Berichte werden gezeigt: Sie nennen, was entfernt
 wurde (Doppelte, unmögliche Werte) und was einen Blick braucht.

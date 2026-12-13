@@ -11,10 +11,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 from fencelens.gui.dashboard import export
 from fencelens.gui.dashboard.export import export_stem, export_view
+from fencelens.i18n import TextCatalog
 
 
 def test_export_writes_pictures_and_tables(dashboard, tmp_path):
@@ -58,3 +60,15 @@ def test_a_picture_qt_did_not_write_raises_an_os_error(dashboard, tmp_path, monk
     monkeypatch.setattr(export, "save_png", lambda *_args: None)
     with pytest.raises(OSError, match="view_map.png could not be written"):
         export_view(dashboard, tmp_path / "view")
+
+
+def test_tables_keep_decimal_points_whatever_the_language(dashboard, tmp_path):
+    dashboard.set_texts(TextCatalog.load("de"))
+    try:
+        export_view(dashboard, tmp_path / "view")
+    finally:
+        dashboard.set_texts(TextCatalog.load("en"))
+    for part in ("map", "timeline"):
+        cells = pd.read_csv(tmp_path / f"view_{part}.csv", dtype=str).stack()
+        assert cells.str.fullmatch(r"-?\d+\.\d+").any(), part
+        assert not cells.str.fullmatch(r"-?\d+,\d+").any(), part

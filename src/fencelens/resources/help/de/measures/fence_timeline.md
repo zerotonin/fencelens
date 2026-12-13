@@ -1,8 +1,8 @@
 # Zaunverlauf und Ausbruchsepisoden
 
 Kommandozeile: `fencelens-derive --project study.fencelens` leitet für
-jeden Standort den Zaunverlauf, die Ausbruchsepisoden und die
-[Tageswerte](daily.md) ab und speichert sie in der Projektdatei.
+jeden Standort den Zaunverlauf, die [Ausbruchsepisoden](help://glossary#escape-episode) und die
+[Tageswerte](measures/daily.md) ab und speichert sie in der Projektdatei.
 `--csv results` schreibt sie zusätzlich als CSV-Dateien; `fencelens-report`
 zeigt den Bericht später wieder an.
 
@@ -43,11 +43,11 @@ in Frage kommen) oder *unbekannt*.
 | Zaunversionen ohne brauchbare Grenze | Die Version wird ausgelassen; Positionen darunter bekommen keinen Ort. |
 | Abschnitte, in denen weniger als 50 % der Positionen innen liegen | Ein falsches Polygon (andere Weide, Ecken vertauscht) oder ein Zaun, der nicht mehr in Gebrauch war, den der Zaunverlauf aber noch hält. Prüfe das, bevor Du die Anteile außen in diesem Abschnitt verwendest. |
 
-## Innen, außen, Sperrzone {#positions}
+## Innen, außen, Ausschlusszone {#positions}
 
 Jede Position wird mit der Zaunversion verglichen, die zu ihrer Zeit
-aktiv war: innerhalb einer Grenze und außerhalb jeder Sperrzone ist
-*innen*, alles andere *außen* oder *in einer Sperrzone*. Eine Version
+aktiv war: innerhalb einer Grenze und außerhalb jeder [Ausschlusszone](help://glossary#exclusion-zone) ist
+*innen*, alles andere *außen* oder *in einer Ausschlusszone*. Eine Version
 kann mehrere Grenzen haben (getrennte Weiden). Der Abstand zur
 nächsten Zaunlinie wird als Tiefe gespeichert: positiv in einem
 verbotenen Bereich, negativ innen. Positionen in einem Wechsel oder

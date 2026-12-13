@@ -11,7 +11,14 @@ from __future__ import annotations
 
 from PySide6.QtCore import QTimer, QUrl
 from PySide6.QtGui import QAction, QWhatsThisClickedEvent
-from PySide6.QtWidgets import QApplication, QDockWidget, QMessageBox, QTextBrowser, QWidgetAction
+from PySide6.QtWidgets import (
+    QApplication,
+    QDockWidget,
+    QLineEdit,
+    QMessageBox,
+    QTextBrowser,
+    QWidgetAction,
+)
 
 from fencelens import __version__
 from fencelens.help_catalog import HelpLink
@@ -30,7 +37,10 @@ class RecordingDesktop:
 
 
 def visible_actions(window):
-    """Actions placed in a menu or toolbar, without separators and submenu entries."""
+    """Actions placed in a menu or toolbar, without separators, submenu entries and Qt's own.
+
+    Qt's own: a toolbar's widget slots and a line edit's clear button.
+    """
     return [
         action
         for action in window.findChildren(QAction)
@@ -38,6 +48,7 @@ def visible_actions(window):
         and not action.isSeparator()
         and action.menu() is None
         and not isinstance(action, QWidgetAction)
+        and not isinstance(action.parent(), QLineEdit)
     ]
 
 
@@ -125,3 +136,11 @@ def test_the_about_box_shows_the_logo(window, app_with_logo):
     size = seen[0].size()
     logo = window.windowIcon().pixmap(size).toImage()
     assert not logo.isNull() and seen[0] == logo.convertToFormat(seen[0].format())
+
+
+def test_a_closed_window_answers_no_more_links(window, monkeypatch):
+    desktop = RecordingDesktop()
+    monkeypatch.setattr("fencelens.gui.window.QDesktopServices", desktop)
+    window.close()
+    QApplication.sendEvent(window, QWhatsThisClickedEvent("https://example.org"))
+    assert desktop.urls == []

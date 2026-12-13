@@ -30,6 +30,7 @@ from PySide6.QtCore import Qt, Signal
 
 from fencelens.constants import HP30_STORM_THRESHOLD, TIMELINE_BIN
 from fencelens.gui.dashboard import style
+from fencelens.gui.dashboard.axes import AxisWords, NumberAxis, SiteTimeAxis
 from fencelens.i18n import TextCatalog
 from fencelens.model.vocabulary import CueKind
 from fencelens.playback.series import (
@@ -79,35 +80,6 @@ ROWS = (
 def to_epoch_s(index: pd.DatetimeIndex) -> np.ndarray:
     """Seconds since 1970 whatever unit pandas stores."""
     return index.as_unit("ns").asi8 / NANOSECONDS
-
-
-class SiteTimeAxis(pg.DateAxisItem):
-    """Date axis in the site's time zone, summer time included.
-
-    Ticks fall on the zone's offset at the first step; labels are converted
-    exactly, so after a clock change a midnight tick reads 01:00 or 23:00.
-    """
-
-    def __init__(self, view: SiteView) -> None:
-        self.zone = view.site.time_zone
-        offset = view.steps[0].tz_convert(self.zone).utcoffset()
-        # pyqtgraph counts the offset like time.timezone: seconds west of UTC.
-        super().__init__(utcOffset=-offset.total_seconds())
-
-    def tickStrings(self, values: list[float], scale: float, spacing: float) -> list[str]:  # noqa: N802
-        spec = next((s for s in self.zoomLevel.tickSpecs if s.spacing == spacing), None)
-        if spec is None:
-            return super().tickStrings(values, scale, spacing)
-        times = pd.to_datetime(values, unit="s", utc=True).tz_convert(self.zone)
-        return [format_tick(time, spec.format) for time in times]
-
-
-def format_tick(time: pd.Timestamp, pattern: str) -> str:
-    """One tick label in pyqtgraph's tick format (milliseconds at most, no leading zero years)."""
-    text = time.strftime(pattern)
-    if "%f" in pattern:
-        return text[:-3]
-    return text.lstrip("0") if "%Y" in pattern else text
 
 
 class Timeline(pg.GraphicsLayoutWidget):
@@ -172,6 +144,10 @@ class Timeline(pg.GraphicsLayoutWidget):
         if not self._plots:
             return
         zone = self.view.site.time_zone
+        words = AxisWords.from_texts(texts)
+        for plot in self._plots:
+            plot.getAxis("bottom").set_words(words)
+            plot.getAxis("left").set_words(words)
         self._plots[-1].setLabel("bottom", texts.text("dashboard.timeline.time_axis", zone=zone))
         for plot, row in zip(self._plots, self.rows, strict=True):
             plot.setLabel("left", texts.text(f"dashboard.timeline.{row.key}"))
@@ -191,7 +167,9 @@ class Timeline(pg.GraphicsLayoutWidget):
         return bool(columns) and bool(self._series[columns].notna().any().any())
 
     def _add_plot(self, n: int, row: Row) -> pg.PlotItem:
-        plot = self.addPlot(row=n, col=0, axisItems={"bottom": SiteTimeAxis(self.view)})
+        words = AxisWords.from_texts(self._texts)
+        axes = {"bottom": SiteTimeAxis(self.view, words), "left": NumberAxis(words)}
+        plot = self.addPlot(row=n, col=0, axisItems=axes)
         plot.setMinimumHeight(PLOT_HEIGHT_PX)
         plot.setMenuEnabled(False)
         plot.hideButtons()

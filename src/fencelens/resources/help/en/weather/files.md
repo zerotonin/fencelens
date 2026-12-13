@@ -33,7 +33,7 @@ Command line: `fencelens-weather file --project study.fencelens --site Farm --pr
 | `sunshine` | min | `h`, `s` |
 
 `time` and at least one weather column are needed; other columns of the
-file are ignored. The time step is the most common step between rows.
+file are ignored. The [time step](help://glossary#time-step) is the most common step between rows.
 
 ## Times {#times}
 

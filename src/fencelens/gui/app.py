@@ -32,6 +32,7 @@ def main() -> int:
     configure_app(app)
     window = build_main_window(app, QSettings())
     window.show()
+    window.welcome_once()
     return app.exec()
 
 

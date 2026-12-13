@@ -11,6 +11,8 @@ text = "<h3>fencelens {version}</h3><p>Import, check and explore virtual-fencing
 [help]
 more_link = "More in the help…"
 page_missing = "This help page is not available: {page}"
+search_title = "Search results for “{query}”"
+no_results = "Nothing found for “{query}”. Try fewer or shorter words."
 
 [welcome]
 label = "No project is open. The Help menu explains how fencelens works."
@@ -38,6 +40,9 @@ export_failed = "The view could not be exported: {reason}. Choose another folder
 tiles_failed = "{failed} of {total} map tiles could not be downloaded ({reason}); the map shows the rest. Check the internet connection and switch the background off and on again."
 tiles_loading = "Loading {count} map tiles from {host}: this sends your IP address and the area of the site. Switch the background off under View."
 tiles_loaded = "{count} map tiles loaded from {host} (it received your IP address and the area of the site). Switch the background off under View."
+demo_building = "Building the demo project in {folder} (a few seconds)…"
+demo_failed = "The demo project could not be built in {folder}: {reason}. Check that this folder has free space and can be written."
+unknown_action = "This help link asks for {name!r}, which this version of fencelens does not know."
 
 [help_panel]
 label = "Help"
@@ -61,6 +66,12 @@ help = "help://index#using-help"
 label = "Home"
 tip = "Go to the start page of the help."
 more = "Opens the overview page of the help."
+help = "help://index#using-help"
+
+[help_panel.search]
+label = "Search the help"
+tip = "Type words and press Enter to find them in the help."
+more = "Lists the help sections that contain every word you typed, in the language of the interface, with a short excerpt. Click a result to open it; Back returns to the page you were reading."
 help = "help://index#using-help"
 
 [menu.file]
@@ -99,7 +110,7 @@ title = "&Timeline plots"
 [menu.view.timeline.cues]
 label = "&Cues"
 tip = "Show the sound cues, pulses and escape events of the herd per hour."
-more = "Sound cues, electric pulses and escape events of all animals per hour."
+more = "[Sound cues](help://glossary#sound-cue), [electric pulses](help://glossary#pulse) and escape events of all animals per hour."
 help = "help://dashboard#timeline"
 
 [menu.view.timeline.positions]
@@ -111,7 +122,7 @@ help = "help://dashboard#timeline"
 [menu.view.timeline.outside]
 label = "Share &outside"
 tip = "Show the share of positions outside the fence or in an exclusion zone per hour."
-more = "Of all positions with a known fence in the hour, the share outside the border or inside an exclusion zone, by the same rule as the daily table. Missing when no fence is known."
+more = "Of all positions with a known fence in the hour, the share outside the border or inside an [exclusion zone](help://glossary#exclusion-zone), by the same rule as the daily table. Missing when no fence is known."
 help = "help://dashboard#timeline"
 
 # "an hour" and the speed limit: MAX_FIX_GAP_MINUTES, MAX_ANIMAL_SPEED_M_S.
@@ -124,13 +135,13 @@ help = "help://dashboard#timeline"
 [menu.view.timeline.weather]
 label = "&Weather"
 tip = "Show air temperature and THI per hour."
-more = "Air temperature and temperature-humidity index (THI) of the site's primary weather source. Missing when the site has no weather."
+more = "Air temperature and [temperature-humidity index](help://glossary#thi) (THI) of the site's primary weather source. Missing when the site has no weather."
 help = "help://dashboard#timeline"
 
 [menu.view.timeline.space_weather]
 label = "&Space weather"
 tip = "Show Hp30 per hour, with the storm threshold."
-more = "The highest Hp30 of each hour; the dotted line is the threshold above which GNSS positions get less precise. Missing when the project has no space weather."
+more = "The highest [Hp30](help://glossary#hp30) of each hour; the dotted line is the threshold above which GNSS positions get less precise. Missing when the project has no space weather."
 help = "help://dashboard#timeline"
 
 [menu.view.tiles]
@@ -171,6 +182,12 @@ label = "&What's this?"
 tip = "Click any element to see what it does."
 more = "Turns the pointer into a question mark. Click a button, menu entry or panel to see its explanation and a link into the help."
 help = "help://index#using-help"
+
+[menu.help.demo]
+label = "Open &demo project"
+tip = "Open a project with made-up data to try everything."
+more = "Opens a demo project: a made-up site with ten animals over two weeks, three fence versions, escapes, a hot spell and a geomagnetic storm. It is built in your data folder the first time. Nothing in it is real."
+help = "help://getting_started#demo"
 
 [menu.help.about]
 label = "&About fencelens"
@@ -306,25 +323,25 @@ help = "help://dashboard#playback"
 [dashboard.step_back]
 label = "Step back"
 tip = "One time step back (Left arrow)."
-more = "Moves one time step back. A time step is the usual interval between positions of the site, for example 1 or 2 minutes."
+more = "Moves one [time step](help://glossary#time-step) back. A time step is the usual interval between positions of the site, for example 1 or 2 minutes."
 help = "help://dashboard#playback"
 
 [dashboard.step_forward]
 label = "Step forward"
 tip = "One time step forward (Right arrow)."
-more = "Moves one time step forward. A time step is the usual interval between positions of the site, for example 1 or 2 minutes."
+more = "Moves one [time step](help://glossary#time-step) forward. A time step is the usual interval between positions of the site, for example 1 or 2 minutes."
 help = "help://dashboard#playback"
 
 [dashboard.previous_cue]
 label = "Previous cue"
 tip = "Jump to the previous cue of any animal (Ctrl+Left)."
-more = "Jumps back to the last time step before now in which any animal received a sound cue, a pulse or an escape event."
+more = "Jumps back to the last [time step](help://glossary#time-step) before now in which any animal received a [sound cue](help://glossary#sound-cue), a [pulse](help://glossary#pulse) or an escape event."
 help = "help://dashboard#playback"
 
 [dashboard.next_cue]
 label = "Next cue"
 tip = "Jump to the next cue of any animal (Ctrl+Right)."
-more = "Jumps forward to the next time step in which any animal received a sound cue, a pulse or an escape event."
+more = "Jumps forward to the next [time step](help://glossary#time-step) in which any animal received a [sound cue](help://glossary#sound-cue), a [pulse](help://glossary#pulse) or an escape event."
 help = "help://dashboard#playback"
 
 [dashboard.show_all]
@@ -336,7 +353,7 @@ help = "help://dashboard#map"
 [dashboard.speed]
 label = "Speed"
 tip = "How fast playback runs, in site minutes per second."
-more = "Playback moves this many minutes of the site per second of your time. Fast speeds skip time steps on the map, but the panels always show the current time step."
+more = "Playback moves this many minutes of the site per second of your time. Fast speeds skip [time steps](help://glossary#time-step) on the map, but the panels always show the current time step."
 help = "help://dashboard#playback"
 
 [dashboard.trail]
@@ -360,7 +377,7 @@ help = "help://dashboard#map"
 [dashboard.clock]
 label = "Time"
 tip = "Current time in the site's local time; type a time to jump there."
-more = "Shows the current time step in the site's local time; the zone abbreviation (e.g. CEST) stands beside it. Type a date and time to jump there."
+more = "Shows the current [time step](help://glossary#time-step) in the site's local time; the zone abbreviation (e.g. CEST) stands beside it. Type a date and time to jump there."
 help = "help://dashboard#playback"
 
 [dashboard.zone]
@@ -378,13 +395,13 @@ help = "help://dashboard#playback"
 [dashboard.panel.time]
 label = "Time and herd"
 tip = "The current time and how many animals sent a position."
-more = "Local time and UTC of the current time step, the study day, how many animals sent a position in this step and how many are shown (including positions held for up to 30 minutes), the mean distance of those shown to the herd centre, and whether GNSS precision was reduced by a geomagnetic storm."
+more = "Local time and UTC of the current [time step](help://glossary#time-step), the study day, how many animals sent a position in this step and how many are shown (including positions held for up to 30 minutes), the mean distance of those shown to the herd centre, and whether GNSS precision was reduced by a geomagnetic storm."
 help = "help://dashboard#panels"
 
 [dashboard.panel.fence]
 label = "Fence"
 tip = "Which fence was active, and how sure that is."
-more = "The fence period of the current time step: clear (one fence named by the collar events), switching (the herd moved from one fence to another) or unknown. Shows the period's start and end in local time."
+more = "The [fence period](help://glossary#fence-period) of the current [time step](help://glossary#time-step): clear (one fence named by the collar events), switching (the herd moved from one fence to another) or unknown. Shows the period's start and end in local time."
 help = "help://measures/fence_timeline"
 
 [dashboard.panel.animal]
@@ -402,13 +419,13 @@ help = "help://dashboard#panels"
 [dashboard.panel.weather]
 label = "Weather"
 tip = "Weather of the current local hour (primary source first)."
-more = "Hourly weather of the site: each variable from the primary source, filled from the other sources where it has none. THI is the temperature-humidity index (NRC 1971); the adjusted THI takes wind and radiation into account (Mader 2006)."
+more = "Hourly weather of the site: each variable from the primary source, filled from the other sources where it has none. [THI](help://glossary#thi) is the temperature-humidity index (NRC 1971); the adjusted THI takes wind and radiation into account (Mader 2006)."
 help = "help://weather/files"
 
 [dashboard.panel.space_weather]
 label = "Space weather"
 tip = "Geomagnetic activity; high Hp30 reduces GNSS precision."
-more = "Hp30, ap30 and Kp of the current time. From Hp30 6 on, GNSS positions are less precise; such times are shaded in the timeline."
+more = "[Hp30](help://glossary#hp30), ap30 and [Kp](help://glossary#kp) of the current time. From Hp30 6 on, GNSS positions are less precise; such times are shaded in the timeline."
 help = "help://weather/space_weather"
 
 [dashboard.column]
@@ -486,7 +503,7 @@ help = "help://dashboard#map"
 [dashboard.timeline_plot]
 label = "Timeline"
 tip = "The whole recording per hour; click a plot or drag the black line to jump to a time."
-more = "Per local hour: herd cues, the share of expected positions received, the share of positions outside the fence, metres walked per animal, weather and Hp30. Click inside any plot to jump the map and panels to that time; the mouse wheel zooms in time, dragging moves, the scroll bar shows more plots. Choose the plots under View → Timeline plots. Shaded stretches: fence not known (yellow), geomagnetic storm (purple), no positions at all (grey)."
+more = "Per local hour: herd cues, the share of expected positions received, the share of positions outside the fence, metres walked per animal, weather and [Hp30](help://glossary#hp30). Click inside any plot to jump the map and panels to that time; the mouse wheel zooms in time, dragging moves, the scroll bar shows more plots. Choose the plots under View → Timeline plots. Shaded stretches: fence not known (yellow), geomagnetic storm (purple), no positions at all (grey)."
 help = "help://dashboard#timeline"
 
 [dashboard.map]
@@ -495,6 +512,13 @@ selected = "selected animal"
 centroid = "herd centre"
 border = "fence border"
 exclusion = "exclusion zone"
+
+[dashboard.axis]
+# Timeline tick labels: twelve months and seven weekdays from Monday, comma-separated.
+months = "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec"
+weekdays = "Mon,Tue,Wed,Thu,Fri,Sat,Sun"
+# Day ticks: weekday and day of month (strftime).
+day_format = "%a %d"
 
 [dashboard.timeline]
 time_axis = "local time ({zone})"
@@ -527,7 +551,6 @@ done = "Import finished. Finish opens the site."
 done_not_derived = "The site is imported, but its measures could not be derived (see below). Finish opens the project; fencelens offers to derive the site again when you choose it."
 derive_failed = "Site {site} is stored, but deriving its measures failed: {reason}"
 failed = "The import failed; nothing was added to the project. Close the wizard and start it again with other files or another site."
-start = "&Import"
 project_missing = "Type the name of a project file, or choose one with Browse."
 folder_missing = "The folder {folder} does not exist. Choose a project file in an existing folder."
 
@@ -554,6 +577,36 @@ label = "Import"
 tip = "Imports the files, then derives the site's measures."
 more = "Reads and checks the files, writes the site into the project file and derives the fence timeline and daily measures. The reports list everything that was removed or needs a look."
 help = "help://import#run"
+
+[wizard.button.back]
+label = "< &Back"
+tip = "Go back to the previous step."
+more = "Returns to the previous page of the wizard; nothing is imported yet."
+help = "help://import"
+
+[wizard.button.next]
+label = "&Next >"
+tip = "Go on to the next step."
+more = "Checks this page and moves on; the button stays grey until the page is complete."
+help = "help://import"
+
+[wizard.button.commit]
+label = "&Import"
+tip = "Start the import; this cannot be undone in the wizard."
+more = "Reads the files, checks them, stores the site in the project file and derives its measures. From here there is no way back; while the import runs, Cancel does nothing."
+help = "help://import#run"
+
+[wizard.button.finish]
+label = "&Finish"
+tip = "Close the wizard and show the imported site."
+more = "Closes the wizard; the dashboard then shows the site you imported."
+help = "help://import#run"
+
+[wizard.button.cancel]
+label = "Cancel"
+tip = "Close the wizard without importing."
+more = "Closes the wizard. Before the import starts nothing is changed. While the import writes to the project file, Cancel, Esc and closing the window do nothing."
+help = "help://import"
 
 [wizard.browse]
 label = "Browse…"

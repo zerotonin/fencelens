@@ -28,6 +28,10 @@ HEADING_ANCHOR = re.compile(r"^(#{1,6}\s+.*?)\s*\{#([a-z0-9-]+)\}\s*$")
 CODE_FENCE = re.compile(r"^(```|~~~)")
 PAGE_NAME = re.compile(r"^[a-z0-9_-]+(/[a-z0-9_-]+)*$")
 PAGE_LIST = re.compile(r"^<!-- pages: ([a-z0-9_-]+) -->\s*$")
+# Other forms of a glossary term (see help_glossary); not shown.
+ALSO_LINE = re.compile(r"^<!-- also: (.+) -->\s*$")
+# A Markdown link: its text and its target.
+MARKDOWN_LINK = re.compile(r"\[([^\]]*)\]\(([^)\s]*)\)")
 
 
 @dataclass(frozen=True)
@@ -73,7 +77,7 @@ def parse_help_url(url: str) -> HelpLink:
 
 
 def parse_help_page(text: str) -> HelpPage:
-    """Remove ``{#anchor}`` markers from headings and remember which heading had them."""
+    """Remove ``{#anchor}`` markers and ``<!-- also -->`` lines; remember the anchored headings."""
     lines: list[str] = []
     anchors: dict[str, int] = {}
     n_headings = 0
@@ -87,6 +91,8 @@ def parse_help_page(text: str) -> HelpPage:
                 line, anchor = match.groups()
                 anchors[anchor] = n_headings
             n_headings += 1
+        elif not is_in_code and ALSO_LINE.match(line):
+            continue
         lines.append(line)
     return HelpPage("\n".join(lines), anchors)
 
@@ -110,12 +116,24 @@ class HelpCatalog:
     def __init__(self, help_dir: Path = HELP_DIR) -> None:
         self._help_dir = help_dir
 
+    def language_dir(self, language: str) -> Path:
+        """Folder of one language's pages; picture paths in a page are relative to it."""
+        return self._help_dir / language
+
     def pages(self, language: str) -> set[str]:
         root = self._help_dir / language
         return {path.relative_to(root).with_suffix("").as_posix() for path in root.rglob("*.md")}
 
     def load_page(self, language: str, page: str) -> HelpPage:
-        """Read one page.
+        """Read one page, ready for display.
+
+        Raises:
+            FileNotFoundError: If the page does not exist in ``language``.
+        """
+        return parse_help_page(self._expand_page_lists(language, self.read_source(language, page)))
+
+    def read_source(self, language: str, page: str) -> str:
+        """The page's Markdown as written, with anchors and comments.
 
         Raises:
             FileNotFoundError: If the page does not exist in ``language``.
@@ -123,8 +141,7 @@ class HelpCatalog:
         path = self._help_dir / language / f"{page}.md"
         if not path.is_file():
             raise FileNotFoundError(f"no {language!r} help page {page!r}")
-        text = path.read_text(encoding="utf-8-sig")
-        return parse_help_page(self._expand_page_lists(language, text))
+        return path.read_text(encoding="utf-8-sig")
 
     def _expand_page_lists(self, language: str, text: str) -> str:
         """Replace ``<!-- pages: folder -->`` lines outside code blocks by link lists."""

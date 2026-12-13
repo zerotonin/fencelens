@@ -11,7 +11,7 @@ erkennt die Datei an ihnen; alle anderen Spalten bleiben außen vor.
 | `LOM_X` | Ohrmarkennummer; das Tier |
 | `Neckband_Number` | Halsbandnummer |
 | `GNSS_Latitude`, `GNSS_Longitude` | Position |
-| `Audio_Stimulus_Distinctive`, `Pulse_Stimulus_Distinctive` | Tonsignale und Stromimpulse in dieser Minute |
+| `Audio_Stimulus_Distinctive`, `Pulse_Stimulus_Distinctive` | [Tonsignale](help://glossary#sound-cue) und [Stromimpulse](help://glossary#pulse) in dieser Minute |
 | `eShepherd parcel activation` | Name der aktiven Parzelle |
 
 ## Was fencelens daraus macht {#handling}

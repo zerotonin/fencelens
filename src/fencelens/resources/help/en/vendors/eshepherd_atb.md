@@ -11,7 +11,7 @@ file by them; all other columns are left out.
 | `LOM_X` | Ear-tag number; the animal |
 | `Neckband_Number` | Collar number |
 | `GNSS_Latitude`, `GNSS_Longitude` | Position |
-| `Audio_Stimulus_Distinctive`, `Pulse_Stimulus_Distinctive` | Sound cues and pulses in this minute |
+| `Audio_Stimulus_Distinctive`, `Pulse_Stimulus_Distinctive` | [Sound cues](help://glossary#sound-cue) and [pulses](help://glossary#pulse) in this minute |
 | `eShepherd parcel activation` | Name of the active parcel |
 
 ## What fencelens does with it {#handling}

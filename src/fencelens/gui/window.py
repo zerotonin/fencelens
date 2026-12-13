@@ -14,7 +14,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QObject, QSettings, Qt, QUrl, Signal
-from PySide6.QtGui import QAction, QActionGroup, QDesktopServices, QKeySequence
+from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QDesktopServices, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
@@ -29,11 +29,21 @@ from PySide6.QtWidgets import (
 )
 
 from fencelens import __version__
-from fencelens.constants import HELP_HOME_URL, HELP_SCHEME, LANGUAGES, PROJECT_SUFFIX, TILE_HOST
+from fencelens.constants import (
+    GETTING_STARTED_URL,
+    HELP_HOME_URL,
+    HELP_SCHEME,
+    LANGUAGES,
+    OPEN_DEMO_ACTION,
+    PROJECT_SUFFIX,
+    SETTINGS_WELCOMED_KEY,
+    TILE_HOST,
+)
 from fencelens.errors import FencelensError
 from fencelens.gui.dashboard.dashboard import Dashboard
 from fencelens.gui.dashboard.export import export_stem, export_view
 from fencelens.gui.dashboard.timeline import ROWS
+from fencelens.gui.demo_opener import DemoOpener
 from fencelens.gui.help_panel import HelpPanel
 from fencelens.gui.import_wizard import ImportWizard
 from fencelens.gui.site_session import (
@@ -78,6 +88,10 @@ class MainWindow(QMainWindow):
         self.help_panel = HelpPanel(help_catalog, texts)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.help_panel)
         self.help_panel.hide()
+        # What a ``fencelens:<name>`` link in the help does.
+        self.help_actions: dict[str, Callable[[], None]] = {OPEN_DEMO_ACTION: self.open_demo}
+        self._demo = DemoOpener(self)
+        self.help_panel.action_requested.connect(self._on_help_action)
         self._build_site_picker()
         self._build_file_menu()
         self._build_view_menu()
@@ -100,6 +114,17 @@ class MainWindow(QMainWindow):
         self.help_panel.show()
         self.help_panel.raise_()
         self.help_panel.show_link(url)
+
+    def welcome_once(self) -> None:
+        """On the very first start, open the help on *Getting started*."""
+        settings = self.session.settings
+        if not settings.value(SETTINGS_WELCOMED_KEY, False, type=bool):
+            self.open_help(GETTING_STARTED_URL)
+            settings.setValue(SETTINGS_WELCOMED_KEY, True)
+
+    def open_demo(self) -> None:
+        """Open the demo project, building it in the user's data folder the first time."""
+        self._demo.open(self._texts)
 
     def about_text(self) -> str:
         return self._texts.text("about.text", version=__version__)
@@ -173,6 +198,11 @@ class MainWindow(QMainWindow):
         values = {"count": len(missing), "host": TILE_HOST}
         self.statusBar().showMessage(self._texts.text("status.tiles_loading", **values))
         self.session.download_tiles(board.view, missing)
+
+    def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802
+        """Stop watching the application's events; a closed window answers no links."""
+        QApplication.instance().removeEventFilter(self)
+        super().closeEvent(event)
 
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802
         """Follow a link clicked inside a What's-this bubble.
@@ -284,6 +314,7 @@ class MainWindow(QMainWindow):
         contents.setShortcut(QKeySequence(QKeySequence.StandardKey.HelpContents))
         whats_this = self._add_action(menu, "menu.help.whats_this", QWhatsThis.enterWhatsThisMode)
         whats_this.setShortcut(QKeySequence("Shift+F1"))
+        self._add_action(menu, "menu.help.demo", self.open_demo)
         self._add_action(menu, "menu.help.about", self._show_about)
 
     def _add_menu(self, key: str, parent: QMenu | QObject) -> QMenu:
@@ -354,6 +385,13 @@ class MainWindow(QMainWindow):
             self, self._texts.text("app.title"), self._texts.text(key, **values)
         )
         return answer == QMessageBox.StandardButton.Yes
+
+    def _on_help_action(self, name: str) -> None:
+        action = self.help_actions.get(name)
+        if action is None:
+            self.statusBar().showMessage(self._texts.text("status.unknown_action", name=name))
+        else:
+            action()
 
     def _warn(self, message: str) -> None:
         QMessageBox.warning(self, self._texts.text("app.title"), message)

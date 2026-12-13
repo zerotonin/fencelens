@@ -4,6 +4,8 @@ The dashboard plays one site back in time: the herd on the map, the fence
 active at that moment, the panels on the right and the whole recording as
 a timeline below.
 
+![The dashboard on the demo project: one animal outside the fence](images/overview.png)
+
 ## Opening a project {#opening}
 
 *File → Open project…* opens a project file (`.fencelens`). Its sites are
@@ -17,7 +19,7 @@ the project file (the same as `fencelens-derive`).
 | Control | Key | What it does |
 |---|---|---|
 | Play | Space | Play or pause |
-| Step back / forward | Left / Right | One time step |
+| Step back / forward | Left / Right | One [time step](help://glossary#time-step) |
 | Previous / next cue | Ctrl+Left / Ctrl+Right | Jump to the previous or next cue of any animal |
 | Whole site | Home | Show every place an animal was seen and the whole recording |
 
@@ -39,7 +41,7 @@ at that moment:
 |---|---|
 | bluish green | inside the fence |
 | vermilion | outside the fence |
-| reddish purple | in an exclusion zone |
+| reddish purple | in an [exclusion zone](help://glossary#exclusion-zone) |
 | grey | no known fence (switching or unknown period) |
 | faded | a position held from an earlier step (up to 30 minutes old) |
 
@@ -55,11 +57,11 @@ move.
 - **Time and herd**: local time and UTC, study day, how many animals sent a
   position in this step and how many are shown (held positions included),
   the mean distance of those shown to the herd centre, GNSS precision.
-- **Fence**: the fence period now: clear, switching or unknown, with its
+- **Fence**: the [fence period](help://glossary#fence-period) now: clear, switching or unknown, with its
   start and end ([how periods are found](measures/fence_timeline.md)).
 - **Selected animal**: place, depth (distance to the fence line; positive in
   a forbidden area), distance to the herd centre, cues today (since local
-  midnight) and so far, and the success ratio.
+  midnight) and so far, and the [success ratio](help://glossary#success-ratio).
 - **Herd**: one row per animal; click a header to sort, a row to select.
 - **Weather** and **Space weather**: the values of the current hour. These
   panels are hidden when the site has no weather or the project no space
@@ -69,7 +71,7 @@ move.
 
 The plots show, per hour:
 
-- **Cues:** sound cues, pulses and escape events of the whole herd.
+- **Cues:** [sound cues](help://glossary#sound-cue), [pulses](help://glossary#pulse) and escape events of the whole herd.
 - **Positions:** the positions received as a share of those expected,
   that is every animal of the site sending one position per time step. A
   dip means collars went quiet (flat battery, no GNSS fix, out of radio
@@ -81,7 +83,7 @@ The plots show, per hour:
   animals that sent a position in that hour. Steps across a gap of more
   than an hour, or faster than an animal moves (GNSS jumps), count zero, as
   in the daily table; the hours of a day add up to its distance there.
-- **Weather:** air temperature and THI. **Hp30:** its highest value in the
+- **Weather:** air temperature and [THI](help://glossary#thi). **[Hp30](help://glossary#hp30):** its highest value in the
   hour, with the storm threshold dotted.
 
 Choose which plots to show under *View → Timeline plots*; your choice is

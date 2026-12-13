@@ -34,7 +34,7 @@ Kommandozeile: `fencelens-weather file --project studie.fencelens --site Hof --p
 | `sunshine` | min | `h`, `s` |
 
 `time` und mindestens eine Wetterspalte sind nötig; andere Spalten der
-Datei werden übergangen. Der Zeitschritt ist der häufigste Abstand
+Datei werden übergangen. Der [Zeitschritt](help://glossary#time-step) ist der häufigste Abstand
 zwischen den Zeilen.
 
 ## Zeiten {#times}

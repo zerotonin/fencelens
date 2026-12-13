@@ -74,13 +74,15 @@ def test_main_sets_the_windows_id_before_the_app_and_the_icon_after(monkeypatch)
         def exec(self):
             return 0
 
-    window = SimpleNamespace(show=lambda: calls.append("show"))
+    window = SimpleNamespace(
+        show=lambda: calls.append("show"), welcome_once=lambda: calls.append("welcome")
+    )
     monkeypatch.setattr(app_module, "set_windows_app_id", lambda: calls.append("app id"))
     monkeypatch.setattr(app_module, "QApplication", FakeApp)
     monkeypatch.setattr(app_module, "configure_app", lambda app: calls.append("configure"))
     monkeypatch.setattr(app_module, "build_main_window", lambda app, settings: window)
     assert app_module.main() == 0
-    assert calls == ["app id", "app", "configure", "show"]
+    assert calls == ["app id", "app", "configure", "show", "welcome"]
 
 
 def test_windows_gets_an_app_id_and_other_systems_are_left_alone(monkeypatch):

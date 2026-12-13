@@ -30,7 +30,7 @@ Kommandozeile: `fencelens-import --mapping logger.json --project studie.fencelen
 | `cue_events` | `animal`, `time`, `kind` | `n_cues`, `fence_name`, `lat`, `lon` |
 
 Der Abschnitt `cue_events` ist optional. Seine `words` übersetzen die
-Wörter des Systems in `sound` (Tonsignal), `pulse` (Stromimpuls) und
+Wörter des Systems in `sound` ([Tonsignal](help://glossary#sound-cue)), `pulse` ([Stromimpuls](help://glossary#pulse)) und
 `escape` (Ausbruch). Ohne Spalte `n_cues` ist jede Zeile ein Signal;
 Zeilen mit der Anzahl 0 sind keine Ereignisse.
 

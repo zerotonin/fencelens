@@ -1,7 +1,7 @@
 # Fence timeline and escape episodes
 
 Command line: `fencelens-derive --project study.fencelens` derives the
-timeline, the escape episodes and the [daily measures](daily.md) for every
+timeline, the [escape episodes](help://glossary#escape-episode) and the [daily measures](measures/daily.md) for every
 site and stores them in the project file. `--csv results` also writes them
 as CSV files; `fencelens-report` shows the report again later.
 
@@ -45,7 +45,7 @@ question) or *unknown*.
 ## Inside, outside, exclusion zone {#positions}
 
 Every position is placed against the fence version active at its time:
-inside a border and outside every exclusion zone is *inside*; anything
+inside a border and outside every [exclusion zone](help://glossary#exclusion-zone) is *inside*; anything
 else is *outside* or *in an exclusion zone*. A version may have several
 border rings (separate paddocks). Its distance to the nearest
 fence line is stored as depth: positive in a forbidden area, negative

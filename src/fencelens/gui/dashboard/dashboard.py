@@ -116,6 +116,7 @@ class Dashboard(QWidget):
         for key, box in self.boxes.items():
             box.setTitle(texts.text(f"dashboard.panel.{key}.label"))
             apply_tips(box, texts, f"dashboard.panel.{key}")
+        apply_tips(self.herd_table, texts, "dashboard.panel.herd")
         apply_tips(self.map, texts, "dashboard.herd_map")
         apply_tips(self.timeline, texts, "dashboard.timeline_plot")
         headers = [texts.text(f"dashboard.column.{column}") for column in HERD_COLUMNS]

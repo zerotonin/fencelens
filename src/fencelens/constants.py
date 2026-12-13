@@ -22,6 +22,7 @@ APP_NAME: Final = "fencelens"
 LANGUAGES: Final = ("en", "de")
 DEFAULT_LANGUAGE: Final = "en"
 SETTINGS_LANGUAGE_KEY: Final = "language"
+SETTINGS_WELCOMED_KEY: Final = "help/welcomed"
 
 # Texts below every control key: label, tooltip, What's-this text, help link.
 CONTROL_TEXT_FIELDS: Final = ("label", "tip", "more", "help")
@@ -43,6 +44,11 @@ APP_ICON: Final = RESOURCE_DIR / "icons" / "fencelens.svg"
 HELP_SCHEME: Final = "help"
 HELP_HOME_PAGE: Final = "index"
 HELP_HOME_URL: Final = f"{HELP_SCHEME}://{HELP_HOME_PAGE}"
+GETTING_STARTED_URL: Final = f"{HELP_SCHEME}://getting_started"
+GLOSSARY_PAGE: Final = "glossary"
+# Links like ``fencelens:open-demo`` in the help run a command of the window.
+ACTION_SCHEME: Final = "fencelens"
+OPEN_DEMO_ACTION: Final = "open-demo"
 
 # ┌────────────────────────────────────────────────────────────┐
 # │ Project files  « one SQLite file per project »             │

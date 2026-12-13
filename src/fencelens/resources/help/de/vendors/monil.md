@@ -7,7 +7,7 @@ Dateinamen.
 | Datei | Spalten | Inhalt |
 |---|---|---|
 | GNSS | `time`, `device_id`, `short_id`, `last_latitude_deg`, `last_longitude_deg` | Positionen, alle 1 bis 20 min |
-| Ereignisse | `Short ID`, `Time`, `Event Type`, `Fence Name`, `Latitude (deg)`, `Longitude (deg)` | Tonsignale, Impulse und Ausbrüche |
+| Ereignisse | `Short ID`, `Time`, `Event Type`, `Fence Name`, `Latitude (deg)`, `Longitude (deg)` | [Tonsignale](help://glossary#sound-cue), [Impulse](help://glossary#pulse) und Ausbrüche |
 | Zäune | `fence_id`, `name`, `type`, `point_seq`, `longitude`, `latitude`, `timestamp` | Virtuelle Zäune, eine Zeile je Eckpunkt |
 
 ## Was fencelens daraus macht {#handling}
@@ -19,7 +19,7 @@ Dateinamen.
 - Leerzeichen am Ende von Zaunnamen werden entfernt, damit `Weide 3 ` und
   `Weide 3` derselbe Zaun sind.
 - Jede `fence_id` ist eine Version eines Zauns. Sie hat eine Grenze und bis
-  zu zwei Ausschlusszonen (`exclusion_zone_1`, `exclusion_zone_2`).
+  zu zwei [Ausschlusszonen](help://glossary#exclusion-zone) (`exclusion_zone_1`, `exclusion_zone_2`).
 - Alle Zeiten werden in UTC gespeichert.
 
 ## Offene Fragen {#open-questions}
