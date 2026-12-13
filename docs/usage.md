@@ -8,6 +8,14 @@ and puts fencelens in the app menu, and `fencelens-desktop-entry
 --remove` deletes both. The entry starts the fencelens of the environment
 it was run from: run it again after reinstalling. Windows, macOS and X11
 show the logo without it.
+
+On the first start the help opens on *Getting started*. *Help → Open demo
+project* opens a demo project with made-up data, built in your data folder
+the first time; nothing in it is real, so it can be shared and shown.
+The help's screenshots are taken from it: after changing the window or
+the demo, run `QT_QPA_PLATFORM=offscreen PYTHONPATH=src python scripts/make_screenshots.py`
+from the checkout's folder.
+
 *File → Import data…* opens the
 import wizard (project file, site, files, run); *File → Open project…*
 opens a project, and the site picker chooses which site to play back.

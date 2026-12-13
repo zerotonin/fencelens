@@ -39,6 +39,11 @@ Windows, macOS and X11 show the logo without it.
 fencelens
 ```
 
+On the first start the help opens on *Getting started*. *Help → Open demo
+project* opens a made-up site (ten animals, two weeks, three fence
+versions, escapes, a hot spell and a geomagnetic storm) to try everything
+without your own data; it is built in your data folder the first time.
+
 *File → Import data…* imports the export files of one site into a project
 file and derives its measures; *File → Open project…* opens a project and
 plays its sites back. A map background from OpenStreetMap is on by
