@@ -15,10 +15,10 @@ search_title = "Suchergebnisse für „{query}“"
 no_results = "Nichts gefunden für „{query}“. Versuche es mit weniger oder kürzeren Wörtern."
 
 [welcome]
-label = "Kein Projekt geöffnet. Das Menü Hilfe erklärt, wie fencelens funktioniert."
+label = "Noch ist kein Projekt geöffnet."
 tip = "Startbereich; zeigt Dein Projekt, sobald eines geöffnet ist."
-more = "Hier erscheint das Dashboard des geöffneten Projekts. Bis dahin erklären das Menü Hilfe und Umschalt+F1 jeden Teil des Fensters."
-help = "help://index"
+more = "Fang hier an: importiere die Dateien eines Standorts, öffne ein Projekt, das Du schon angelegt hast, oder probiere das Demoprojekt. Ist ein Projekt geöffnet, zeigt dieser Bereich sein Dashboard."
+help = "help://getting_started"
 
 [site_picker]
 label = "Standort: "
@@ -27,6 +27,8 @@ more = "Listet die Standorte des offenen Projekts. Die Auswahl lädt den Standor
 help = "help://dashboard#opening"
 
 [status]
+weather = "Wetter wird hinzugefügt…"
+space_weather = "Weltraumwetter wird hinzugefügt…"
 loading = "Lade Standort {site}…"
 read = "Lese Dateien…"
 check = "Prüfe…"
@@ -85,8 +87,8 @@ help = "help://dashboard#opening"
 
 [menu.file.import]
 label = "Daten &importieren…"
-tip = "Die Exportdateien eines Standorts Schritt für Schritt in ein Projekt importieren."
-more = "Öffnet den Import-Assistenten: Projektdatei wählen oder benennen, Standort benennen, Exportdateien hinzufügen und den Import starten. Danach leitet der Assistent die Kennwerte des Standorts ab und zeigt beide Berichte."
+tip = "Halsbanddateien, Wetter und Weltraumwetter eines Standorts Schritt für Schritt in ein Projekt importieren."
+more = "Öffnet den Import-Assistenten: Projektdatei wählen oder benennen, einen neuen Standort benennen und seine Exportdateien hinzufügen (oder einen Standort im Projekt wählen), Wetter und Weltraumwetter wählen und starten. Danach leitet der Assistent die Kennwerte des Standorts ab und zeigt die Berichte."
 help = "help://import"
 
 [menu.file.export]
@@ -541,18 +543,41 @@ thi = "THI"
 hp30 = "Hp30 (Maximum je Stunde)"
 
 [wizard]
+weather_failed = "Das Wetter ließ sich nicht zu Standort {site} hinzufügen: {reason}. Der Standort ist gespeichert. Um es später oder mit einer anderen Quelle noch einmal zu versuchen, starte den Assistenten erneut und wähle „Ein Standort, der schon im Projekt ist“."
+space_weather_failed = "Das Weltraumwetter ließ sich nicht hinzufügen: {reason}. Der Standort ist gespeichert. Um es noch einmal zu versuchen, starte den Assistenten erneut und wähle „Ein Standort, der schon im Projekt ist“."
+space_weather_missing = "Das Projekt hat kein Weltraumwetter für den ganzen Zeitraum von Standort {site}, daher bleiben seine Hp30-Werte und Sturmmarken dort leer, wo es fehlt. Um es hinzuzufügen, starte den Assistenten erneut, wähle „Ein Standort, der schon im Projekt ist“ und dann GFZ oder Dateien."
+source = "Von {label}. {attribution} ({licence})."
+source_no_attribution = "Von {label} ({licence})."
+distance = "Ihre Position ist {distance} km vom Standort entfernt."
+sent = "Gesendet:"
+no_weather_files = "Füge die Wetterdateien hinzu."
+no_preset = "Wähle die Wettervorlage (JSON), die die Dateien beschreibt."
+preset_invalid = "Die Vorlage {preset} lässt sich nicht verwenden: {reason}"
+weather_none_yet = "Der Standort hat noch kein Wetter."
+weather_has = "Der Standort hat Wetter von: {sources}."
+weather_primary_mark = "(Hauptquelle)"
+no_space_weather_files = "Füge die Weltraumwetterdateien hinzu."
+space_weather_none_yet = "Das Projekt hat noch kein Weltraumwetter."
+space_weather_has = "Das Projekt hat Weltraumwetter vom {first} bis {last}."
 title = "Daten importieren"
 site_taken = "Das Projekt hat schon einen Standort namens {site}. Wähle einen anderen Namen."
 no_files = "Füge die Exportdateien eines Standorts hinzu."
 uses_mapping = "Die Dateien werden mit der Spaltenzuordnung {mapping} gelesen."
 not_recognised = "Diese Dateien lassen sich nicht importieren: {reason}. Für CSV-Dateien mit anderem Aufbau wähle eine Spaltenzuordnung."
 recognised = "Erkannt als Export von {importer}."
-done = "Import abgeschlossen. Fertigstellen öffnet den Standort."
-done_not_derived = "Der Standort ist importiert, aber seine Kennwerte ließen sich nicht ableiten (siehe unten). Fertigstellen öffnet das Projekt; fencelens bietet das Ableiten erneut an, wenn Du den Standort wählst."
+done = "Fertig. Fertigstellen öffnet den Standort."
+done_not_derived = "Der Lauf ist beendet, aber die Kennwerte des Standorts ließen sich nicht ableiten (siehe unten). Fertigstellen öffnet das Projekt; fencelens bietet das Ableiten erneut an, wenn Du den Standort wählst."
 derive_failed = "Standort {site} ist gespeichert, aber das Ableiten seiner Kennwerte ist fehlgeschlagen: {reason}"
 failed = "Der Import ist fehlgeschlagen; dem Projekt wurde nichts hinzugefügt. Schließe den Assistenten und starte ihn mit anderen Dateien oder einem anderen Standort neu."
 project_missing = "Gib den Namen einer Projektdatei ein oder wähle eine mit Durchsuchen."
 folder_missing = "Der Ordner {folder} existiert nicht. Wähle eine Projektdatei in einem vorhandenen Ordner."
+failed_existing = "Der Lauf wurde abgebrochen; der Grund steht unten. Was vorher hinzugefügt wurde, bleibt im Projekt. Schließe den Assistenten und starte ihn für diesen Standort noch einmal."
+step_stopped = "Das Hinzufügen von Wetter oder Weltraumwetter zu Standort {site} brach ab: {reason}. Der Standort ist gespeichert; seine Kennwerte werden mit dem abgeleitet, was hinzugefügt wurde."
+weather_exists = "Standort {site} hat schon Wetter von {label}, daher wurde nichts hinzugefügt. Um es neu abzurufen, entferne es zuerst auf der Kommandozeile (fencelens-weather remove); für eine andere Quelle starte den Assistenten erneut."
+space_weather_exists = "Das Projekt hat schon Weltraumwetter von {label}, daher wurde nichts hinzugefügt."
+space_weather_covered = "Das Projekt hat schon Weltraumwetter für den ganzen Zeitraum dieses Standorts, daher wurde nichts abgerufen."
+derived_again = "Erneut abgeleitet, weil das neue Weltraumwetter ihren Zeitraum erreicht: {sites}."
+preset_chosen = "Vorlage: {preset}"
 
 [wizard.project]
 label = "Projektdatei"
@@ -562,20 +587,20 @@ help = "help://import#project"
 
 [wizard.site]
 label = "Standort"
-tip = "Benenne den Standort und gib seine Zeitzone an."
-more = "Der Standortname muss im Projekt eindeutig sein. Die Zeitzone bestimmt die Tage und die überall gezeigten Ortszeiten; gespeichert wird immer UTC."
+tip = "Benenne einen neuen Standort oder wähle einen, der schon im Projekt ist."
+more = "Ein neuer Standort braucht einen im Projekt eindeutigen Namen und seine Zeitzone. Bei einem Standort, der schon im Projekt ist, entfallen die Halsbanddateien: Der Assistent fügt nur Wetter oder Weltraumwetter hinzu und leitet die Kennwerte neu ab."
 help = "help://import#site"
 
 [wizard.files]
-label = "Dateien"
-tip = "Füge die Exportdateien des Standorts hinzu; fencelens erkennt das Format."
+label = "Halsbanddateien"
+tip = "Füge die Exportdateien der Halsbänder des Standorts hinzu; fencelens erkennt das Format."
 more = "Füge alle Exportdateien eines Standorts auf einmal hinzu. fencelens erkennt die unterstützten Hersteller an ihren Spalten. Für CSV-Dateien mit anderem Aufbau wähle eine Spaltenzuordnung (JSON)."
 help = "help://import#files"
 
 [wizard.run]
 label = "Importieren"
-tip = "Importiert die Dateien und leitet dann die Kennwerte des Standorts ab."
-more = "Liest und prüft die Dateien, schreibt den Standort in die Projektdatei und leitet Zaunzeitleiste und Tageswerte ab. Die Berichte nennen alles, was entfernt wurde oder einen Blick braucht."
+tip = "Importiert die Dateien, fügt Wetter und Weltraumwetter hinzu und leitet dann die Kennwerte des Standorts ab."
+more = "Liest und prüft die Halsbanddateien und schreibt den Standort in die Projektdatei, fügt dann das gewählte Wetter und Weltraumwetter hinzu und leitet Zaunzeitleiste und Tageswerte ab. Die Berichte nennen alles, was entfernt, gesendet wurde oder einen Blick braucht."
 help = "help://import#run"
 
 [wizard.button.back]
@@ -592,8 +617,8 @@ help = "help://import"
 
 [wizard.button.commit]
 label = "&Importieren"
-tip = "Den Import starten; im Assistenten lässt er sich nicht rückgängig machen."
-more = "Liest die Dateien, prüft sie, speichert den Standort in der Projektdatei und leitet seine Kennwerte ab. Ab hier gibt es kein Zurück; solange der Import läuft, bewirkt Abbrechen nichts."
+tip = "Den Lauf starten; im Assistenten lässt er sich nicht rückgängig machen."
+more = "Importiert die Halsbanddateien (bei einem neuen Standort), fügt das gewählte Wetter und Weltraumwetter hinzu und leitet die Kennwerte ab. Ab hier gibt es kein Zurück; solange der Lauf dauert, bewirkt Abbrechen nichts."
 help = "help://import#run"
 
 [wizard.button.finish]
@@ -628,14 +653,14 @@ help = "help://import#site"
 
 [wizard.add_files]
 label = "Dateien hinzufügen…"
-tip = "Exportdateien des Standorts hinzufügen."
-more = "Wähle eine oder mehrere Exportdateien. Du kannst mehrmals Dateien hinzufügen; jede Datei steht nur einmal in der Liste."
+tip = "Dateien zur Liste hinzufügen."
+more = "Wähle eine oder mehrere Dateien. Du kannst mehrmals Dateien hinzufügen; jede Datei steht nur einmal in der Liste."
 help = "help://import#files"
 
 [wizard.clear_files]
 label = "Leeren"
-tip = "Alle Dateien und die Spaltenzuordnung aus der Liste entfernen."
-more = "Leert die Liste, damit Du neu anfangen kannst."
+tip = "Alle Dateien aus der Liste entfernen."
+more = "Leert die Liste, damit Du neu anfangen kannst; bei Halsbanddateien wird auch die Spaltenzuordnung vergessen."
 help = "help://import#files"
 
 [wizard.mapping]
@@ -643,3 +668,134 @@ label = "Spaltenzuordnung…"
 tip = "Für CSV-Dateien mit anderem Aufbau: eine Spaltenzuordnung (JSON) wählen."
 more = "Eine Spaltenzuordnung sagt, welche Spalte Zeit, Tier, Position und Signale enthält. Sie ist nur für CSV-Dateien nötig, die kein Hersteller-Importer erkennt."
 help = "help://vendors/generic_csv"
+
+[welcome.import]
+label = "Daten importieren…"
+tip = "Halsbanddaten, Wetter und Weltraumwetter eines Standorts importieren."
+more = "Öffnet den Import-Assistenten (auch unter Datei, Strg+I). Er legt die Projektdatei an, wenn Du einen neuen Namen angibst."
+help = "help://import"
+
+[welcome.open]
+label = "Projekt öffnen…"
+tip = "Eine schon angelegte Projektdatei (.fencelens) öffnen."
+more = "Öffnet eine Projektdatei und zeigt ihren ersten Standort (auch unter Datei, Strg+O)."
+help = "help://getting_started#own-data"
+
+[welcome.demo]
+label = "Demoprojekt öffnen"
+tip = "Ein erfundener Standort mit zwei Wochen Daten zum Ausprobieren."
+more = "Baut das Demoprojekt beim ersten Mal in Deinem Datenordner (ein paar Sekunden) und öffnet es. Dabei wird nichts gesendet."
+help = "help://getting_started#demo"
+
+[welcome.guide]
+label = "Erste Schritte"
+tip = "Die ersten Schritte in der Hilfe lesen."
+more = "Öffnet die Hilfeseite, die Dich durch das Demoprojekt und Deine eigenen Daten führt."
+help = "help://getting_started"
+
+[wizard.new_site]
+label = "Ein neuer Standort"
+tip = "Die Halsbanddateien eines Standorts importieren, der noch nicht im Projekt ist."
+more = "Gib dem Standort einen Namen und seine Zeitzone; die nächste Seite fragt nach seinen Exportdateien."
+help = "help://import#site"
+
+[wizard.existing_site]
+label = "Ein Standort, der schon im Projekt ist"
+tip = "Wetter oder Weltraumwetter zu einem schon importierten Standort hinzufügen."
+more = "Die Halsbanddateien werden nicht noch einmal gelesen. So fügst Du eine zweite Wetterquelle hinzu oder versuchst es erneut, wenn ein Abruf fehlgeschlagen ist."
+help = "help://import#site"
+
+[wizard.site_list]
+label = "Standort"
+tip = "Der Standort, der Wetter oder Weltraumwetter bekommt."
+more = "Zeigt die Standorte der gewählten Projektdatei."
+help = "help://import#site"
+
+[wizard.weather]
+label = "Wetter"
+tip = "Wähle, woher das Wetter des Standorts kommt, oder füge keines hinzu."
+more = "Wetter wird einmal abgerufen oder gelesen und im Projekt gespeichert; danach arbeitet fencelens offline. Gesendet wird nur etwas, wenn Du eine Online-Quelle wählst."
+help = "help://import#weather"
+
+[wizard.weather.none]
+label = "Kein Wetter (später hinzufügen)"
+tip = "Es wird nichts hinzugefügt und nichts gesendet."
+more = "Du kannst Wetter später hinzufügen: Starte den Assistenten erneut und wähle den Standort unter „Ein Standort, der schon im Projekt ist“."
+help = "help://import#weather"
+
+[wizard.weather.dwd]
+label = "Deutscher Wetterdienst (DWD), online"
+tip = "10-Minuten-Werte der nächsten DWD-Station; für Standorte in Deutschland."
+more = "fencelens wählt auf diesem Rechner die nächste Station, die den Untersuchungszeitraum abdeckt, und lädt dann ihre Dateien. Gib unten eine Stationskennung ein, um eine andere Station zu nutzen."
+help = "help://weather/dwd"
+
+[wizard.weather.open-meteo]
+label = "Open-Meteo (ERA5), online"
+tip = "Stündliche Reanalyse für jeden Ort der Erde."
+more = "Modellwerte für die Gitterzelle um den Standort, keine Stationsmessung. Für nicht kommerzielle Nutzung frei."
+help = "help://weather/open_meteo"
+
+[wizard.weather.file]
+label = "Wetterdateien mit Vorlage"
+tip = "Logger- oder andere Wetterdateien; eine Vorlage (JSON) sagt, wie sie zu lesen sind."
+more = "Füge die Dateien hinzu und wähle die Vorlage, die ihre Spalten, Einheiten und Uhrzeit beschreibt. Es wird nichts gesendet."
+help = "help://weather/files"
+
+[wizard.weather_option.dwd.station]
+label = "DWD-Stationskennung"
+tip = "Leer lassen für die nächste Station, oder eine Kennung wie 00433 eingeben."
+more = "Mit einer Stationskennung fügst Du eine zweite Station hinzu, zum Beispiel eine, die misst, was der nächsten fehlt."
+help = "help://weather/dwd"
+
+[wizard.weather_files]
+label = "Wetterdateien"
+tip = "Die Wetterdateien, die mit der Vorlage gelesen werden."
+more = "Alle Dateien müssen den Aufbau haben, den die Vorlage beschreibt."
+help = "help://weather/files"
+
+[wizard.preset]
+label = "Vorlage…"
+tip = "Die Wettervorlage (JSON) für die Dateien wählen."
+more = "Eine Vorlage nennt die Spalte der Zeit und jeder Größe, ihre Einheiten, die Zeitzone der Uhr und die Lizenz."
+help = "help://weather/files"
+
+[wizard.primary]
+label = "Zur Hauptwetterquelle des Standorts machen"
+tip = "Dashboard und Tageswerte nutzen die Hauptquelle."
+more = "Die erste Quelle eines Standorts ist seine Hauptquelle. Setze den Haken, um stattdessen die neue Quelle zu nutzen."
+help = "help://import#weather"
+
+[wizard.space_weather]
+label = "Weltraumwetter"
+tip = "Wähle, woher Hp30, ap30 und Kp kommen, oder füge keine hinzu."
+more = "Weltraumwetter gilt für das ganze Projekt. Es wird für den Zeitraum dieses Standorts abgerufen oder gelesen und einmal gespeichert."
+help = "help://import#space-weather"
+
+[wizard.space_weather.none]
+label = "Kein Weltraumwetter (später hinzufügen)"
+tip = "Es wird nichts hinzugefügt und nichts gesendet."
+more = "Es wird nichts hinzugefügt. Die Seite zeigt, welchen Zeitraum das Weltraumwetter des Projekts hat; der Bericht des Laufs sagt, wenn der Zeitraum dieses Standorts nicht abgedeckt ist."
+help = "help://import#space-weather"
+
+[wizard.space_weather.gfz]
+label = "GFZ Potsdam, online"
+tip = "Hp30, ap30 und Kp für den Zeitraum des Standorts."
+more = "Die geomagnetischen Indizes des GFZ Helmholtz-Zentrums für Geoforschung (CC BY 4.0)."
+help = "help://weather/space_weather"
+
+[wizard.space_weather.file]
+label = "GFZ-Dateien oder eine CSV"
+tip = "Gespeicherte GFZ-JSON-Dateien oder eine CSV mit Hp30."
+more = "Für Rechner ohne Internetzugang. Es wird nichts gesendet."
+help = "help://weather/space_weather"
+
+[wizard.space_weather_files]
+label = "Weltraumwetterdateien"
+tip = "Die gespeicherten GFZ-Dateien oder die CSV."
+more = "Füge die drei GFZ-Dateien ([Hp30](help://glossary#hp30), ap30, [Kp](help://glossary#kp)) oder eine CSV hinzu."
+help = "help://weather/space_weather"
+
+[wizard.sends]
+dwd = "Sendet an opendata.dwd.de: Anfragen nach den öffentlichen Stationslisten, dann nach den Dateien der gewählten Station. Sie nennen nur die Stationskennung, die ungefähr zeigt, wo der Standort liegt. Der Server sieht auch die IP-Adresse Deines Rechners."
+open-meteo = "Sendet an archive-api.open-meteo.com: die Standortmitte auf 0,1° gerundet (etwa 10 km) und die Tage des Untersuchungszeitraums. Der Server sieht auch die IP-Adresse Deines Rechners."
+gfz = "Sendet an kp.gfz.de: den ersten und letzten Tag des Standortzeitraums, nichts über den Standort. Der Server sieht auch die IP-Adresse Deines Rechners."

@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 
@@ -110,7 +111,7 @@ def window(qapp, tmp_path):
     main_window = MainWindow(TextCatalog.load("en"), HelpCatalog(), settings)
     main_window.resize(900, 600)
     yield main_window
-    qapp.removeEventFilter(main_window)
+    main_window._links.stop()
     main_window.close()
     main_window.deleteLater()
 
@@ -187,3 +188,33 @@ def answers(monkeypatch):
     monkeypatch.setattr(QMessageBox, "question", ask)
     monkeypatch.setattr(QMessageBox, "warning", lambda _p, _t, text: record.warnings.append(text))
     return record
+
+
+LOGGER = (
+    "t,temp,rh\n"
+    "2026-06-01T08:00:00Z,15,80\n"
+    "2026-06-01T08:10:00Z,16,79\n"
+    "2026-06-01T08:20:00Z,99,78\n"
+)
+
+
+@pytest.fixture
+def offline(monkeypatch):
+    """Any attempt to go online fails the test."""
+
+    def refuse(*_args, **_kwargs):
+        raise AssertionError("tried to go online")
+
+    monkeypatch.setattr("urllib.request.OpenerDirector.open", refuse)
+
+
+@pytest.fixture
+def logger(tmp_path):
+    data = tmp_path / "w.csv"
+    data.write_text(LOGGER, encoding="utf-8")
+    preset = tmp_path / "logger.json"
+    preset.write_text(
+        json.dumps({"columns": {"time": "t", "air_temp": "temp", "rel_humidity": "rh"}}),
+        encoding="utf-8",
+    )
+    return preset, data

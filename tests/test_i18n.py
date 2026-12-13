@@ -22,8 +22,11 @@ from fencelens.i18n import (
     pick_language,
     resolve_language,
 )
+from fencelens.weather import ONLINE_PROVIDERS
 
 # Texts that are the same in every language: names and help links.
+# A provider's choice in the wizard is often its name, the same in every language.
+PROVIDER_LABELS = {f"wizard.weather.{key}.label" for key in ONLINE_PROVIDERS}
 SAME_IN_EVERY_LANGUAGE = {
     "app.title",
     "menu.settings.language.en.label",
@@ -37,6 +40,7 @@ SAME_IN_EVERY_LANGUAGE = {
     "report.example.empty_variables",
     "report.example.missing_weather",
     "report.example.conflicting_times",
+    "wizard.space_weather.gfz.label",
     "report.variable.hp30",
     "report.variable.ap30",
     "report.variable.kp",
@@ -143,7 +147,7 @@ def test_every_text_is_translated(catalogs):
     for language, catalog in catalogs.items():
         if language == "en":
             continue
-        for key in english.text_keys() - SAME_IN_EVERY_LANGUAGE:
+        for key in english.text_keys() - SAME_IN_EVERY_LANGUAGE - PROVIDER_LABELS:
             if key.endswith(".help"):
                 continue
             assert catalog.text(key) != english.text(key), f"{language}: {key} is not translated"

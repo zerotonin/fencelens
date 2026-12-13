@@ -13,10 +13,9 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QObject, QSettings, Qt, QUrl, Signal
-from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QDesktopServices, QKeySequence
+from PySide6.QtCore import QObject, QSettings, Qt, Signal
+from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QKeySequence
 from PySide6.QtWidgets import (
-    QApplication,
     QComboBox,
     QFileDialog,
     QLabel,
@@ -32,7 +31,6 @@ from fencelens import __version__
 from fencelens.constants import (
     GETTING_STARTED_URL,
     HELP_HOME_URL,
-    HELP_SCHEME,
     LANGUAGES,
     OPEN_DEMO_ACTION,
     PROJECT_SUFFIX,
@@ -53,12 +51,13 @@ from fencelens.gui.site_session import (
     plan_tiles,
     read_sites,
 )
+from fencelens.gui.start_panel import WELCOME_KEY, StartPanel
 from fencelens.gui.texts import apply_texts, apply_tips
+from fencelens.gui.whats_this import WhatsThisLinks
 from fencelens.help_catalog import HelpCatalog
 from fencelens.i18n import TextCatalog
 from fencelens.playback.view import SiteView
 
-WELCOME_KEY = "welcome"
 SITE_PICKER_KEY = "site_picker"
 TIMELINE_MENU_KEY = "menu.view.timeline"
 SETTINGS_HIDDEN_ROWS_KEY = "timeline/hidden"
@@ -80,7 +79,7 @@ class MainWindow(QMainWindow):
         self.dashboard: Dashboard | None = None
         self.session = SiteSession(settings or QSettings(), self)
         self._connect_session()
-        self._welcome = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
+        self._welcome = StartPanel(self._start_actions())
         self._stack = QStackedWidget()
         self._stack.addWidget(self._welcome)
         self.setCentralWidget(self._stack)
@@ -98,8 +97,7 @@ class MainWindow(QMainWindow):
         self._build_settings_menu()
         self._build_help_menu()
         self._retranslate()
-        # What's-this bubbles report link clicks to whichever widget they belong to.
-        QApplication.instance().installEventFilter(self)
+        self._links = WhatsThisLinks(self.open_help, self)
 
     def set_texts(self, texts: TextCatalog) -> None:
         """Show every text of the window and the help panel in a new language."""
@@ -121,6 +119,15 @@ class MainWindow(QMainWindow):
         if not settings.value(SETTINGS_WELCOMED_KEY, False, type=bool):
             self.open_help(GETTING_STARTED_URL)
             settings.setValue(SETTINGS_WELCOMED_KEY, True)
+
+    def _start_actions(self) -> dict[str, Callable[[], None]]:
+        guide = lambda: self.open_help(GETTING_STARTED_URL)  # noqa: E731
+        return {
+            "import": self._run_wizard,
+            "open": self._choose_project,
+            "demo": self.open_demo,
+            "guide": guide,
+        }
 
     def open_demo(self) -> None:
         """Open the demo project, building it in the user's data folder the first time."""
@@ -200,23 +207,9 @@ class MainWindow(QMainWindow):
         self.session.download_tiles(board.view, missing)
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802
-        """Stop watching the application's events; a closed window answers no links."""
-        QApplication.instance().removeEventFilter(self)
+        """Stop following What's-this links; a closed window answers no links."""
+        self._links.stop()
         super().closeEvent(event)
-
-    def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802
-        """Follow a link clicked inside a What's-this bubble.
-
-        Returns False so the event stays unhandled, which makes Qt close the bubble.
-        """
-        if event.type() == QEvent.Type.WhatsThisClicked:
-            href = event.href()
-            if href.startswith(f"{HELP_SCHEME}://"):
-                self.open_help(href)
-            else:
-                QDesktopServices.openUrl(QUrl(href))
-            return False
-        return super().eventFilter(watched, event)
 
     def _connect_session(self) -> None:
         self.session.loaded.connect(self.show_site)
@@ -247,8 +240,7 @@ class MainWindow(QMainWindow):
 
     def _retranslate(self) -> None:
         self.setWindowTitle(self._texts.text("app.title"))
-        self._welcome.setText(self._texts.text(f"{WELCOME_KEY}.label"))
-        apply_tips(self._welcome, self._texts, WELCOME_KEY)
+        self._welcome.set_texts(self._texts)
         apply_tips(self._stack, self._texts, WELCOME_KEY)
         self.site_label.setText(self._texts.text(f"{SITE_PICKER_KEY}.label"))
         apply_tips(self.site_box, self._texts, SITE_PICKER_KEY)

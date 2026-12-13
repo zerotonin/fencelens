@@ -105,7 +105,7 @@ def test_whats_this_help_link_opens_the_help_and_lets_the_bubble_close(window):
 
 def test_whats_this_web_link_goes_to_the_desktop(window, monkeypatch):
     desktop = RecordingDesktop()
-    monkeypatch.setattr("fencelens.gui.window.QDesktopServices", desktop)
+    monkeypatch.setattr("fencelens.gui.whats_this.QDesktopServices", desktop)
     QApplication.sendEvent(window, QWhatsThisClickedEvent("https://example.org"))
     assert desktop.urls == ["https://example.org"]
     assert window.help_panel.current_link is None
@@ -140,7 +140,7 @@ def test_the_about_box_shows_the_logo(window, app_with_logo):
 
 def test_a_closed_window_answers_no_more_links(window, monkeypatch):
     desktop = RecordingDesktop()
-    monkeypatch.setattr("fencelens.gui.window.QDesktopServices", desktop)
+    monkeypatch.setattr("fencelens.gui.whats_this.QDesktopServices", desktop)
     window.close()
     QApplication.sendEvent(window, QWhatsThisClickedEvent("https://example.org"))
     assert desktop.urls == []

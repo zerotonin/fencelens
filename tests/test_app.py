@@ -54,7 +54,7 @@ def test_language_menu_switches_the_window_and_remembers_the_choice(qapp, settin
     assert settings.value(SETTINGS_LANGUAGE_KEY) == other
     expected = {"de": "&Datei", "en": "&File"}[other]
     assert window.menuBar().actions()[0].text() == expected
-    qapp.removeEventFilter(window)
+    window._links.stop()
     window.deleteLater()
 
 

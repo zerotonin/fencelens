@@ -15,10 +15,10 @@ search_title = "Search results for “{query}”"
 no_results = "Nothing found for “{query}”. Try fewer or shorter words."
 
 [welcome]
-label = "No project is open. The Help menu explains how fencelens works."
+label = "No project is open yet."
 tip = "Start area; shows your project once one is open."
-more = "This area will show the dashboard of the open project. Until then, the Help menu and Shift+F1 explain every part of the window."
-help = "help://index"
+more = "Start here: import the files of a site, open a project you made before, or try the demo project. Once a project is open, this area shows its dashboard."
+help = "help://getting_started"
 
 [site_picker]
 label = "Site: "
@@ -27,6 +27,8 @@ more = "Lists the sites of the open project. Choosing one loads it into the dash
 help = "help://dashboard#opening"
 
 [status]
+weather = "Adding weather…"
+space_weather = "Adding space weather…"
 loading = "Loading site {site}…"
 read = "Reading files…"
 check = "Checking…"
@@ -85,8 +87,8 @@ help = "help://dashboard#opening"
 
 [menu.file.import]
 label = "&Import data…"
-tip = "Import the export files of one site into a project, step by step."
-more = "Opens the import wizard: choose or name a project file, name the site, add its export files and run the import. The wizard derives the site's measures afterwards and shows both reports."
+tip = "Import a site's collar files, weather and space weather into a project, step by step."
+more = "Opens the import wizard: choose or name a project file, name a new site and add its export files (or choose a site already in the project), choose weather and space weather, and run. The wizard derives the site's measures afterwards and shows the reports."
 help = "help://import"
 
 [menu.file.export]
@@ -541,18 +543,41 @@ thi = "THI"
 hp30 = "Hp30 (max per hour)"
 
 [wizard]
+weather_failed = "The weather could not be added to site {site}: {reason}. The site is stored. To try again later or with another source, start the wizard again and choose “A site already in this project”."
+space_weather_failed = "The space weather could not be added: {reason}. The site is stored. To try again, start the wizard again and choose “A site already in this project”."
+space_weather_missing = "The project has no space weather for the whole period of site {site}, so its Hp30 values and storm marks stay empty where it is missing. To add it, start the wizard again, choose “A site already in this project” and then GFZ or files."
+source = "From {label}. {attribution} ({licence})."
+source_no_attribution = "From {label} ({licence})."
+distance = "Its position is {distance} km from the site."
+sent = "Sent:"
+no_weather_files = "Add the weather files."
+no_preset = "Choose the weather preset (JSON) that describes the files."
+preset_invalid = "The preset {preset} cannot be used: {reason}"
+weather_none_yet = "The site has no weather yet."
+weather_has = "The site has weather from: {sources}."
+weather_primary_mark = "(primary)"
+no_space_weather_files = "Add the space-weather files."
+space_weather_none_yet = "The project has no space weather yet."
+space_weather_has = "The project has space weather from {first} to {last}."
 title = "Import data"
 site_taken = "The project already has a site called {site}. Choose another name."
 no_files = "Add the export files of one site."
 uses_mapping = "The files will be read with the column mapping {mapping}."
 not_recognised = "These files cannot be imported: {reason}. For CSV files of another layout, choose a column mapping."
 recognised = "Recognised as {importer} export."
-done = "Import finished. Finish opens the site."
-done_not_derived = "The site is imported, but its measures could not be derived (see below). Finish opens the project; fencelens offers to derive the site again when you choose it."
+done = "Finished. Finish opens the site."
+done_not_derived = "The run finished, but the site's measures could not be derived (see below). Finish opens the project; fencelens offers to derive the site again when you choose it."
 derive_failed = "Site {site} is stored, but deriving its measures failed: {reason}"
 failed = "The import failed; nothing was added to the project. Close the wizard and start it again with other files or another site."
 project_missing = "Type the name of a project file, or choose one with Browse."
 folder_missing = "The folder {folder} does not exist. Choose a project file in an existing folder."
+failed_existing = "The run stopped; the reason is below. Anything added before the stop stays in the project. Close the wizard and start it again for this site."
+step_stopped = "Adding weather or space weather to site {site} stopped: {reason}. The site is stored; its measures are derived with what was added."
+weather_exists = "Site {site} already has weather from {label}, so nothing was added. To fetch it again, remove it first on the command line (fencelens-weather remove); to add another source, start the wizard again."
+space_weather_exists = "The project already has space weather from {label}, so nothing was added."
+space_weather_covered = "The project already has space weather for the whole period of this site, so nothing was fetched."
+derived_again = "Derived again, because the new space weather reaches their period: {sites}."
+preset_chosen = "Preset: {preset}"
 
 [wizard.project]
 label = "Project file"
@@ -562,20 +587,20 @@ help = "help://import#project"
 
 [wizard.site]
 label = "Site"
-tip = "Name the site and give its local time zone."
-more = "The site name must be unique in the project. The time zone decides local days and the local times shown everywhere; stored times are always UTC."
+tip = "Name a new site, or choose a site already in the project."
+more = "A new site needs a name that is unique in the project and its time zone. A site already in the project skips the collar files: the wizard only adds weather or space weather and derives the measures again."
 help = "help://import#site"
 
 [wizard.files]
-label = "Files"
-tip = "Add the export files of the site; fencelens recognises the format."
+label = "Collar files"
+tip = "Add the export files of the site's collars; fencelens recognises the format."
 more = "Add all export files of one site at once. fencelens recognises the supported vendors by their columns. For CSV files of any other layout, choose a column mapping (JSON)."
 help = "help://import#files"
 
 [wizard.run]
 label = "Import"
-tip = "Imports the files, then derives the site's measures."
-more = "Reads and checks the files, writes the site into the project file and derives the fence timeline and daily measures. The reports list everything that was removed or needs a look."
+tip = "Imports the files, adds weather and space weather, then derives the site's measures."
+more = "Reads and checks the collar files and writes the site into the project file, then adds the weather and space weather you chose and derives the fence timeline and daily measures. The reports list everything that was removed, sent or needs a look."
 help = "help://import#run"
 
 [wizard.button.back]
@@ -592,8 +617,8 @@ help = "help://import"
 
 [wizard.button.commit]
 label = "&Import"
-tip = "Start the import; this cannot be undone in the wizard."
-more = "Reads the files, checks them, stores the site in the project file and derives its measures. From here there is no way back; while the import runs, Cancel does nothing."
+tip = "Start the run; this cannot be undone in the wizard."
+more = "Imports the collar files (for a new site), adds the chosen weather and space weather and derives the measures. From here there is no way back; while the run lasts, Cancel does nothing."
 help = "help://import#run"
 
 [wizard.button.finish]
@@ -628,14 +653,14 @@ help = "help://import#site"
 
 [wizard.add_files]
 label = "Add files…"
-tip = "Add export files of the site."
-more = "Choose one or more export files. You can add files several times; each file is listed once."
+tip = "Add files to the list."
+more = "Choose one or more files. You can add files several times; each file is listed once."
 help = "help://import#files"
 
 [wizard.clear_files]
 label = "Clear"
-tip = "Remove all files and the column mapping from the list."
-more = "Empties the list so you can start again."
+tip = "Remove all files from the list."
+more = "Empties the list so you can start again; for collar files the column mapping is forgotten too."
 help = "help://import#files"
 
 [wizard.mapping]
@@ -643,3 +668,134 @@ label = "Column mapping…"
 tip = "For CSV files of another layout: choose a column mapping (JSON)."
 more = "A column mapping says which column holds the time, the animal, the position and the cues. It is only needed for CSV files that no vendor importer recognises."
 help = "help://vendors/generic_csv"
+
+[welcome.import]
+label = "Import data…"
+tip = "Import a site's collar files, weather and space weather."
+more = "Opens the import wizard (also under File, Ctrl+I). It creates the project file if you name a new one."
+help = "help://import"
+
+[welcome.open]
+label = "Open project…"
+tip = "Open a project file (.fencelens) made before."
+more = "Opens a project file and shows its first site (also under File, Ctrl+O)."
+help = "help://getting_started#own-data"
+
+[welcome.demo]
+label = "Open the demo project"
+tip = "A made-up site with two weeks of data to try everything on."
+more = "Builds the demo project in your data folder the first time (a few seconds) and opens it. Nothing is sent anywhere."
+help = "help://getting_started#demo"
+
+[welcome.guide]
+label = "Getting started"
+tip = "Read the first steps in the help panel."
+more = "Opens the help on the page that walks you through the demo and your own data."
+help = "help://getting_started"
+
+[wizard.new_site]
+label = "A new site"
+tip = "Import the collar files of a site that is not in the project yet."
+more = "Give the site a name and its local time zone; the next page asks for its export files."
+help = "help://import#site"
+
+[wizard.existing_site]
+label = "A site already in this project"
+tip = "Add weather or space weather to a site imported before."
+more = "The collar files are not read again. Use this to add a second weather source, or to try again when a fetch failed."
+help = "help://import#site"
+
+[wizard.site_list]
+label = "Site"
+tip = "The site to add weather or space weather to."
+more = "Lists the sites of the chosen project file."
+help = "help://import#site"
+
+[wizard.weather]
+label = "Weather"
+tip = "Choose where the site's weather comes from, or add none."
+more = "Weather is fetched or read once and stored in the project; after that fencelens works offline. Nothing is sent unless you choose an online source."
+help = "help://import#weather"
+
+[wizard.weather.none]
+label = "No weather (add it later)"
+tip = "Nothing is added and nothing is sent."
+more = "You can add weather later: start the wizard again and choose the site under “A site already in this project”."
+help = "help://import#weather"
+
+[wizard.weather.dwd]
+label = "German Weather Service (DWD), online"
+tip = "10-minute values of the nearest DWD station; for sites in Germany."
+more = "fencelens chooses the nearest station that covers the study period on this computer, then downloads its files. Type a station id below to use another station."
+help = "help://weather/dwd"
+
+[wizard.weather.open-meteo]
+label = "Open-Meteo (ERA5), online"
+tip = "Hourly reanalysis for any place on Earth."
+more = "Model values for the grid cell around the site, not a station measurement. Free for non-commercial use."
+help = "help://weather/open_meteo"
+
+[wizard.weather.file]
+label = "Weather files with a preset"
+tip = "Logger or other weather files; a preset (JSON) says how to read them."
+more = "Add the files and choose the preset that names their columns, units and clock. Nothing is sent."
+help = "help://weather/files"
+
+[wizard.weather_option.dwd.station]
+label = "DWD station id"
+tip = "Leave empty for the nearest station, or type a station id such as 00433."
+more = "Use a station id to add a second station, for example one that measures what the nearest one lacks."
+help = "help://weather/dwd"
+
+[wizard.weather_files]
+label = "Weather files"
+tip = "The weather files to read with the preset."
+more = "All files must have the layout the preset describes."
+help = "help://weather/files"
+
+[wizard.preset]
+label = "Preset…"
+tip = "Choose the weather preset (JSON) for the files."
+more = "A preset says which column holds the time and each variable, their units, the clock zone and the licence."
+help = "help://weather/files"
+
+[wizard.primary]
+label = "Make it the primary weather source of the site"
+tip = "The dashboard and the daily measures use the primary source."
+more = "A site's first source is its primary one. Tick this to use the new source instead."
+help = "help://import#weather"
+
+[wizard.space_weather]
+label = "Space weather"
+tip = "Choose where Hp30, ap30 and Kp come from, or add none."
+more = "Space weather holds for the whole project. It is fetched or read for the period of this site and stored once."
+help = "help://import#space-weather"
+
+[wizard.space_weather.none]
+label = "No space weather (add it later)"
+tip = "Nothing is added and nothing is sent."
+more = "Nothing is added. The page shows which period the project's space weather has; the run report says if this site's period is not covered."
+help = "help://import#space-weather"
+
+[wizard.space_weather.gfz]
+label = "GFZ Potsdam, online"
+tip = "Hp30, ap30 and Kp for the site's period."
+more = "The geomagnetic indices of the GFZ German Research Centre for Geosciences (CC BY 4.0)."
+help = "help://weather/space_weather"
+
+[wizard.space_weather.file]
+label = "GFZ files or a CSV"
+tip = "Saved GFZ JSON files or a CSV with Hp30."
+more = "For computers without internet access. Nothing is sent."
+help = "help://weather/space_weather"
+
+[wizard.space_weather_files]
+label = "Space-weather files"
+tip = "The saved GFZ files or the CSV."
+more = "Add the three GFZ files ([Hp30](help://glossary#hp30), ap30, [Kp](help://glossary#kp)) or one CSV."
+help = "help://weather/space_weather"
+
+[wizard.sends]
+dwd = "Sends to opendata.dwd.de: requests for the public station lists, then for the files of the chosen station. They name only the station id, which shows roughly where the site is. The server also sees your computer's IP address."
+open-meteo = "Sends to archive-api.open-meteo.com: the site centre rounded to 0.1° (about 10 km) and the dates of the study period. The server also sees your computer's IP address."
+gfz = "Sends to kp.gfz.de: the first and last day of the site's period, nothing about the site. The server also sees your computer's IP address."

@@ -9,7 +9,6 @@
 from __future__ import annotations
 
 import dataclasses
-import json
 
 import pytest
 
@@ -22,35 +21,6 @@ from fencelens.model.project import ProjectFile
 from fencelens.model.series_checks import prepare_weather
 from fencelens.weather import ONLINE_PROVIDERS
 from series_data import weather_bundle, write_gfz_files
-
-LOGGER = (
-    "t,temp,rh\n"
-    "2026-06-01T08:00:00Z,15,80\n"
-    "2026-06-01T08:10:00Z,16,79\n"
-    "2026-06-01T08:20:00Z,99,78\n"
-)
-
-
-@pytest.fixture
-def offline(monkeypatch):
-    """Any attempt to go online fails the test."""
-
-    def refuse(*_args, **_kwargs):
-        raise AssertionError("tried to go online")
-
-    monkeypatch.setattr("urllib.request.OpenerDirector.open", refuse)
-
-
-@pytest.fixture
-def logger(tmp_path):
-    data = tmp_path / "w.csv"
-    data.write_text(LOGGER, encoding="utf-8")
-    preset = tmp_path / "logger.json"
-    preset.write_text(
-        json.dumps({"columns": {"time": "t", "air_temp": "temp", "rel_humidity": "rh"}}),
-        encoding="utf-8",
-    )
-    return preset, data
 
 
 def run_weather(*argv):

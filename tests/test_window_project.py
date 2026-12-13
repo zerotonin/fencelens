@@ -117,7 +117,7 @@ def test_hidden_timeline_plots_come_back_after_a_restart(window, project_path, a
         wait_for_jobs()
         assert again.dashboard.timeline.row_keys == ["cues", "positions", "outside"]
     finally:
-        qapp.removeEventFilter(again)
+        again._links.stop()
         again.close()
         again.deleteLater()
 
