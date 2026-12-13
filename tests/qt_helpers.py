@@ -9,16 +9,12 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import QBuffer, QByteArray, QThreadPool
+from PySide6.QtCore import QBuffer, QByteArray
 from PySide6.QtGui import QImage
-from PySide6.QtWidgets import QApplication
 
+from fencelens.gui.worker import wait_for_jobs
 
-def wait_for_jobs(rounds: int = 2) -> None:
-    """Let background jobs end and their signals arrive (a job may start another)."""
-    for _ in range(rounds):
-        QThreadPool.globalInstance().waitForDone()
-        QApplication.processEvents()
+__all__ = ["make_png", "panel", "wait_for_jobs"]
 
 
 def panel(dashboard: object, key: str) -> dict[str, str]:

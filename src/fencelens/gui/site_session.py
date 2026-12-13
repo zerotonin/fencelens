@@ -50,6 +50,11 @@ class TileBatch:
     tiles: list[tuple[Tile, Path]]
 
 
+def store_background(settings: QSettings, is_on: bool) -> None:
+    """Remember whether the map shows downloaded tiles (before or after a window exists)."""
+    settings.setValue(SETTINGS_BACKGROUND_KEY, "true" if is_on else "false")
+
+
 def read_sites(path: Path) -> dict[str, bool]:
     """Site names of a project and whether their measures are derived.
 
@@ -108,7 +113,7 @@ class SiteSession(QObject):
         return str(self.settings.value(SETTINGS_BACKGROUND_KEY, "true")) == "true"
 
     def set_background(self, is_on: bool) -> None:
-        self.settings.setValue(SETTINGS_BACKGROUND_KEY, "true" if is_on else "false")
+        store_background(self.settings, is_on)
         self._may_download = is_on
 
     def download_tiles(self, view: SiteView, missing: list[Tile]) -> None:

@@ -100,12 +100,13 @@ def window(qapp, tmp_path):
     """
     from PySide6.QtCore import QSettings
 
+    from fencelens.gui.site_session import store_background
     from fencelens.gui.window import MainWindow
     from fencelens.help_catalog import HelpCatalog
     from fencelens.i18n import TextCatalog
 
     settings = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
-    settings.setValue("map/background", "false")
+    store_background(settings, False)
     main_window = MainWindow(TextCatalog.load("en"), HelpCatalog(), settings)
     main_window.resize(900, 600)
     yield main_window
@@ -150,6 +151,22 @@ def dashboard(qapp, view):
     yield board
     board.stop()
     board.deleteLater()
+
+
+@pytest.fixture(autouse=True)
+def no_message_boxes(monkeypatch):
+    """A message box no test asked for fails the test instead of blocking it.
+
+    Offscreen nobody can close a modal box, so a test that hits one would
+    hang. Tests that expect boxes use ``answers``, which replaces this.
+    """
+    from PySide6.QtWidgets import QMessageBox
+
+    shown = []
+    for name in ("question", "warning", "critical", "information"):
+        monkeypatch.setattr(QMessageBox, name, lambda *args, _n=name: shown.append((_n, args[-1])))
+    yield
+    assert not shown, f"unexpected message boxes: {shown}"
 
 
 @pytest.fixture

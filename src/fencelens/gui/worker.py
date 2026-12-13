@@ -20,6 +20,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
+from PySide6.QtWidgets import QApplication
 
 from fencelens.constants import ProgressCallback
 from fencelens.errors import FencelensError
@@ -72,3 +73,13 @@ def start_task(job: Job, handlers: Handlers, parent: QObject) -> Task:
         task.progress.connect(handlers.progress)
     QThreadPool.globalInstance().start(Runner(job, task))
     return task
+
+
+def wait_for_jobs(rounds: int = 2) -> None:
+    """Let background jobs end and their signals arrive (a job may start another).
+
+    For scripts and tests that drive the window without an event loop.
+    """
+    for _ in range(rounds):
+        QThreadPool.globalInstance().waitForDone()
+        QApplication.processEvents()
