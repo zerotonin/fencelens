@@ -11,8 +11,9 @@ data from different vendors, together with weather and space weather.
 The interface runs in English and German.
 
 **Status:** pre-alpha. Data import from Monil, from eShepherd files merged
-by ATB and from any CSV through a column mapping works in the import wizard
-and on the command line. The dashboard plays a site back: the herd on the
+by ATB and from any CSV through a column mapping, with weather (DWD,
+Open-Meteo, logger files) and space weather (GFZ), works in the import
+wizard and on the command line. The dashboard plays a site back: the herd on the
 map against the fence active at each moment, panels for time, fence,
 animal, weather and space weather, and the whole recording as a timeline.
 

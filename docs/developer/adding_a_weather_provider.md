@@ -1,15 +1,24 @@
 # Adding a weather provider
 
+Two names are used below:
+
+- `<name>`: the provider's `name`, lower case with underscores
+  (`open_meteo`). It names the module, the test file and the help pages.
+- `<key>`: its key in `ONLINE_PROVIDERS`, lower case with hyphens
+  (`open-meteo`). It is the command-line sub-command and the key of the
+  wizard texts.
+
 A new online weather service touches these places:
 
 | # | Where | What |
 |---|---|---|
-| 1 | `src/fencelens/weather/<provider>.py` | the provider |
-| 2 | `ONLINE_PROVIDERS` in `src/fencelens/weather/__init__.py` | one entry; the command-line sub-command is built from it |
+| 1 | `src/fencelens/weather/<name>.py` | the provider (section *The provider module*) |
+| 2 | `ONLINE_PROVIDERS` in `src/fencelens/weather/__init__.py` | one entry; the command line and the import wizard are built from it (*Register it*) |
 | 3 | `pyproject.toml`, contract *Weather providers are independent of each other* | one line |
-| 4 | `tests/test_weather_<provider>.py`, and one entry in `FAKES` of `tests/test_weather_conformance.py` | tests against a fake service |
-| 5 | `src/fencelens/resources/help/{en,de}/weather/<provider>.md` | help pages |
-| 6 | `docs/api.md`, the source table in `docs/usage.md`, the source list in `README.md` | one line each |
+| 4 | `tests/test_weather_<name>.py`, and one entry in `FAKES` of `tests/test_weather_conformance.py` | tests against a fake service (*Tests*) |
+| 5 | `src/fencelens/resources/help/{en,de}/weather/<name>.md`, and the provider list in `help/{en,de}/import.md` | help pages (*Help pages*) |
+| 6 | `src/fencelens/resources/texts/{en,de}.toml` | the wizard texts (*Wizard texts*); `tests/test_wizard_series.py` fails until both languages have them |
+| 7 | `docs/api.md`, the source table in `docs/usage.md`, the source list in `README.md` | one line each |
 
 A logger or any other file format needs no provider: a weather preset
 reads it (help page *Weather files and loggers*). If you find you need to
@@ -35,9 +44,14 @@ If `plan` already knows the source label (DWD knows the station), put it
 in `FetchPlan.label`: a source the site already has is then refused before
 anything is downloaded.
 
-`name` is stored with every source; use lower case with underscores
-(`open_meteo`). The command-line name is the key in `ONLINE_PROVIDERS`
-(`open-meteo`).
+`name` (`<name>`) is stored with every source. The command-line name is
+`<key>`.
+
+Each line of `FetchPlan.sent` starts with the host, then a colon and what
+the request reveals: `archive-api.open-meteo.com: position 52.5, 13.4
+(rounded) and dates`. The wizard and the command line show these lines as
+they are; they stay in English, like the other technical details of a
+source.
 
 ### What may be sent
 
@@ -118,6 +132,18 @@ and `options` (extra command-line options, name → help text). Set
 the exact `sent` lines. The sub-command, its options and the dry run
 follow from the entry.
 
+**Options.** An option name is lower case with underscores and no dots
+(`station`); it becomes `--station` and part of a text key. Its value
+reaches `build` as a string, or `None` when the user left it empty or
+did not give it: `options.get("station")`. Check the value in the
+provider; a value the service cannot use is a `FetchError` that says what
+is wrong and what would work. The wizard shows a plain text field per
+option, so do not expect anything but text.
+
+The import wizard is built from the same list: a choice on its weather
+page and one field per option appear by themselves once the texts exist
+(section *Wizard texts*).
+
 ## 3. Tests
 
 Fake the service; tests never go online. Replace `fetch_text` (or
@@ -132,7 +158,12 @@ Test at least:
 - one test per way the answer can be broken (see *Network and errors*).
 
 Then add a function to `FAKES` in `tests/test_weather_conformance.py`
-that installs your fake service (and a broken one when asked). The
+that installs your fake service: `fake(monkeypatch, is_broken)` replaces
+the fetch functions in your module and returns the list it appends every
+requested URL to. With `is_broken=True` the service answers with
+something unusable. The fake data must cover 1 June 2026, 08:00 to 20:00
+UTC: the conformance tests ask for that period, and the wizard tests run
+every provider for the synthetic Monil site, which lies inside it. The
 conformance tests then check, for your provider as for every other: the
 hand-over and the shared checks pass, the source is complete, no request
 holds a position finer than 0.1°, and a broken answer is a `FetchError`.
@@ -141,12 +172,40 @@ The dry run is tested for every entry of `ONLINE_PROVIDERS` in
 
 ## 4. Help pages
 
-Write `weather/<provider>.md` in `resources/help/en/` and
+Write `weather/<name>.md` in `resources/help/en/` and
 `resources/help/de/`. The first heading is the title in the help index,
 which lists the folder by itself. Use the section anchors of the other
 weather pages: `{#privacy}` (what is sent) and `{#variables}` (variables
 and units). Both languages must have the same anchors; the tests check
 this.
+
+Above the command-line line at the top, add the line that names the
+wizard's choice, as on the other weather pages (*In the import wizard:
+… on the weather page*, linking `help://import#weather`).
+
+Add the provider to the list in the section *Weather* of `import.md`, in
+both languages, linking `weather/<name>.md`; a test checks that every
+provider is there.
+
+## 5. Wizard texts
+
+In `resources/texts/en.toml` and `de.toml` add, with `<key>` the key in
+`ONLINE_PROVIDERS` (`open-meteo`):
+
+- a block `[wizard.weather.<key>]` with `label`, `tip`, `more` and `help`
+  (the label is the choice on the weather page, for example
+  "Open-Meteo (ERA5), online"; `help` is the link of the What's-this
+  text, `help://weather/<name>`). A label that is only the service's name
+  may be the same in both languages;
+- `<key> = "…"` under `[wizard.sends]`: what the source sends, shown
+  before anything is sent. Name the host, what about the site is sent,
+  and that the host sees the computer's IP address;
+- for each option, a block `[wizard.weather_option.<key>.<option>]` with
+  `label` (the field's name on the page), `tip`, `more` and `help`, like
+  `[wizard.weather_option.dwd.station]`.
+
+`tests/test_wizard_series.py` checks that both languages have them; the
+wizard tests then run the provider against its fake service from `FAKES`.
 
 ## Check
 

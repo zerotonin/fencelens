@@ -16,9 +16,11 @@ The help's screenshots are taken from it: after changing the window or
 the demo, run `QT_QPA_PLATFORM=offscreen PYTHONPATH=src python scripts/make_screenshots.py`
 from the checkout's folder.
 
-*File → Import data…* opens the
-import wizard (project file, site, files, run); *File → Open project…*
-opens a project, and the site picker chooses which site to play back.
+*File → Import data…* (or *Import data…* in a window without a project)
+opens the import wizard: project file; a new site with its collar files,
+or a site already in the project; weather (DWD, Open-Meteo or files with a
+preset); space weather (GFZ or files); run. *File → Open project…* opens a
+project, and the site picker chooses which site to play back.
 
 - **Playback:** Space plays and pauses, the arrow keys step, Ctrl+arrows
   jump to the previous or next cue. One time step is the site's usual fix
@@ -43,9 +45,12 @@ opens a project, and the site picker chooses which site to play back.
   server, and the status bar says so each time; at most 64 OpenStreetMap
   tiles per site (coarser zoom for large sites), kept in the user cache,
   credited on the map.
-- **Import wizard:** starting the run is final (no Back, Cancel waits). A
-  failed import adds nothing; if only deriving fails, the site is kept and
-  the dashboard offers to derive it again.
+- **Import wizard:** nothing is sent unless an online source is chosen,
+  and the page then says what it sends. Starting the run is final (no
+  Back; Cancel does nothing while it runs). A failed collar import adds
+  nothing; a failed weather or space-weather step keeps the site and says
+  why; if only deriving fails, the site is kept and the dashboard offers
+  to derive it again.
 
 # Importing data
 
