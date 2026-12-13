@@ -16,7 +16,7 @@ from fencelens.errors import ImportFormatError
 from fencelens.importers import detect_importer, validate_paths
 from fencelens.importers.base import Importer
 from fencelens.importers.cleanup import CleanResult, clean_bundle
-from fencelens.model.bundle import BUNDLE_COLUMNS, validate_bundle
+from fencelens.model.bundle import BUNDLE_COLUMNS, ImportBundle, validate_bundle
 from fencelens.model.project import ImportResult
 from fencelens.model.report import ImportReport, utc_now
 from fencelens.model.site import SiteInfo
@@ -56,10 +56,16 @@ def run_import(request: ImportRequest, progress: ProgressCallback | None = None)
         raise ValueError(
             f"importer {importer.name!r} returned a malformed bundle: {error}"
         ) from error
-    cleaned = clean_bundle(bundle)
-    report = ImportReport(importer.name, utc_now(), count_rows(cleaned), cleaned.findings)
+    result = check_bundle(bundle, request.site, importer.name)
     report_progress("check", 1.0)
-    return ImportResult(replace(request.site, centre=cleaned.centre), cleaned.bundle, report)
+    return result
+
+
+def check_bundle(bundle: ImportBundle, site: SiteInfo, importer_name: str) -> ImportResult:
+    """Clean a valid bundle and report on it, as for files read by ``importer_name``."""
+    cleaned = clean_bundle(bundle)
+    report = ImportReport(importer_name, utc_now(), count_rows(cleaned), cleaned.findings)
+    return ImportResult(replace(site, centre=cleaned.centre), cleaned.bundle, report)
 
 
 def count_rows(cleaned: CleanResult) -> dict[str, int]:
