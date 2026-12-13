@@ -45,9 +45,9 @@ from fencelens.model.site import SiteInfo
 from fencelens.spaceweather.files import read_space_weather_files
 from fencelens.spaceweather.gfz import GfzProvider
 from fencelens.weather import ONLINE_PROVIDERS
-from fencelens.weather.base import WeatherRequest
 from fencelens.weather.file_preset import load_weather_preset
 from fencelens.weather.files import read_weather_files
+from fencelens.weather.online import OnlineChoice, OnlineWeather
 
 NOTHING_SENT = "Nothing was sent. Add --online to fetch."
 
@@ -99,23 +99,22 @@ def run(args: argparse.Namespace, command: Callable[[Session], None]) -> int:
 
 
 def add_online_weather(session: Session) -> None:
-    """Fetch weather from DWD or Open-Meteo for one site, if ``--online``."""
-    args, project = session.args, session.project
+    """Fetch weather from an online provider for one site, if ``--online``."""
+    args = session.args
     entry = ONLINE_PROVIDERS[args.command]
-    request = WeatherRequest(project.site_info(args.site), *project.site_period(args.site))
-    provider = entry.build({option: getattr(args, option) for option in entry.options})
+    choice = OnlineChoice(args.command, {option: getattr(args, option) for option in entry.options})
+    online = OnlineWeather.build(session.project, args.site, choice)
     if not args.online:
         would_send = (
-            "\n  ".join(provider.plan(request).sent) if entry.plans_offline else entry.sends
+            "\n  ".join(online.provider.plan(online.request).sent)
+            if entry.plans_offline
+            else entry.sends
         )
         session.say(f"Would contact {would_send}.\n{NOTHING_SENT}")
         return
-    plan = provider.plan(request)
-    if plan.label:
-        project.validate_new_weather(args.site, plan.label)
+    plan = online.plan()
     session.say("Sending:\n  " + "\n  ".join(plan.sent))
-    bundle = provider.fetch(request, plan)
-    store_weather(session, prepare_weather(bundle, (request.start, request.end)))
+    store_weather(session, online.fetch(plan))
 
 
 def add_weather_files(session: Session) -> None:
@@ -127,9 +126,7 @@ def add_weather_files(session: Session) -> None:
 
 def store_weather(session: Session, series: SeriesImport) -> None:
     args, project = session.args, session.project
-    project.add_weather(args.site, series)
-    if args.primary:
-        project.set_primary_weather(args.site, series.bundle.source.label)
+    project.add_weather(args.site, series, args.primary)
     session.show_report(series, project.site_info(args.site))
 
 

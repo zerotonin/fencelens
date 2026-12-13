@@ -7,8 +7,9 @@
 # ╚══════════════════════════════════════════════════════════════════╝
 """The only place that talks to the internet: plain HTTPS GET with a timeout.
 
-The caller shows the user what is sent: weather fetches are opt-in (see
-:mod:`fencelens.cli.weather`), the map background says so in the status bar
+The caller shows the user what is sent: weather fetches are opt-in (the
+command line needs ``--online``, the import wizard an online choice that
+says what it sends), the map background says so in the status bar
 and can be switched off. Requests carry a generic user agent
 with the program version and nothing else about the user.
 """

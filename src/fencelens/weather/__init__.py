@@ -5,10 +5,10 @@
 # ║  Online providers and weather files, listed                      ║
 # ║  explicitly, independent of each other.                          ║
 # ╚══════════════════════════════════════════════════════════════════╝
-"""Weather for a site: online providers (DWD, Open-Meteo) and files through presets.
+"""Weather for a site: online providers and files through presets.
 
 ``ONLINE_PROVIDERS`` is the one list of online providers; the command line
-(and later the wizard) is built from it. Providers never import each
+and the import wizard are built from it. Providers never import each
 other. Each converts to the shared names and units of ``WEATHER_UNITS``;
 the shared checks in :mod:`fencelens.model.series_checks` run after every
 provider.
