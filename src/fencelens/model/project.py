@@ -16,7 +16,7 @@ import pandas as pd
 
 from fencelens import __version__
 from fencelens.constants import SCHEMA_VERSION, ProgressCallback
-from fencelens.errors import ProjectFileError
+from fencelens.errors import ProjectFileError, cannot_write, source_exists
 from fencelens.model.bundle import ImportBundle
 from fencelens.model.derived import DerivedSite, SiteInputs
 from fencelens.model.derived_store import (
@@ -189,37 +189,40 @@ class ProjectFile:
             self._connection,
         )
 
-    def add_weather(self, site_name: str, series: SeriesImport) -> None:
-        """Store a weather series for a site; its first source becomes the primary one.
+    def add_weather(self, site_name: str, series: SeriesImport, is_primary: bool = False) -> None:
+        """Store a weather series for a site, all or nothing.
+
+        The site's first source becomes its primary one; ``is_primary`` makes
+        this one primary even if the site has others.
 
         Raises:
-            ProjectFileError: If the site is unknown or already has a source of that label.
+            SourceExistsError: If the site already has a source of that label.
+            ProjectFileError: If the site is unknown or the file cannot be written.
         """
         site_id = self._site_id(site_name)
+        label = series.bundle.source.label
         try:
             with self._connection:
                 insert_weather(self._connection, site_id, series)
+                if is_primary:
+                    set_primary_weather(self._connection, site_id, label)
         except sqlite3.IntegrityError:
-            raise ProjectFileError(
-                f"site {site_name!r} already has weather from {series.bundle.source.label!r};"
-                " remove it first to fetch it again"
-            ) from None
+            raise source_exists(f"site {site_name!r} already has weather", label) from None
+        except sqlite3.Error as error:
+            raise cannot_write(f"weather for site {site_name!r}", error) from error
 
     def validate_new_weather(self, site_name: str, label: str) -> None:
         """Raise if the site already has weather from ``label``.
 
         Raises:
-            ProjectFileError: Saying to remove the source first.
+            SourceExistsError: Saying to remove the source first.
         """
         found = self._connection.execute(
             "SELECT 1 FROM weather_sources WHERE site_id = ? AND label = ?",
             (self._site_id(site_name), label),
         ).fetchone()
         if found:
-            raise ProjectFileError(
-                f"site {site_name!r} already has weather from {label!r};"
-                " remove it first to fetch it again"
-            )
+            raise source_exists(f"site {site_name!r} already has weather", label)
 
     def set_primary_weather(self, site_name: str, label: str) -> None:
         """Make the weather source ``label`` the site's primary one.
@@ -251,16 +254,17 @@ class ProjectFile:
         """Store a space-weather series for the whole project.
 
         Raises:
-            ProjectFileError: If the project already has a source of that label.
+            SourceExistsError: If the project already has a source of that label.
+            ProjectFileError: If the file cannot be written.
         """
         try:
             with self._connection:
                 insert_space_weather(self._connection, series)
         except sqlite3.IntegrityError:
-            raise ProjectFileError(
-                f"the project already has space weather from {series.bundle.source.label!r};"
-                " remove it first to fetch it again"
-            ) from None
+            label = series.bundle.source.label
+            raise source_exists("the project already has space weather", label) from None
+        except sqlite3.Error as error:
+            raise cannot_write("space weather", error) from error
 
     def remove_space_weather(self, label: str) -> None:
         """Remove the space-weather source ``label`` with all its rows.
