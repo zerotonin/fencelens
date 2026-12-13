@@ -125,11 +125,11 @@ protected_modules = ["fencelens.gui", "PySide6", "pyqtgraph"]
 allowed_importers = ["fencelens.gui"]
 
 [[tool.importlinter.contracts]]
-name = "Front ends use playback, measures, fences, importers and weather; all use the model; never upwards"
+name = "Front ends use playback, the demo, measures, fences, importers and weather; all use the model; never upwards"
 type = "layers"
 layers = [
     "fencelens.gui | fencelens.cli",
-    "fencelens.playback",
+    "fencelens.playback | fencelens.demo",
     "fencelens.measures",
     "fencelens.fences",
     "fencelens.importers | fencelens.weather | fencelens.spaceweather",
