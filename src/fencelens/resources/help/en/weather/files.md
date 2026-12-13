@@ -17,6 +17,8 @@ which unit, and how times are written.
 }
 ```
 
+In the import wizard: *Weather files with a preset* on the [weather page](help://import#weather).
+
 Command line: `fencelens-weather file --project study.fencelens --site Farm --preset logger.json w_*.csv`
 
 ## Columns and units {#columns}

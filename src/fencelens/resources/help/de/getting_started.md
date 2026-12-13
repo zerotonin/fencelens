@@ -36,17 +36,18 @@ angelegt (einige Sekunden) und danach von dort geöffnet.
 
 ## Eigene Daten {#own-data}
 
-1. *Datei → Daten importieren…* startet den
-   [Import-Assistenten](import.md): Wähle eine Projektdatei, benenne den
-   Standort, gib seine Zeitzone an und füge die Exportdateien der
-   Halsbänder hinzu.
+1. *Daten importieren…* im leeren Fenster oder *Datei → Daten
+   importieren…* startet den [Import-Assistenten](import.md): Wähle eine
+   Projektdatei, benenne den Standort, gib seine Zeitzone an, füge die
+   Exportdateien der Halsbänder hinzu und wähle Wetter und Weltraumwetter.
 2. fencelens prüft die Dateien, sagt, was es gefunden hat, und leitet
    die Kennwerte ab.
 3. Das [Dashboard](dashboard.md) öffnet sich mit dem neuen Standort.
 
-Wetter und Weltraumwetter fügst Du mit den Kommandozeilenwerkzeugen
-`fencelens-weather` und `fencelens-spaceweather` hinzu (siehe die
-[Startseite der Hilfe](help://index#weather)).
+Ins Internet wird nur gesendet, wenn Du im Assistenten eine
+Online-Wetterquelle wählst; der Assistent sagt, was er sendet. Um einem
+Standort später Wetter hinzuzufügen, starte den Assistenten erneut und
+wähle *Ein Standort, der schon im Projekt ist*.
 
 ## Hilfe finden {#help}
 

@@ -38,8 +38,9 @@ fencelens reads the exports of these virtual-fencing systems:
 Each site gets weather from one or more sources; one of them is the
 *primary* source used in analyses. Space weather (geomagnetic activity)
 is one series for the whole project. Nothing is fetched from the internet
-unless you ask for it (`--online`); without it fencelens says what it
-would send.
+unless you choose an online source in the
+[import wizard](help://import#weather), which says what it sends, or add
+`--online` on the command line.
 
 <!-- pages: weather -->
 

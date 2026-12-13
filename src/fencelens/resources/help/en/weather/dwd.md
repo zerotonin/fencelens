@@ -3,6 +3,8 @@
 Ten-minute observations from the DWD station network (DWD Open Data,
 CC BY 4.0, "Source: Deutscher Wetterdienst").
 
+In the import wizard: *German Weather Service (DWD), online* on the [weather page](help://import#weather).
+
 Command line: `fencelens-weather dwd --project study.fencelens --site Hilltop --online`
 
 ## What is sent {#privacy}

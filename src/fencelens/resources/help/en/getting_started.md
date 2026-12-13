@@ -32,16 +32,18 @@ afterwards.
 
 ## Your own data {#own-data}
 
-1. *File → Import data…* starts the [import wizard](import.md): choose a
-   project file, name the site, give its time zone and add the export
-   files of the collars.
+1. *Import data…* in the empty window, or *File → Import data…*, starts
+   the [import wizard](import.md): choose a project file, name the site,
+   give its time zone, add the export files of the collars and choose
+   weather and space weather.
 2. fencelens checks the files, says what it found and derives the
    measures.
 3. The [dashboard](dashboard.md) opens on the new site.
 
-Weather and space weather are added with the command-line tools
-`fencelens-weather` and `fencelens-spaceweather` (see the
-[help home](help://index#weather)).
+Nothing is sent to the internet unless you choose an online weather
+source in the wizard; the wizard says what it sends. To add weather to a
+site later, start the wizard again and choose *A site already in this
+project*.
 
 ## Finding help {#help}
 

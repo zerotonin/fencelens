@@ -4,6 +4,8 @@ Hourly weather for any place on Earth from the ERA5 reanalysis, served by
 Open-Meteo (CC BY 4.0, free for non-commercial use). Useful outside
 Germany or where no station is near.
 
+In the import wizard: *Open-Meteo (ERA5), online* on the [weather page](help://import#weather).
+
 Command line: `fencelens-weather open-meteo --project study.fencelens --site Farm --online`
 
 ## What is sent {#privacy}

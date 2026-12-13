@@ -5,6 +5,8 @@ bereitgestellt von Open-Meteo (CC BY 4.0, frei für nicht-kommerzielle
 Nutzung). Nützlich außerhalb Deutschlands oder wo keine Station in der
 Nähe ist.
 
+Im Import-Assistenten: *Open-Meteo (ERA5), online* auf der [Wetterseite](help://import#weather).
+
 Kommandozeile: `fencelens-weather open-meteo --project studie.fencelens --site Hof --online`
 
 ## Was gesendet wird {#privacy}

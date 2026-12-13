@@ -41,8 +41,10 @@ fencelens liest die Exporte dieser Systeme für virtuelle Zäune:
 Jeder Standort bekommt Wetter aus einer oder mehreren Quellen; eine davon
 ist die *Hauptquelle*, die in Auswertungen verwendet wird.
 Weltraumwetter (geomagnetische Aktivität) ist eine Zeitreihe für das ganze
-Projekt. Aus dem Internet wird nur geladen, wenn Du es verlangst
-(`--online`); ohne diese Angabe sagt fencelens, was es senden würde.
+Projekt. Aus dem Internet wird nur geladen, wenn Du im
+[Import-Assistenten](help://import#weather) eine Online-Quelle wählst
+(er sagt, was gesendet wird) oder auf der Kommandozeile `--online`
+angibst.
 
 <!-- pages: weather -->
 

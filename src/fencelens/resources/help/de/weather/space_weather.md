@@ -5,6 +5,8 @@ Zeitreihe für alle Standorte: die halbstündlichen Indizes [Hp30](help://glossa
 und der dreistündliche [Kp](help://glossary#kp) des GFZ Helmholtz-Zentrums für Geoforschung
 (CC BY 4.0; Kp: Matzka et al. 2021, Hp30 und ap30: Yamazaki et al. 2022).
 
+Im Import-Assistenten: *GFZ Potsdam, online* oder *GFZ-Dateien oder eine CSV* auf der [Weltraumwetterseite](help://import#space-weather).
+
 Kommandozeile: `fencelens-spaceweather gfz --project studie.fencelens --online`
 
 ## Was gesendet wird {#privacy}

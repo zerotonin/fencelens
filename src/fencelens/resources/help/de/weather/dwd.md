@@ -3,6 +3,8 @@
 Zehnminutenwerte aus dem Stationsnetz des DWD (DWD Open Data, CC BY 4.0,
 „Quelle: Deutscher Wetterdienst“).
 
+Im Import-Assistenten: *Deutscher Wetterdienst (DWD), online* auf der [Wetterseite](help://import#weather).
+
 Kommandozeile: `fencelens-weather dwd --project studie.fencelens --site Hilltop --online`
 
 ## Was gesendet wird {#privacy}

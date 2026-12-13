@@ -5,6 +5,8 @@ sites: the half-hourly indices [Hp30](help://glossary#hp30) and ap30 and the thr
 the GFZ Helmholtz Centre for Geosciences (CC BY 4.0; Kp: Matzka et al.
 2021, Hp30 and ap30: Yamazaki et al. 2022).
 
+In the import wizard: *GFZ Potsdam, online* or *GFZ files or a CSV* on the [space-weather page](help://import#space-weather).
+
 Command line: `fencelens-spaceweather gfz --project study.fencelens --online`
 
 ## What is sent {#privacy}

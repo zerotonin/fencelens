@@ -18,6 +18,8 @@ geschrieben sind.
 }
 ```
 
+Im Import-Assistenten: *Wetterdateien mit Vorlage* auf der [Wetterseite](help://import#weather).
+
 Kommandozeile: `fencelens-weather file --project studie.fencelens --site Hof --preset logger.json w_*.csv`
 
 ## Spalten und Einheiten {#columns}
